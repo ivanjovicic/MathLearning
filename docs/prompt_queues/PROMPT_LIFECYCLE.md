@@ -3,6 +3,21 @@
 Last aligned: 2026-07-31
 Owner: `backend-agent-system`
 
+## Direct prompt intake — owner decision 2026-12-04
+
+Adding a prompt is planning, not claiming, implementing, validating or completing a task. When the user requests new prompts, agents (including GitHub connectors) may write them directly into the existing canonical queue Markdown file, and a linked prompt file/index only when the existing format requires it. No new workflow, wrapper script or separate intake artifact is required.
+
+Minimal procedure:
+1. Read the latest target queue and relevant active entries; check for duplicate ID or overlapping intent.
+2. Add the unique ID, bounded objective/scope, acceptance and dependencies, using the existing compact format and required prompt fields.
+3. Save the smallest additive documentation change. Direct GitHub file editing or ordinary Git is sufficient; direct main is permitted for intake-only changes where branch protections allow it. If rejected, use the smallest docs-only PR without bypassing required checks. Verify the resulting file/commit remotely.
+
+No claim, reservation, lease, worktree, selector/doctor, local script, full governance sweep, application build/test, separate run receipt or evidence report is a prerequisite merely to record a new prompt. A concise commit message and remote readback are enough for intake; report checks as not run when not executed. Do not wait for advisory CI. Required hosted checks and branch protections still apply.
+
+Use `Investigation`, `Blocked` or `Ready after <ID>` when appropriate; use `Ready` only for a bounded, admitted, dependency-complete and collision-safe item.
+
+This narrow exception takes precedence over general queue execution, admission, delivery/evidence and local-validation procedure requirements **for additive intake only**. Admission/claim-time safety remains mandatory before executable work. Do not use intake to edit existing ownership/status, steal claims, mark work Done, change runtime code, bypass mandatory CI/review, merge unrelated PRs or authorize deployment. Existing rules apply to all those actions. Multiple independent prompts may be added in one edit.
+
 ## Two entry paths
 
 ### User-assigned bounded work
