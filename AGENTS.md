@@ -204,6 +204,18 @@ Details belong in the run log, not the queue table.
 
 Use a bounded branch/PR for broad tooling/workflow/migration/high-risk runtime changes unless direct main is explicitly requested/permitted.
 
+### Preserve unfinished work before a session can disappear
+
+Applies to all agents, local/cloud/ephemeral sessions, direct requests and claimed tasks. Preservation is transport, not delivery, validation, claim release or permission to merge.
+
+- Start/resume by checking the existing owner, base, branch, remote head and owned diff; reuse the same task/branch/session. Do not duplicate implementation merely because a session is idle, disconnected or rate-limited.
+- Make a descriptive checkpoint commit after each coherent recoverable slice. In ephemeral sessions preserve useful changes within 30 minutes of the first edit and at most every 30 minutes while meaningful unpreserved work accumulates; shorter existing timeboxes take precedence. No empty/timer-only commits.
+- Before long tests/builds, quota/context exhaustion, disconnect, timeout, handoff, restart, cleanup or workspace expiry, prioritize preservation. A clearly labeled WIP checkpoint with incomplete or red proof is allowed only on an isolated non-delivery task branch. Record actual PASS/FAIL/SKIPPED/NOT_RUN and next action; never mark it reviewed, merge-ready, certified or Done. This is a narrow preservation-only exception to the focused-proof-before-push rule below, never to delivery proof.
+- Before publication inspect staged paths/diff, ownership/ancestry, secrets/private data and automatic Actions, PR synchronize, preview/deploy and cost triggers. Use an authorized private task branch, fast-forward without force. Batch checkpoints where pushes would consume avoidable CI; do not open/update a PR merely to save WIP, push WIP to main or bypass checks.
+- If push is unsafe, unavailable, unauthorized or its side effects are unknown, preserve a verified Git bundle or complete patch (including owned untracked source files) in an authorized durable private location outside the ephemeral workspace. Verify recoverability and record location/checksum. A local-only commit in an ephemeral container is not durable. If no destination exists, report loss risk/blocker. Never expose credentials, learner/customer data, research participant data, database dumps, unrelated changes or generated binaries.
+- Read back the full remote SHA or verify the private artifact. Record one compact checkpoint in the existing run log/handoff: task/owner, full base and checkpoint SHA, branch/session/worktree, remote SHA or verified private artifact location/checksum, owned paths, remaining edits, actual proof, CI/deploy impact or blocker, and one legal next action.
+- Resume from that checkpoint, refresh volatile facts once, inspect divergence and preserve both histories. Rebuild only after recovery options are exhausted and ownership/authority permits. Normal proof, exact-head review, CI/merge authorization, delivery verification and canonical claim rules remain unchanged. No additional queue, ledger, claim, script, validator or formal approval is required merely to record a checkpoint or append a prompt to its canonical queue.
+
 ### Main delivery is mandatory; CI is not a delivery gate
 
 Agents must **deliver to `origin/main` in the same run when focused proof, authority and branch protections permit**. Delivery means changes are committed and pushed to main directly or through a permitted merge. **Advisory** GitHub Actions and PostgreSQL CI may complete asynchronously; required checks, explicit no-merge restrictions and mandatory review remain hard gates.
