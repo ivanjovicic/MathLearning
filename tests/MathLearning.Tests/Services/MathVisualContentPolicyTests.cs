@@ -29,16 +29,16 @@ public class MathVisualContentPolicyTests
         var ordered = new HashSet<(int, int)>();
 
         for (var rows = 2; rows <= 9; rows++)
-        for (var columns = 2; columns <= 9; columns++)
-        {
-            var request = Request(rows, columns);
-            var issues = policy.Validate(request, "reviewed-fixture");
-            Assert.Empty(issues);
-            Assert.Equal(rows, request.MathVisualPlan!.Groups.Sum());
-            Assert.Equal(rows * columns, request.MathVisualPlan.Groups.Sum(group => group * columns));
-            ordered.Add((rows, columns));
-            families.Add((Math.Min(rows, columns), Math.Max(rows, columns)));
-        }
+            for (var columns = 2; columns <= 9; columns++)
+            {
+                var request = Request(rows, columns);
+                var issues = policy.Validate(request, "reviewed-fixture");
+                Assert.Empty(issues);
+                Assert.Equal(rows, request.MathVisualPlan!.Groups.Sum());
+                Assert.Equal(rows * columns, request.MathVisualPlan.Groups.Sum(group => group * columns));
+                ordered.Add((rows, columns));
+                families.Add((Math.Min(rows, columns), Math.Max(rows, columns)));
+            }
 
         Assert.Equal(64, ordered.Count);
         Assert.Equal(36, families.Count);
@@ -145,6 +145,30 @@ public class MathVisualContentPolicyTests
         Assert.Contains(issues, x => x.RuleId == "mathvisual.answer_mismatch");
     }
 
+    [Fact]
+    public void MultipleChoiceTypeVariant_CannotBypassProductOptionValidation()
+    {
+        var request = Request(7, 8) with
+        {
+            Type = "MULTIPLE_CHOICE",
+            Options = [new(null, "55", true), new(null, "54", false)]
+        };
+
+        var issues = new MathVisualContentPolicy(["reviewed-fixture"], [1]).Validate(request, "reviewed-fixture");
+
+        Assert.Contains(issues, x => x.RuleId == "mathvisual.answer_mismatch");
+    }
+
+    [Fact]
+    public void VisualPlan_RejectsUnsupportedOpenAnswerQuestionType()
+    {
+        var request = Request(7, 8) with { Type = "open_answer" };
+
+        var issues = new MathVisualContentPolicy(["reviewed-fixture"], [1]).Validate(request, "reviewed-fixture");
+
+        Assert.Contains(issues, x => x.RuleId == "mathvisual.question_type_unsupported");
+    }
+
     [Theory]
     [InlineData("56 ÷ 8 = 8")]
     [InlineData("7 × 8 = 56.1")]
@@ -206,6 +230,20 @@ public class MathVisualContentPolicyTests
         };
         var issues = new MathVisualContentPolicy(["reviewed-fixture"], [1]).Validate(request, "reviewed-fixture");
         Assert.Contains(issues, x => x.RuleId == "mathvisual.pre_option_semantics_reveal");
+    }
+
+    [Fact]
+    public void CorrectOptionIdCannotOverrideTheProductCorrectOption()
+    {
+        var request = Request(7, 8) with
+        {
+            Options = [new(101, "56", true), new(102, "55", false)],
+            CorrectOptionId = 102
+        };
+
+        var issues = new MathVisualContentPolicy(["reviewed-fixture"], [1]).Validate(request, "reviewed-fixture");
+
+        Assert.Contains(issues, x => x.RuleId == "mathvisual.correct_option_mismatch");
     }
 
     private static QuestionAuthoringRequest Request(int rows, int columns)

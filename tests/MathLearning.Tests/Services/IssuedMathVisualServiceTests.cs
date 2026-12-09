@@ -75,10 +75,9 @@ public class IssuedMathVisualServiceTests
     public async Task DefaultOff_AndLegacyIdOnly_DoNotCreateAid_OrLeakPreAnswerJson()
     {
         await using var db = await TestDbContextFactory.CreateWithSeedAsync();
-        var (question, authored) = await CreateReviewedQuestionAsync(db);
-        var policy = new MathVisualContentPolicy(
-            [MathVisualContentPolicy.ComputeContentHash(authored)], [question.SubtopicId]);
-        var off = CreateService(db, policy, enabled: false);
+        var (question, _) = await CreateReviewedQuestionAsync(db);
+        var policy = new MathVisualContentPolicy();
+        var off = new IssuedMathVisualService(db, policy, new ConfigurationBuilder().Build());
         var session = new QuizSession { Id = Guid.NewGuid(), UserId = "visual-owner", StartedAt = DateTime.UtcNow };
         Assert.Empty(await off.BuildAsync([question], "sr", session.Id, session.UserId, CancellationToken.None));
 

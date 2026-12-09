@@ -174,3 +174,28 @@ before attaching an aid.
   submit does not replay XP side effects.
 
 Teacher review of the content proposal remains required before pedagogical GO.
+
+## DECEMBER-BACKEND-02 integration hardening — 2026-12-09
+
+The integrated candidate adds three fail-closed checks to the reviewed-pack
+authoring path: `MathVisualPlan` is limited to `multiple_choice` items
+(case-insensitive, matching the generic authoring contract); a supplied
+`CorrectOptionId` must resolve to the sole product-correct option; and
+unsupported open-answer plans cannot preview as publishable. The ordinary
+answer mismatch rule continues to require both `CorrectAnswer` and the marked
+correct option to equal the ordered prompt product.
+
+The legacy multiplication explanation generator now falls back when a numeric
+result written after `=` contradicts the parsed product. A matching result and
+an unknown result (`=?`) remain parseable. This does not change the existing
+group-orientation wording or make a global teaching-convention decision.
+
+The default-off regression now builds `IssuedMathVisualService` with empty
+configuration and the default empty policy, proving that a missing
+`MathVisual:Enabled` value and absent pack mappings do not issue an aid. The
+runtime flag remains false unless explicitly configured; this task adds no
+production hash, pack subtopic, signing key or activation.
+
+The related Serbian comparison and Issue #64 status matrix are recorded in
+`.ai/DECEMBER-BACKEND-02-pedagogical-packet.md`. The packet is
+advisory evidence only; teacher approval and activation remain separate gates.

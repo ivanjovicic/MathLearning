@@ -113,9 +113,23 @@ public sealed partial class MathVisualContentPolicy
         }
         if (!int.TryParse(request.CorrectAnswer, NumberStyles.None, CultureInfo.InvariantCulture, out var answer) ||
             answer != expectedProduct ||
-            (request.Type == "multiple_choice" && request.Options.Count(x => x.IsCorrect && x.Text == expectedProduct.ToString(CultureInfo.InvariantCulture)) != 1))
+            (string.Equals(request.Type, "multiple_choice", StringComparison.OrdinalIgnoreCase) &&
+             request.Options.Count(x => x.IsCorrect && x.Text == expectedProduct.ToString(CultureInfo.InvariantCulture)) != 1))
         {
             issues.Add(Error("mathvisual.answer_mismatch", "The expected answer or correct option differs from the prompt product.", "correctAnswer"));
+        }
+
+        if (string.Equals(request.Type, "multiple_choice", StringComparison.OrdinalIgnoreCase) &&
+            request.CorrectOptionId.HasValue)
+        {
+            var productOptions = request.Options
+                .Where(option => option.IsCorrect && option.Text == expectedProduct.ToString(CultureInfo.InvariantCulture))
+                .Take(2)
+                .ToArray();
+            if (productOptions.Length != 1 || productOptions[0].Id != request.CorrectOptionId.Value)
+            {
+                issues.Add(Error("mathvisual.correct_option_mismatch", "CorrectOptionId must reference the sole correct option matching the prompt product.", "correctOptionId"));
+            }
         }
 
         if (HasFalseEquation(request, promptRows, promptColumns))
@@ -127,6 +141,11 @@ public sealed partial class MathVisualContentPolicy
         {
             // An approved authored text-only item is allowed; no generated visual fallback.
             return issues;
+        }
+
+        if (!string.Equals(request.Type, "multiple_choice", StringComparison.OrdinalIgnoreCase))
+        {
+            issues.Add(Error("mathvisual.question_type_unsupported", "MathVisual v1 supports only multiple-choice questions.", "type"));
         }
 
         if (plan.SchemaVersion != 1 || plan.TemplateVersion != 1 ||

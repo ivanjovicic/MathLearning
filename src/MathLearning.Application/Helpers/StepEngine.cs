@@ -1,3 +1,4 @@
+using System.Globalization;
 using MathLearning.Application.DTOs.Quiz;
 using MathLearning.Domain.Entities;
 using System.Text.RegularExpressions;
@@ -57,6 +58,42 @@ public static class StepEngine
         var left = match.Groups[1];
         var right = match.Groups[2];
         return HasUnsupportedSpanBoundary(text, left.Index, right.Index + right.Length);
+    }
+
+    private static bool HasFalseTrailingResultEquation(string text, Match match, long expectedResult)
+    {
+        var cursor = match.Index + match.Length;
+        while (cursor < text.Length && char.IsWhiteSpace(text[cursor]))
+            cursor++;
+
+        if (cursor >= text.Length || text[cursor] != '=')
+            return false;
+
+        cursor++;
+        while (cursor < text.Length && char.IsWhiteSpace(text[cursor]))
+            cursor++;
+
+        if (cursor < text.Length && text[cursor] == '?')
+            return false;
+        if (cursor >= text.Length || !char.IsDigit(text[cursor]))
+            return true;
+
+        var resultStart = cursor;
+        while (cursor < text.Length && char.IsDigit(text[cursor]))
+            cursor++;
+
+        if (!long.TryParse(text[resultStart..cursor], NumberStyles.None, CultureInfo.InvariantCulture, out var actualResult))
+            return true;
+
+        while (cursor < text.Length && char.IsWhiteSpace(text[cursor]))
+            cursor++;
+
+        if (cursor < text.Length && (text[cursor] == '=' || IsArithmeticOperator(text[cursor])))
+            return true;
+        if (cursor + 1 < text.Length && (text[cursor] == '.' || text[cursor] == ',') && char.IsDigit(text[cursor + 1]))
+            return true;
+
+        return actualResult != expectedResult;
     }
 
     private static bool HasUnsupportedSpanBoundary(string text, int start, int end)
@@ -190,7 +227,8 @@ public static class StepEngine
         if (mulMatch.Success &&
             !HasUnsupportedArithmeticBoundary(text, mulMatch) &&
             TryParseOperands(mulMatch, out var mulA, out var mulB) &&
-            (long)mulA * mulB <= int.MaxValue)
+            (long)mulA * mulB <= int.MaxValue &&
+            !HasFalseTrailingResultEquation(text, mulMatch, (long)mulA * mulB))
         {
             return isSr ? ForMultiplicationSr(mulA, mulB) : ForMultiplicationEn(mulA, mulB);
         }
