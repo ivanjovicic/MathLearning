@@ -6,6 +6,8 @@
 
 The EF metadata probe constructed `ApiDbContext` and `AppDbContext` using the repository's Npgsql provider options and read `context.Model`; connection state remained `Closed`. It enumerated 63 API model types with user/account/actor identity-shaped properties (75 including dependent FKs) and 7 such App model types (12 including dependent FKs). Contexts overlap on physical tables; do not add counts across contexts. These are model mappings, not a live database inventory. The artifacts below distinguish authenticated learner ownership from staff/editor actor references.
 
+The reviewable per-entity map is in [`ef-model-inventory.md`](ef-model-inventory.md). It records each selected EF entity separately, the exact context/table, direct identifier or FK ownership path, mapped delete behavior, a **PROPOSED** disposition, the owner and the unresolved retention rationale. Its EF metadata probe ran with both connections closed; it does not assert that every mapped table exists in an applied production schema.
+
 | Entity/store (EF table) | User identifier | FK/delete behavior in EF model | Proposed disposition | Retention rationale requiring approval | Owner | Source evidence | Status |
 |---|---|---|---|---|---|---|---|
 | `IdentityUser` (`AspNetUsers`) | `Id` | Root Identity user | Delete after approved cleanup; identity claims, logins, roles, and tokens cascade | Account identity and credential removal; any retention exception needs owner decision | backend-auth | `ApiDbContext.cs`, Identity model | Verified mapping |
@@ -46,13 +48,13 @@ These routes are absent from `docs/API_ENDPOINT_INVENTORY.md` and current `UserE
 - Return the same generic unauthorized response for invalid, locked, deleted, or otherwise unavailable accounts; never reveal whether an account exists to an anonymous caller.
 - Atomically create one request per account, store a hash of the idempotency key and status capability, set a deletion tombstone/freeze, revoke refresh sessions and rotate the security stamp. Existing `/auth/revoke-all` already rotates the stamp and revokes refresh tokens; account-deletion wiring is not implemented.
 - Repeating the same operation key and normalized request returns the same request identifier/status. A new competing request while one is active returns a generic conflict; exact status/body remains **PROPOSED**.
-- A successful response includes request ID, `requested` status and a high-entropy, single-issuance status capability (reusable for reads until its approved expiry). Store only a verifier/hash. Never put this capability in a URL or logs.
+- Before sending the request, the client generates a high-entropy status capability and persists it in protected local storage. The proposed `X-Deletion-Status-Capability` header supplies it with the authenticated POST. If the client cannot persist the capability before sending, it does not send the request. The server stores only a verifier/hash and never logs or returns the capability. The response includes request ID and `requested` status, not a newly generated secret.
 
 ### `GET /api/me/deletion-request`
 
 - Requires the same authenticated account and returns only that account's latest request. It accepts no target account ID.
-- After session revocation, status access uses the one-time capability in an authorization header or equivalent protected channel. The capability reveals only request status and timestamps, not account existence, email, username, or deleted data. Unknown/invalid capability returns the same generic result.
-- Capability expiry, rotation, recovery, and support escalation are **PROPOSED** policy decisions.
+- After session revocation, status access uses the client-persisted capability in an authorization header or equivalent protected channel. If the POST response is lost, the client already holds that capability and can still read status; replay does not need to reveal or reissue the secret. The capability reveals only request status and timestamps, not account existence, email, username, or deleted data. Unknown/invalid capability returns the same generic result.
+- Capability format/expiry, device-loss recovery, secure transfer to another device, and support escalation are **PROPOSED** policy decisions. A recovery flow must not disclose account existence or allow an unauthenticated caller to replace the verifier.
 
 ### State and transitions
 
@@ -61,6 +63,7 @@ These routes are absent from `docs/API_ENDPOINT_INVENTORY.md` and current `UserE
 ### Synchronization, cleanup, and failure behavior
 
 - A tombstone is authoritative as soon as the request commits. New authenticated mutations, offline replay, sync events and retries for that account are rejected. The mobile client must clear its scoped caches and pending operations; server rejects old operations even if a client misses cleanup.
+- **PROPOSED in-flight mutation fence:** each account-scoped mutation and the deletion request serialize on the same per-account fence. If a mutation wins, its transaction commits before the tombstone and its rows are included in cleanup. If deletion wins, a mutation that passed an earlier authentication/check must recheck the fence in its write transaction and fail before creating durable state. Outbox consumers and sync replay must check the same tombstone before external side effects. No mutation may pass a preflight check, commit after the tombstone, and escape cleanup. Fence mechanism and scope require owner acceptance; P06B must implement it and prove both race orderings with provider-backed tests.
 - Preserve idempotency keys/operation ledger long enough to fence already-accepted work; exact cleanup order and whether a minimal non-identifying tombstone remains are policy decisions.
 - Request row, tombstone, session revocation, idempotency record and durable cleanup outbox are proposed to commit in one database transaction. Cross-store cleanup uses independently idempotent steps, leases/retries and dead-letter visibility. Do not report `completed` until all approved cleanup steps succeed.
 - Partial failure remains `failed` with a non-PII error code and retryable step ledger; retry skips completed steps. No credentials, tokens, request bodies, email, usernames, question answers, or deletion receipt are logged.

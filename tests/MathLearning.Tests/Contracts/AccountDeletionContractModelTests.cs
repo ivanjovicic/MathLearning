@@ -120,16 +120,61 @@ public sealed class AccountDeletionContractModelTests
     }
 
     [Fact]
-    public void ContractModel_StatusCapability_AllowsStatusAfterSessionRevocation()
+    public void ContractModel_ClientPersistedCapability_RecoversStatusAfterLostResponseAndRevocation()
     {
         var model = new DeletionModel(["account-data"]);
-        const string receipt = "high-entropy-capability-for-model";
-        var request = model.Request("user-a", "stable-key", receipt).Request!;
+        const string clientPersistedCapability = "high-entropy-client-persisted-capability-for-model";
 
-        Assert.True(request.SessionsRevoked);
-        Assert.Equal(DeletionStatus.Requested, model.GetStatusByCapability(receipt));
+        // The client persists this secret before POST; discarding the response models a lost response.
+        _ = model.Request("user-a", "stable-key", clientPersistedCapability);
+
+        Assert.True(model.SessionsRevokedFor("user-a"));
+        Assert.Equal(DeletionStatus.Requested, model.GetStatusByCapability(clientPersistedCapability));
         Assert.Null(model.GetStatusByCapability("invalid-capability"));
-        Assert.DoesNotContain(receipt, request.StatusCapabilityHash);
+        Assert.DoesNotContain(clientPersistedCapability, model.GetStatusCapabilityHash("user-a"));
+    }
+
+    [Fact]
+    public async Task ContractModel_TombstoneFence_RaceRejectsInFlightMutationThatCommitsAfterRequest()
+    {
+        var model = new DeletionModel(["account-data"]);
+        var mutationStarted = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var allowMutationCommit = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        var mutation = Task.Run(async () =>
+        {
+            var mutationId = model.BeginMutation("user-a");
+            Assert.NotNull(mutationId);
+            mutationStarted.SetResult(true);
+            await allowMutationCommit.Task;
+            return model.CommitMutation("user-a", mutationId!.Value);
+        });
+
+        await mutationStarted.Task;
+        var deletion = model.Request("user-a", "stable-key", "client-persisted-capability");
+        allowMutationCommit.SetResult(true);
+        var mutationCommitted = await mutation;
+
+        Assert.True(deletion.Accepted);
+        Assert.False(mutationCommitted);
+        Assert.Equal(0, model.CommittedMutationCount("user-a"));
+        Assert.False(model.CanAcceptMutation("user-a"));
+    }
+
+    [Fact]
+    public void ContractModel_TombstoneFence_MutationThatWinsCommitsBeforeRequest()
+    {
+        var model = new DeletionModel(["account-data"]);
+        var mutationId = model.BeginMutation("user-a");
+        Assert.NotNull(mutationId);
+        Assert.True(model.CommitMutation("user-a", mutationId!.Value));
+
+        var deletion = model.Request("user-a", "stable-key", "client-persisted-capability");
+
+        Assert.True(deletion.Accepted);
+        Assert.Equal(1, model.CommittedMutationCount("user-a"));
+        Assert.False(model.CanAcceptMutation("user-a"));
+        Assert.Null(model.BeginMutation("user-a"));
     }
 
     [Fact]
@@ -173,6 +218,8 @@ public sealed class AccountDeletionContractModelTests
         private readonly object gate = new();
         private readonly List<DeletionRequest> requests = [];
         private readonly Dictionary<string, int> cleanupApplyCounts = new(StringComparer.Ordinal);
+        private readonly Dictionary<Guid, string> inFlightMutations = [];
+        private readonly Dictionary<string, int> committedMutationCounts = new(StringComparer.Ordinal);
         private readonly HashSet<string> required = requiredSteps.ToHashSet(StringComparer.Ordinal);
 
         public int RequestCount
@@ -237,6 +284,46 @@ public sealed class AccountDeletionContractModelTests
                 var hash = Hash(capability);
                 return requests.FirstOrDefault(x => FixedTimeEquals(x.StatusCapabilityHash, hash))?.Status;
             }
+        }
+
+        public bool SessionsRevokedFor(string userId)
+        {
+            lock (gate) return requests.Any(x => x.UserId == userId && x.SessionsRevoked);
+        }
+
+        public string GetStatusCapabilityHash(string userId)
+        {
+            lock (gate) return requests.First(x => x.UserId == userId).StatusCapabilityHash;
+        }
+
+        public Guid? BeginMutation(string authenticatedUserId)
+        {
+            lock (gate)
+            {
+                if (requests.Any(x => x.UserId == authenticatedUserId && x.Status != DeletionStatus.Cancelled))
+                    return null;
+                var mutationId = Guid.NewGuid();
+                inFlightMutations[mutationId] = authenticatedUserId;
+                return mutationId;
+            }
+        }
+
+        public bool CommitMutation(string authenticatedUserId, Guid mutationId)
+        {
+            lock (gate)
+            {
+                if (!inFlightMutations.Remove(mutationId, out var owner) || owner != authenticatedUserId)
+                    return false;
+                if (requests.Any(x => x.UserId == authenticatedUserId && x.Status != DeletionStatus.Cancelled))
+                    return false;
+                committedMutationCounts[authenticatedUserId] = committedMutationCounts.GetValueOrDefault(authenticatedUserId) + 1;
+                return true;
+            }
+        }
+
+        public int CommittedMutationCount(string userId)
+        {
+            lock (gate) return committedMutationCounts.GetValueOrDefault(userId);
         }
 
         public bool CanAcceptMutation(string authenticatedUserId)
