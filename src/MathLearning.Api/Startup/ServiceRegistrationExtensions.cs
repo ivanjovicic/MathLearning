@@ -226,6 +226,7 @@ public static class ServiceRegistrationExtensions
         builder.Services.AddScoped<IEventHandler<AdaptiveAnswerLegacySrsSyncRequested>, AdaptiveAnswerLegacySrsSyncRequestedHandler>();
         builder.Services.AddScoped<IEventHandler<StreakProtectedByFreeze>, FreezeUsedHandler>();
         builder.Services.AddScoped<IEventHandler<CoinsGranted>, CoinsGrantedHandler>();
+        builder.Services.AddScoped<IEventHandler<PracticeSessionCompleted>, PracticeSessionCompletedHandler>();
 
         builder.Services.AddScoped<ISrsService, SrsService>();
         builder.Services.AddScoped<IAdaptiveLearningService, AdaptiveLearningService>();
