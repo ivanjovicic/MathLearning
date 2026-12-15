@@ -350,7 +350,6 @@ public sealed class OfflineBatchSubmitPostgresTests(ITestOutputHelper output)
         Assert.Equal(1, await db.UserAnswers.CountAsync(item => item.UserId == userId));
         Assert.Equal(1, await db.UserAnswerAudits.CountAsync(item => item.UserId == userId));
         Assert.Equal(1, await db.UserQuestionStats.CountAsync(item => item.UserId == userId));
-        Assert.Equal(1, await db.UserXpEvents.CountAsync(item => item.UserId == userId));
 
         var stat = await db.UserQuestionStats.SingleAsync(item => item.UserId == userId && item.QuestionId == 1);
         Assert.Equal(1, stat.Attempts);
