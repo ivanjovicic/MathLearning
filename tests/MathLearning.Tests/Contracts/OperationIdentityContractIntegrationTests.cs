@@ -126,15 +126,16 @@ public sealed class OperationIdentityContractIntegrationTests : IClassFixture<Cu
     }
 
     [Fact]
-    public async Task OfflineSubmit_MissingSessionIdentity_DeduplicatesAnswerButCreatesIndependentSessions()
+    public async Task OfflineSubmit_IssuedSessionIdentity_DeduplicatesAnswerWithoutCreatingSessions()
     {
         var userId = NewUserId("offline-missing-session");
         await EnsureUserAsync(userId);
+        var sessionId = await CreateIssuedSessionAsync(userId);
         var correctAnswer = await GetCorrectAnswerTokenAsync();
         var answeredAt = DateTime.UtcNow.AddMinutes(-10);
         var payload = new
         {
-            sessionId = string.Empty,
+            sessionId,
             answers = new[]
             {
                 new
@@ -162,7 +163,7 @@ public sealed class OperationIdentityContractIntegrationTests : IClassFixture<Cu
         using var scope = _factory.Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<ApiDbContext>();
         Assert.Equal(1, await db.UserAnswers.CountAsync(x => x.UserId == userId && x.QuestionId == 1));
-        Assert.Equal(2, await db.QuizSessions.CountAsync(x => x.UserId == userId));
+        Assert.Equal(1, await db.QuizSessions.CountAsync(x => x.UserId == userId));
 
         var stat = await db.UserQuestionStats.SingleAsync(x => x.UserId == userId && x.QuestionId == 1);
         Assert.Equal(1, stat.Attempts);
@@ -216,6 +217,28 @@ public sealed class OperationIdentityContractIntegrationTests : IClassFixture<Cu
         return correctOption.Id > 0
             ? correctOption.Id.ToString()
             : question.CorrectAnswer ?? throw new InvalidOperationException($"Question {questionId} has no correct answer");
+    }
+
+    private async Task<string> CreateIssuedSessionAsync(string userId, int questionId = 1)
+    {
+        using var scope = _factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<ApiDbContext>();
+        var question = await db.Questions
+            .Include(x => x.Options)
+            .Include(x => x.Steps)
+            .SingleAsync(x => x.Id == questionId);
+        if (question.CurrentVersionNumber <= 0)
+            question.SetCurrentVersionNumber(1);
+        var session = new QuizSession
+        {
+            Id = Guid.NewGuid(),
+            UserId = userId,
+            StartedAt = DateTime.UtcNow
+        };
+        session.SetIssuedQuestions([question]);
+        db.QuizSessions.Add(session);
+        await db.SaveChangesAsync();
+        return session.Id.ToString();
     }
 
     private async Task<(Guid QuizId, int QuestionId)> StartIssuedQuizAsync(string userId)

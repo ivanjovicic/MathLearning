@@ -27,10 +27,11 @@ public sealed class OfflineAnswerTimestampIntegrationTests : IClassFixture<Custo
     {
         var userId = NewUserId("future");
         await EnsureUserAsync(userId);
+        var sessionId = await CreateIssuedSessionAsync(userId);
         var correctAnswer = await GetCorrectAnswerTokenAsync();
 
         var payload = BuildCanonicalPayload(
-            $"future-{Guid.NewGuid():N}",
+            sessionId,
             [BuildAnswer(1, correctAnswer, 5, DateTime.UtcNow.AddHours(2))]);
 
         var response = await PostAsUserAsync(userId, "/api/quiz/offline-submit", payload);
@@ -49,10 +50,11 @@ public sealed class OfflineAnswerTimestampIntegrationTests : IClassFixture<Custo
     {
         var userId = NewUserId("old");
         await EnsureUserAsync(userId);
+        var sessionId = await CreateIssuedSessionAsync(userId);
         var correctAnswer = await GetCorrectAnswerTokenAsync();
 
         var payload = BuildCanonicalPayload(
-            $"old-{Guid.NewGuid():N}",
+            sessionId,
             [BuildAnswer(1, correctAnswer, 5, DateTime.UtcNow.AddDays(-120))]);
 
         var response = await PostAsUserAsync(userId, "/api/quiz/offline-submit", payload);
@@ -71,11 +73,12 @@ public sealed class OfflineAnswerTimestampIntegrationTests : IClassFixture<Custo
     {
         var userId = NewUserId("malformed");
         await EnsureUserAsync(userId);
+        var sessionId = await CreateIssuedSessionAsync(userId);
         var correctAnswer = await GetCorrectAnswerTokenAsync();
 
         var payload = new Dictionary<string, object?>
         {
-            ["batchId"] = $"malformed-{Guid.NewGuid():N}",
+            ["batchId"] = sessionId,
             ["answers"] = new object[]
             {
                 new Dictionary<string, object?>
@@ -104,8 +107,8 @@ public sealed class OfflineAnswerTimestampIntegrationTests : IClassFixture<Custo
     {
         var userId = NewUserId("offset");
         await EnsureUserAsync(userId);
+        var sessionId = await CreateIssuedSessionAsync(userId);
         var correctAnswer = await GetCorrectAnswerTokenAsync();
-        var sessionId = $"offset-{Guid.NewGuid():N}";
         var answeredAt = DateTime.UtcNow.AddMinutes(-30).AddTicks(-(DateTime.UtcNow.Ticks % TimeSpan.TicksPerMillisecond));
 
         var firstPayload = new Dictionary<string, object?>
@@ -155,8 +158,8 @@ public sealed class OfflineAnswerTimestampIntegrationTests : IClassFixture<Custo
     {
         var userId = NewUserId("precision");
         await EnsureUserAsync(userId);
+        var sessionId = await CreateIssuedSessionAsync(userId);
         var correctAnswer = await GetCorrectAnswerTokenAsync();
-        var sessionId = $"precision-{Guid.NewGuid():N}";
         var baseTime = DateTime.UtcNow.AddMinutes(-30).AddTicks(-(DateTime.UtcNow.Ticks % TimeSpan.TicksPerMillisecond));
 
         var firstPayload = BuildCanonicalPayload(
@@ -240,6 +243,28 @@ public sealed class OfflineAnswerTimestampIntegrationTests : IClassFixture<Custo
         return correctOption.Id > 0
             ? correctOption.Id.ToString()
             : question.CorrectAnswer ?? throw new InvalidOperationException($"Question {questionId} has no correct answer");
+    }
+
+    private async Task<string> CreateIssuedSessionAsync(string userId, int questionId = 1)
+    {
+        using var scope = _factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<ApiDbContext>();
+        var question = await db.Questions
+            .Include(x => x.Options)
+            .Include(x => x.Steps)
+            .SingleAsync(x => x.Id == questionId);
+        if (question.CurrentVersionNumber <= 0)
+            question.SetCurrentVersionNumber(1);
+        var session = new QuizSession
+        {
+            Id = Guid.NewGuid(),
+            UserId = userId,
+            StartedAt = DateTime.UtcNow
+        };
+        session.SetIssuedQuestions([question]);
+        db.QuizSessions.Add(session);
+        await db.SaveChangesAsync();
+        return session.Id.ToString();
     }
 
     private async Task AssertSingleAnswerAsync(string userId)
