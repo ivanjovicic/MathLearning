@@ -4,6 +4,7 @@ using MathLearning.Infrastructure.Persistance;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging.Abstractions;
+using Npgsql;
 
 namespace MathLearning.Tests.Endpoints;
 
@@ -111,6 +112,121 @@ public sealed class ApiDbTransactionHelpersRelationalTests
     }
 
     [Fact]
+    public async Task WrappedSerializationFailure_RetriesFromCleanTransaction()
+    {
+        await using var database = await TransactionTestDatabase.CreateAsync();
+        await using var db = database.CreatePostgresFailingContext(
+            CreatePostgresException(PostgresErrorCodes.SerializationFailure),
+            failures: 1);
+        var actionCalls = 0;
+
+        var result = await ApiDbTransactionHelpers.ExecuteWithSerializableRetryAsync(
+            db,
+            NullLogger.Instance,
+            () =>
+            {
+                var attempt = Interlocked.Increment(ref actionCalls);
+                db.ApplicationLogs.Add(NewLog($"wrapped-serialization-{attempt}"));
+                return Task.FromResult(attempt);
+            },
+            CancellationToken.None);
+
+        Assert.Equal(2, result);
+        Assert.Equal(2, actionCalls);
+        Assert.Equal(2, db.SaveAttempts);
+
+        await using var verification = database.CreateContext();
+        Assert.Equal("wrapped-serialization-2", (await verification.ApplicationLogs.SingleAsync()).Message);
+    }
+
+    [Fact]
+    public async Task WrappedAnswerUniqueViolation_RetriesOnlyWhenConstraintIsAllowlisted()
+    {
+        await using var database = await TransactionTestDatabase.CreateAsync();
+        await using var db = database.CreatePostgresFailingContext(
+            CreatePostgresException(PostgresErrorCodes.UniqueViolation, "UX_UserAnswers_NoDuplicate"),
+            failures: 1);
+        var actionCalls = 0;
+
+        var result = await ApiDbTransactionHelpers.ExecuteWithSerializableRetryAsync(
+            db,
+            NullLogger.Instance,
+            () =>
+            {
+                var attempt = Interlocked.Increment(ref actionCalls);
+                db.ApplicationLogs.Add(NewLog($"wrapped-unique-{attempt}"));
+                return Task.FromResult(attempt);
+            },
+            CancellationToken.None,
+            uniqueViolationConstraintName: "UX_UserAnswerAudits_FirstCorrect_PerQuestion",
+            additionalUniqueViolationConstraintNames: ["UX_UserAnswers_NoDuplicate"]);
+
+        Assert.Equal(2, result);
+        Assert.Equal(2, actionCalls);
+
+        await using var verification = database.CreateContext();
+        Assert.Equal("wrapped-unique-2", (await verification.ApplicationLogs.SingleAsync()).Message);
+    }
+
+    [Fact]
+    public async Task WrappedUnrelatedUniqueViolation_PropagatesWithoutRetryOrPartialRows()
+    {
+        await using var database = await TransactionTestDatabase.CreateAsync();
+        await using var db = database.CreatePostgresFailingContext(
+            CreatePostgresException(PostgresErrorCodes.UniqueViolation, "UX_UnrelatedConstraint"),
+            failures: 1);
+        var actionCalls = 0;
+
+        await Assert.ThrowsAsync<DbUpdateException>(() =>
+            ApiDbTransactionHelpers.ExecuteWithSerializableRetryAsync(
+                db,
+                NullLogger.Instance,
+                () =>
+                {
+                    actionCalls++;
+                    db.ApplicationLogs.Add(NewLog("unrelated-unique-must-not-retry"));
+                    return Task.FromResult(true);
+                },
+                CancellationToken.None,
+                uniqueViolationConstraintName: "UX_UserAnswerAudits_FirstCorrect_PerQuestion",
+                additionalUniqueViolationConstraintNames: ["UX_UserAnswers_NoDuplicate"]));
+
+        Assert.Equal(1, actionCalls);
+        Assert.Equal(1, db.SaveAttempts);
+
+        await using var verification = database.CreateContext();
+        Assert.False(await verification.ApplicationLogs.AnyAsync());
+    }
+
+    [Fact]
+    public async Task WrappedSerializationFailureExhaustion_StopsAfterThreeAttemptsWithoutPartialRows()
+    {
+        await using var database = await TransactionTestDatabase.CreateAsync();
+        await using var db = database.CreatePostgresFailingContext(
+            CreatePostgresException(PostgresErrorCodes.SerializationFailure),
+            failures: 3);
+        var actionCalls = 0;
+
+        await Assert.ThrowsAsync<DbUpdateException>(() =>
+            ApiDbTransactionHelpers.ExecuteWithSerializableRetryAsync(
+                db,
+                NullLogger.Instance,
+                () =>
+                {
+                    var attempt = Interlocked.Increment(ref actionCalls);
+                    db.ApplicationLogs.Add(NewLog($"exhausted-{attempt}"));
+                    return Task.FromResult(attempt);
+                },
+                CancellationToken.None));
+
+        Assert.Equal(3, actionCalls);
+        Assert.Equal(3, db.SaveAttempts);
+
+        await using var verification = database.CreateContext();
+        Assert.False(await verification.ApplicationLogs.AnyAsync());
+    }
+
+    [Fact]
     public async Task CancelledOperation_DoesNotCommitState()
     {
         await using var database = await TransactionTestDatabase.CreateAsync();
@@ -139,6 +255,27 @@ public sealed class ApiDbTransactionHelpersRelationalTests
         Level = "Information",
         Message = message
     };
+
+    private static PostgresException CreatePostgresException(string sqlState, string? constraintName = null)
+        => new(
+            "synthetic PostgreSQL failure",
+            "ERROR",
+            "ERROR",
+            sqlState,
+            null,
+            null,
+            0,
+            0,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            constraintName,
+            null,
+            null,
+            null);
 
     private sealed class ConcurrencyFailingApiDbContext : ApiDbContext
     {
@@ -203,6 +340,9 @@ public sealed class ApiDbTransactionHelpersRelationalTests
         public ConcurrencyFailingApiDbContext CreateFailingContext(int concurrencyFailures) =>
             new(options, concurrencyFailures);
 
+        public PostgresFailingApiDbContext CreatePostgresFailingContext(Exception failure, int failures) =>
+            new(options, failure, failures);
+
         public ValueTask DisposeAsync()
         {
             DeleteIfExists(path);
@@ -215,6 +355,35 @@ public sealed class ApiDbTransactionHelpersRelationalTests
         {
             if (File.Exists(file))
                 File.Delete(file);
+        }
+    }
+
+    private sealed class PostgresFailingApiDbContext : ApiDbContext
+    {
+        private readonly Exception failure;
+        private int remainingFailures;
+
+        public PostgresFailingApiDbContext(
+            DbContextOptions<ApiDbContext> options,
+            Exception failure,
+            int failures)
+            : base(options)
+        {
+            this.failure = failure;
+            remainingFailures = failures;
+        }
+
+        public int SaveAttempts { get; private set; }
+
+        public override Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
+        {
+            SaveAttempts++;
+            if (Interlocked.Decrement(ref remainingFailures) >= 0)
+            {
+                throw new DbUpdateException("Injected EF wrapper around a PostgreSQL failure.", failure);
+            }
+
+            return base.SaveChangesAsync(cancellationToken);
         }
     }
 }

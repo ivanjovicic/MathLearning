@@ -963,7 +963,8 @@ public static class QuizEndpoints
                 return new OfflineBatchTransactionResult(imported);
             },
             cancellationToken,
-            uniqueViolationConstraintName: "UX_UserAnswerAudits_FirstCorrect_PerQuestion");
+            uniqueViolationConstraintName: "UX_UserAnswerAudits_FirstCorrect_PerQuestion",
+            additionalUniqueViolationConstraintNames: ["UX_UserAnswers_NoDuplicate"]);
     }
 
     private static bool IsUsableIssuedQuestionSnapshot(IssuedQuestionContentSnapshot? snapshot)
