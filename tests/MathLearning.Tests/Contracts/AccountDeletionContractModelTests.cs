@@ -17,6 +17,7 @@ public sealed class AccountDeletionContractModelTests
 
         Assert.Equal(DeletionStatus.Requested, request.Status);
         Assert.False(model.CanAcceptMutation("user-a"));
+        Assert.Null(model.BeginMutation("user-a"));
         Assert.True(model.StartProcessing("user-a", request.Id));
         Assert.Equal(DeletionStatus.Processing, request.Status);
         Assert.True(model.RecordCleanupStep("user-a", request.Id, "account-data", succeeded: true));
@@ -135,7 +136,7 @@ public sealed class AccountDeletionContractModelTests
     }
 
     [Fact]
-    public async Task ContractModel_TombstoneFence_RaceRejectsInFlightMutationThatCommitsAfterRequest()
+    public async Task ContractModel_TombstoneFence_WaitsForStartedMutationAndIncludesItsCommit()
     {
         var model = new DeletionModel(["account-data"]);
         var mutationStarted = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -151,14 +152,36 @@ public sealed class AccountDeletionContractModelTests
         });
 
         await mutationStarted.Task;
-        var deletion = model.Request("user-a", "stable-key", "client-persisted-capability");
+        var deletionTask = model.RequestAsync("user-a", "stable-key", "client-persisted-capability");
+        Assert.False(deletionTask.IsCompleted);
+        Assert.Null(model.BeginMutation("user-a"));
         allowMutationCommit.SetResult(true);
         var mutationCommitted = await mutation;
+        var deletion = await deletionTask;
 
         Assert.True(deletion.Accepted);
-        Assert.False(mutationCommitted);
-        Assert.Equal(0, model.CommittedMutationCount("user-a"));
+        Assert.True(mutationCommitted);
+        Assert.Equal(1, deletion.Request!.CleanupSnapshotMutationCount);
+        Assert.Equal(1, model.CommittedMutationCount("user-a"));
         Assert.False(model.CanAcceptMutation("user-a"));
+    }
+
+    [Fact]
+    public async Task ContractModel_TombstoneFence_AbortedMutationReleasesDrainWithoutCommitting()
+    {
+        var model = new DeletionModel(["account-data"]);
+        var mutationId = model.BeginMutation("user-a");
+        Assert.NotNull(mutationId);
+
+        var deletionTask = model.RequestAsync("user-a", "stable-key", "client-persisted-capability");
+        Assert.False(deletionTask.IsCompleted);
+        Assert.True(model.AbortMutation("user-a", mutationId!.Value));
+
+        var deletion = await deletionTask;
+
+        Assert.True(deletion.Accepted);
+        Assert.Equal(0, deletion.Request!.CleanupSnapshotMutationCount);
+        Assert.Equal(0, model.CommittedMutationCount("user-a"));
     }
 
     [Fact]
@@ -173,6 +196,7 @@ public sealed class AccountDeletionContractModelTests
 
         Assert.True(deletion.Accepted);
         Assert.Equal(1, model.CommittedMutationCount("user-a"));
+        Assert.Equal(1, deletion.Request!.CleanupSnapshotMutationCount);
         Assert.False(model.CanAcceptMutation("user-a"));
         Assert.Null(model.BeginMutation("user-a"));
     }
@@ -206,12 +230,23 @@ public sealed class AccountDeletionContractModelTests
         public required string IdempotencyKeyHash { get; init; }
         public required string PayloadHash { get; init; }
         public required string StatusCapabilityHash { get; init; }
+        public int CleanupSnapshotMutationCount { get; init; }
         public DeletionStatus Status { get; set; } = DeletionStatus.Requested;
         public bool SessionsRevoked { get; init; } = true;
         public HashSet<string> CompletedSteps { get; } = new(StringComparer.Ordinal);
     }
 
     private sealed record RequestResult(bool Accepted, DeletionRequest? Request, string? Error);
+
+    private sealed class PendingDeletionRequest
+    {
+        public required string UserId { get; init; }
+        public required string IdempotencyKeyHash { get; init; }
+        public required string PayloadHash { get; init; }
+        public required string StatusCapabilityHash { get; init; }
+        public TaskCompletionSource<bool> MutationsDrained { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        public TaskCompletionSource<DeletionRequest> RequestCreated { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+    }
 
     private sealed class DeletionModel(IReadOnlyCollection<string> requiredSteps)
     {
@@ -220,6 +255,7 @@ public sealed class AccountDeletionContractModelTests
         private readonly Dictionary<string, int> cleanupApplyCounts = new(StringComparer.Ordinal);
         private readonly Dictionary<Guid, string> inFlightMutations = [];
         private readonly Dictionary<string, int> committedMutationCounts = new(StringComparer.Ordinal);
+        private readonly Dictionary<string, PendingDeletionRequest> pendingRequests = new(StringComparer.Ordinal);
         private readonly HashSet<string> required = requiredSteps.ToHashSet(StringComparer.Ordinal);
 
         public int RequestCount
@@ -235,7 +271,18 @@ public sealed class AccountDeletionContractModelTests
             string idempotencyKey,
             string statusCapability,
             string normalizedPayload = "delete-account-v1")
+            => RequestAsync(authenticatedUserId, idempotencyKey, statusCapability, normalizedPayload)
+                .GetAwaiter()
+                .GetResult();
+
+        public async Task<RequestResult> RequestAsync(
+            string authenticatedUserId,
+            string idempotencyKey,
+            string statusCapability,
+            string normalizedPayload = "delete-account-v1")
         {
+            PendingDeletionRequest pending;
+            var ownsPendingRequest = false;
             lock (gate)
             {
                 var idempotencyKeyHash = Hash(idempotencyKey);
@@ -244,29 +291,73 @@ public sealed class AccountDeletionContractModelTests
                     x.UserId == authenticatedUserId && x.IdempotencyKeyHash == idempotencyKeyHash);
                 if (prior is not null)
                 {
-                    return prior.PayloadHash == payloadHash
+                    return prior.PayloadHash == payloadHash &&
+                           FixedTimeEquals(prior.StatusCapabilityHash, Hash(statusCapability))
                         ? new RequestResult(true, prior, null)
                         : new RequestResult(false, null, "request-unavailable");
                 }
 
-                var active = requests.FirstOrDefault(x => x.UserId == authenticatedUserId &&
-                    x.Status is DeletionStatus.Requested or DeletionStatus.Processing or DeletionStatus.Failed or DeletionStatus.Completed);
-                if (active is not null)
+                if (pendingRequests.TryGetValue(authenticatedUserId, out var existingPending))
                 {
-                    return new RequestResult(false, null, "request-unavailable");
-                }
+                    if (existingPending.IdempotencyKeyHash != idempotencyKeyHash ||
+                        existingPending.PayloadHash != payloadHash ||
+                        !FixedTimeEquals(existingPending.StatusCapabilityHash, Hash(statusCapability)))
+                    {
+                        return new RequestResult(false, null, "request-unavailable");
+                    }
 
-                var request = new DeletionRequest
+                    pending = existingPending;
+                }
+                else
                 {
-                    Id = Guid.NewGuid(),
-                    UserId = authenticatedUserId,
-                    IdempotencyKeyHash = idempotencyKeyHash,
-                    PayloadHash = payloadHash,
-                    StatusCapabilityHash = Hash(statusCapability)
-                };
-                requests.Add(request);
-                return new RequestResult(true, request, null);
+                    var active = requests.FirstOrDefault(x => x.UserId == authenticatedUserId &&
+                        x.Status is DeletionStatus.Requested or DeletionStatus.Processing or DeletionStatus.Failed or DeletionStatus.Completed);
+                    if (active is not null)
+                    {
+                        return new RequestResult(false, null, "request-unavailable");
+                    }
+
+                    pending = new PendingDeletionRequest
+                    {
+                        UserId = authenticatedUserId,
+                        IdempotencyKeyHash = idempotencyKeyHash,
+                        PayloadHash = payloadHash,
+                        StatusCapabilityHash = Hash(statusCapability)
+                    };
+                    pendingRequests.Add(authenticatedUserId, pending);
+                    ownsPendingRequest = true;
+                    if (!inFlightMutations.Values.Contains(authenticatedUserId, StringComparer.Ordinal))
+                    {
+                        pending.MutationsDrained.TrySetResult(true);
+                    }
+                }
             }
+
+            if (ownsPendingRequest)
+            {
+                await pending.MutationsDrained.Task.ConfigureAwait(false);
+                lock (gate)
+                {
+                    if (pendingRequests.TryGetValue(authenticatedUserId, out var current) && ReferenceEquals(current, pending))
+                    {
+                        var request = new DeletionRequest
+                        {
+                            Id = Guid.NewGuid(),
+                            UserId = authenticatedUserId,
+                            IdempotencyKeyHash = pending.IdempotencyKeyHash,
+                            PayloadHash = pending.PayloadHash,
+                            StatusCapabilityHash = pending.StatusCapabilityHash,
+                            CleanupSnapshotMutationCount = committedMutationCounts.GetValueOrDefault(authenticatedUserId)
+                        };
+                        requests.Add(request);
+                        pendingRequests.Remove(authenticatedUserId);
+                        pending.RequestCreated.TrySetResult(request);
+                    }
+                }
+            }
+
+            var created = await pending.RequestCreated.Task.ConfigureAwait(false);
+            return new RequestResult(true, created, null);
         }
 
         public DeletionStatus? GetStatusForAuthenticatedUser(string authenticatedUserId, Guid requestId)
@@ -300,6 +391,7 @@ public sealed class AccountDeletionContractModelTests
         {
             lock (gate)
             {
+                if (pendingRequests.ContainsKey(authenticatedUserId)) return null;
                 if (requests.Any(x => x.UserId == authenticatedUserId && x.Status != DeletionStatus.Cancelled))
                     return null;
                 var mutationId = Guid.NewGuid();
@@ -312,11 +404,23 @@ public sealed class AccountDeletionContractModelTests
         {
             lock (gate)
             {
-                if (!inFlightMutations.Remove(mutationId, out var owner) || owner != authenticatedUserId)
+                if (!inFlightMutations.TryGetValue(mutationId, out var owner) || owner != authenticatedUserId)
                     return false;
-                if (requests.Any(x => x.UserId == authenticatedUserId && x.Status != DeletionStatus.Cancelled))
-                    return false;
+                inFlightMutations.Remove(mutationId);
                 committedMutationCounts[authenticatedUserId] = committedMutationCounts.GetValueOrDefault(authenticatedUserId) + 1;
+                SignalDrainedMutations(authenticatedUserId);
+                return true;
+            }
+        }
+
+        public bool AbortMutation(string authenticatedUserId, Guid mutationId)
+        {
+            lock (gate)
+            {
+                if (!inFlightMutations.TryGetValue(mutationId, out var owner) || owner != authenticatedUserId)
+                    return false;
+                inFlightMutations.Remove(mutationId);
+                SignalDrainedMutations(authenticatedUserId);
                 return true;
             }
         }
@@ -330,6 +434,7 @@ public sealed class AccountDeletionContractModelTests
         {
             lock (gate)
             {
+                if (pendingRequests.ContainsKey(authenticatedUserId)) return false;
                 return !requests.Any(x => x.UserId == authenticatedUserId && x.Status != DeletionStatus.Cancelled);
             }
         }
@@ -390,6 +495,15 @@ public sealed class AccountDeletionContractModelTests
 
         private DeletionRequest? FindOwned(string authenticatedUserId, Guid requestId)
             => requests.FirstOrDefault(x => x.Id == requestId && x.UserId == authenticatedUserId);
+
+        private void SignalDrainedMutations(string userId)
+        {
+            if (!inFlightMutations.Values.Contains(userId, StringComparer.Ordinal) &&
+                pendingRequests.TryGetValue(userId, out var pending))
+            {
+                pending.MutationsDrained.TrySetResult(true);
+            }
+        }
 
         private static string Hash(string value)
             => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(value)));
