@@ -47,7 +47,7 @@ Validation run: A synchronized clean rebuild timed out during shared compilation
 
 ## Exceptions and learning
 Mistakes observed: BACKEND-MISTAKE-EVIDENCE-001, BACKEND-MISTAKE-VALIDATION-001, BACKEND-MISTAKE-IDEM-001, BACKEND-MISTAKE-IDEM-002, BACKEND-MISTAKE-XREPO-001.
-Waste: Shared compiler idle timeout. Recovery used separate compilation.
+Waste: Shared compiler idle timeout. Recovery used separate compilation. The search budget was exceeded, so the evidence score is capped at 79.
 Missed: No idempotency key for practice start is supplied by the current public contract.
 Follow-up: Inspect exact-head hosted PostgreSQL test results and independent review in the PR receipt.
 Residual risk: Derived weakness processing remains best-effort. Downstream job execution can repeat or fail after successful dispatch.
@@ -55,7 +55,7 @@ Documentation impact: Updated the BE-PERF-015 owner and this evidence log.
 Cross-repo impact: D-08 remains an owner decision. No mobile or staging runtime proof is claimed.
 
 ## Delivery
-State: Candidate prepared for ordinary protected PR validation.
+State: Needs validation
 Branch/PR: codex/lane-p-p05a-outbox-20261215. PR receipt records exact-head checks and delivery.
 Commit SHA: self
-Completion %: 95
+Completion %: 79
