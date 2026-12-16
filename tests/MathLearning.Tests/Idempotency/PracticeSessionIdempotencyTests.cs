@@ -22,6 +22,31 @@ namespace MathLearning.Tests.Idempotency;
 public sealed class PracticeSessionIdempotencyTests
 {
     [Fact]
+    public async Task StartSessionAsync_UnkeyedRetry_CreatesDistinctSessions()
+    {
+        await using var database = await SqliteFileTestDatabase.CreateAsync();
+        var scheduler = new FakeWeaknessScheduler();
+        var request = new StartPracticeSessionRequest(null, "fractions_basics", 1, 1, 2, "medium");
+        Guid firstId;
+        Guid secondId;
+
+        await using (var db = database.CreateContext())
+        {
+            firstId = (await BuildService(db, scheduler).StartSessionAsync("1", request)).SessionId;
+        }
+
+        await using (var db = database.CreateContext())
+        {
+            secondId = (await BuildService(db, scheduler).StartSessionAsync("1", request)).SessionId;
+        }
+
+        Assert.NotEqual(firstId, secondId);
+        await using var verification = database.CreateContext();
+        Assert.Equal(2, await verification.PracticeSessions.CountAsync(x => x.UserId == "1"));
+        Assert.Empty(await verification.Outbox.ToListAsync());
+    }
+
+    [Fact]
     public async Task SubmitAnswerAsync_DuplicateReplay_ReturnsSettledSnapshot_AndSkipsDuplicateWrites()
     {
         await using var database = await SqliteFileTestDatabase.CreateAsync();
@@ -340,6 +365,46 @@ public sealed class PracticeSessionIdempotencyTests
             Assert.Equal("1", job.Args[0]);
             Assert.Equal(sessionId, job.Args[1]);
         });
+    }
+
+    [Fact]
+    public async Task CompletionIntent_AfterContextRestart_DuplicateDispatchKeepsIdentityWithoutResettlement()
+    {
+        await using var database = await SqliteFileTestDatabase.CreateAsync();
+        var scheduler = new FakeWeaknessScheduler();
+        Guid sessionId;
+        string settledResponse;
+
+        await using (var db = database.CreateContext())
+        {
+            var sut = BuildService(db, scheduler);
+            var start = await sut.StartSessionAsync("1", new StartPracticeSessionRequest(null, "fractions_basics", 1, 1, 2, "medium"));
+            sessionId = start.SessionId;
+            var result = await sut.CompleteSessionAsync("1", sessionId);
+            settledResponse = IdempotencyPayloadCanonicalizer.CanonicalizeToJson(result);
+        }
+
+        // A worker can publish successfully and stop before marking the outbox row processed.
+        await using var restarted = database.CreateContext();
+        var intent = await restarted.Outbox.SingleAsync();
+        Assert.Equal(sessionId, intent.Id);
+        Assert.Null(intent.ProcessedUtc);
+        var ev = Assert.IsType<PracticeSessionCompleted>(JsonSerializer.Deserialize<PracticeSessionCompleted>(intent.PayloadJson));
+        var client = new RecordingBackgroundJobClient();
+        var handler = new PracticeSessionCompletedHandler(CreatePracticeBackgroundJobs(restarted, client, scheduler));
+        await handler.Handle(ev, CancellationToken.None);
+        await handler.Handle(ev, CancellationToken.None);
+
+        Assert.Equal(6, client.EnqueueCount);
+        Assert.All(client.Jobs, job =>
+        {
+            Assert.Equal("1", job.Args[0]);
+            Assert.Equal(sessionId, job.Args[1]);
+        });
+        Assert.Equal(client.Jobs.Take(3).Select(x => x.Method.Name), client.Jobs.Skip(3).Select(x => x.Method.Name));
+        Assert.Equal(settledResponse, (await restarted.PracticeSessions.SingleAsync(x => x.Id == sessionId)).CompletionResponseJson);
+        Assert.Equal(1, await restarted.UserDailyStats.CountAsync(x => x.UserId == "1"));
+        Assert.Single(await restarted.Outbox.ToListAsync());
     }
 
     [Fact]
