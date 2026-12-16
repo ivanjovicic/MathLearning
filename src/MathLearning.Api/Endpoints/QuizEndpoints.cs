@@ -823,6 +823,9 @@ public static class QuizEndpoints
                 enableAntiCheat,
                 ctx.RequestAborted);
 
+        if (transactionResult.SessionRejected)
+            return QuizSessionNotFoundResult();
+
         var overview = await CalculateUserOverview(db, userId);
 
         return Results.Ok(new OfflineBatchSubmitResponse(
@@ -881,35 +884,57 @@ public static class QuizEndpoints
                     .AsNoTracking()
                     .FirstOrDefaultAsync(s => s.Id == sessionId && s.UserId == userId, cancellationToken);
                 if (session == null)
-                {
-                    session = new QuizSession
-                    {
-                        Id = sessionId,
-                        UserId = userId,
-                        StartedAt = answers.Min(a => a.AnsweredAt)
-                    };
-                    db.QuizSessions.Add(session);
-                }
+                    return new OfflineBatchTransactionResult(0, SessionRejected: true);
 
-                var questionIds = answers.Select(a => a.QuestionId).Distinct().ToList();
                 var existingAnswerKeys = await LoadExistingAnswerKeysAsync(db, userId, answers, cancellationToken);
                 var seenAnswerKeys = new HashSet<string>(existingAnswerKeys, StringComparer.Ordinal);
-                var questions = await db.Questions
-                    .AsNoTracking()
-                    .Include(q => q.Options)
-                    .Where(q => questionIds.Contains(q.Id))
-                    .ToDictionaryAsync(q => q.Id, cancellationToken);
-
-                var imported = 0;
-
+                var pendingAnswers = new List<OfflineAnswerDto>(answers.Count);
+                var pendingSnapshots = new Dictionary<int, IssuedQuestionContentSnapshot>();
                 foreach (var answer in answers)
                 {
                     var answerKey = BuildAnswerKey(answer.QuestionId, answer.AnsweredAt);
                     if (!seenAnswerKeys.Add(answerKey))
                         continue;
 
-                    if (!questions.TryGetValue(answer.QuestionId, out var question))
-                        continue;
+                    var snapshot = session.GetIssuedQuestionSnapshot(answer.QuestionId);
+                    if (!session.HasIssuedQuestion(answer.QuestionId) ||
+                        !IsUsableIssuedQuestionSnapshot(snapshot))
+                    {
+                        return new OfflineBatchTransactionResult(0, SessionRejected: true);
+                    }
+
+                    pendingAnswers.Add(answer);
+                    pendingSnapshots[answer.QuestionId] = snapshot!;
+                }
+
+                if (pendingAnswers.Count == 0)
+                    return new OfflineBatchTransactionResult(0);
+
+                var questionIds = pendingAnswers.Select(a => a.QuestionId).Distinct().ToList();
+                var questions = await db.Questions
+                    .AsNoTracking()
+                    .Include(q => q.Options)
+                    .Include(q => q.Steps)
+                    .Where(q => questionIds.Contains(q.Id))
+                    .ToDictionaryAsync(q => q.Id, cancellationToken);
+
+                if (questionIds.Any(questionId => !questions.ContainsKey(questionId)))
+                    return new OfflineBatchTransactionResult(0, SessionRejected: true);
+
+                var imported = 0;
+
+                foreach (var answer in pendingAnswers)
+                {
+                    var question = questions[answer.QuestionId];
+                    var snapshot = pendingSnapshots[answer.QuestionId];
+                    snapshot.ApplyTo(question);
+                    var issuedCorrectOptionId = snapshot.CorrectOptionId;
+                    if (string.Equals(snapshot.Type, "multiple_choice", StringComparison.OrdinalIgnoreCase) &&
+                        !issuedCorrectOptionId.HasValue)
+                    {
+                        issuedCorrectOptionId = snapshot.Options.Single(option => option.IsCorrect).Id;
+                    }
+                    question.SetCorrectOptionId(issuedCorrectOptionId);
 
                     var result = await ProcessAnswerAttemptWithinTransactionAsync(
                         db,
@@ -938,7 +963,27 @@ public static class QuizEndpoints
                 return new OfflineBatchTransactionResult(imported);
             },
             cancellationToken,
-            uniqueViolationConstraintName: "UX_UserAnswerAudits_FirstCorrect_PerQuestion");
+            uniqueViolationConstraintName: "UX_UserAnswerAudits_FirstCorrect_PerQuestion",
+            additionalUniqueViolationConstraintNames: ["UX_UserAnswers_NoDuplicate"]);
+    }
+
+    private static bool IsUsableIssuedQuestionSnapshot(IssuedQuestionContentSnapshot? snapshot)
+    {
+        if (snapshot is null || snapshot.QuestionId <= 0 || snapshot.VersionNumber <= 0 ||
+            snapshot.Options is null || snapshot.Steps is null)
+        {
+            return false;
+        }
+
+        if (string.Equals(snapshot.Type, "multiple_choice", StringComparison.OrdinalIgnoreCase))
+        {
+            var correctOptions = snapshot.Options.Where(option => option.IsCorrect).ToArray();
+            return correctOptions.Length == 1 && correctOptions[0].Id > 0 &&
+                   (!snapshot.CorrectOptionId.HasValue || snapshot.CorrectOptionId == correctOptions[0].Id);
+        }
+
+        return string.Equals(snapshot.Type, "open_answer", StringComparison.OrdinalIgnoreCase) &&
+               !string.IsNullOrWhiteSpace(snapshot.CorrectAnswer);
     }
 
     private static Guid ResolveOfflineBatchSessionId(string userId, string sessionIdRaw)
@@ -1510,7 +1555,7 @@ public static class QuizEndpoints
         public IResult Result { get; } = result;
     }
 
-    private sealed record OfflineBatchTransactionResult(int ImportedCount);
+    private sealed record OfflineBatchTransactionResult(int ImportedCount, bool SessionRejected = false);
 }
 
 

@@ -68,6 +68,7 @@ public sealed class DurableQuizAttemptIngestEndpointTests : IClassFixture<Custom
     {
         var userId = NewUserId("offline-outbox");
         await EnsureUserAsync(userId);
+        var sessionId = await CreateIssuedSessionAsync(userId);
         var outboxBefore = await CountPendingIngestOutboxAsync();
         var correctAnswer = await GetCorrectAnswerTokenAsync(1);
         var answeredAt = DateTime.UtcNow.AddMinutes(-5);
@@ -77,7 +78,7 @@ public sealed class DurableQuizAttemptIngestEndpointTests : IClassFixture<Custom
             "/api/quiz/offline-submit",
             new
             {
-                sessionId = Guid.NewGuid().ToString(),
+                sessionId,
                 answers = new[]
                 {
                     new
@@ -155,6 +156,28 @@ public sealed class DurableQuizAttemptIngestEndpointTests : IClassFixture<Custom
         var db = scope.ServiceProvider.GetRequiredService<ApiDbContext>();
         var question = await db.Questions.Include(x => x.Options).SingleAsync(x => x.Id == questionId);
         return question.Options.Single(x => x.IsCorrect).Id.ToString();
+    }
+
+    private async Task<string> CreateIssuedSessionAsync(string userId, int questionId = 1)
+    {
+        using var scope = factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<ApiDbContext>();
+        var question = await db.Questions
+            .Include(x => x.Options)
+            .Include(x => x.Steps)
+            .SingleAsync(x => x.Id == questionId);
+        if (question.CurrentVersionNumber <= 0)
+            question.SetCurrentVersionNumber(1);
+        var session = new QuizSession
+        {
+            Id = Guid.NewGuid(),
+            UserId = userId,
+            StartedAt = DateTime.UtcNow
+        };
+        session.SetIssuedQuestions([question]);
+        db.QuizSessions.Add(session);
+        await db.SaveChangesAsync();
+        return session.Id.ToString();
     }
 
     private Task<HttpResponseMessage> PostAsUserAsync(string userId, string url, object payload)

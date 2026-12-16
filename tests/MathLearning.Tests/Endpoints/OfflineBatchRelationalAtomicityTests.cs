@@ -29,8 +29,8 @@ public sealed class OfflineBatchRelationalAtomicityTests
             using var client = factory.CreateClient();
             var userId = $"offline-relational-{Guid.NewGuid():N}";
             await EnsureUserAsync(factory, userId);
+            var sessionId = await CreateIssuedSessionAsync(factory, userId);
             var correctAnswer = await GetCorrectAnswerTokenAsync(factory);
-            var sessionId = Guid.NewGuid().ToString();
             var answeredAt = DateTime.UtcNow.AddMinutes(-10);
 
             factory.FailureInterceptor.Arm();
@@ -62,7 +62,9 @@ public sealed class OfflineBatchRelationalAtomicityTests
             using var verificationScope = factory.Services.CreateScope();
             var db = verificationScope.ServiceProvider.GetRequiredService<ApiDbContext>();
 
-            Assert.False(await db.QuizSessions.AnyAsync(x => x.UserId == userId));
+            var issuedSession = await db.QuizSessions.SingleAsync(x => x.UserId == userId);
+            Assert.Equal(sessionId, issuedSession.Id.ToString());
+            Assert.True(issuedSession.HasIssuedQuestion(1));
             Assert.False(await db.UserAnswers.AnyAsync(x => x.UserId == userId));
             Assert.False(await db.UserAnswerAudits.AnyAsync(x => x.UserId == userId));
             Assert.False(await db.UserQuestionStats.AnyAsync(x => x.UserId == userId));
@@ -93,8 +95,8 @@ public sealed class OfflineBatchRelationalAtomicityTests
             using var client = factory.CreateClient();
             var userId = $"offline-relational-retry-{Guid.NewGuid():N}";
             await EnsureUserAsync(factory, userId);
+            var sessionId = await CreateIssuedSessionAsync(factory, userId);
             var correctAnswer = await GetCorrectAnswerTokenAsync(factory);
-            var sessionId = Guid.NewGuid().ToString();
             var answeredAt = DateTime.UtcNow.AddMinutes(-15);
             var payload = new
             {
@@ -212,6 +214,31 @@ public sealed class OfflineBatchRelationalAtomicityTests
             .SingleAsync(x => x.Id == questionId);
         var correct = question.Options.Single(x => x.IsCorrect);
         return correct.Id.ToString();
+    }
+
+    private static async Task<string> CreateIssuedSessionAsync(
+        RelationalOfflineBatchWebApplicationFactory factory,
+        string userId,
+        int questionId = 1)
+    {
+        using var scope = factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<ApiDbContext>();
+        var question = await db.Questions
+            .Include(x => x.Options)
+            .Include(x => x.Steps)
+            .SingleAsync(x => x.Id == questionId);
+        if (question.CurrentVersionNumber <= 0)
+            question.SetCurrentVersionNumber(1);
+        var session = new QuizSession
+        {
+            Id = Guid.NewGuid(),
+            UserId = userId,
+            StartedAt = DateTime.UtcNow
+        };
+        session.SetIssuedQuestions([question]);
+        db.QuizSessions.Add(session);
+        await db.SaveChangesAsync();
+        return session.Id.ToString();
     }
 }
 
