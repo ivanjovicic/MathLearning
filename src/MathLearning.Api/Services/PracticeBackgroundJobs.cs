@@ -7,7 +7,7 @@ namespace MathLearning.Api.Services;
 
 public interface IPracticeBackgroundJobs
 {
-    Task EnqueuePostSessionJobsAsync(string userId, CancellationToken ct = default);
+    Task EnqueuePostSessionJobsAsync(string userId, Guid sessionId, CancellationToken ct = default);
 }
 
 public sealed class PracticeBackgroundJobs : IPracticeBackgroundJobs
@@ -29,27 +29,47 @@ public sealed class PracticeBackgroundJobs : IPracticeBackgroundJobs
         _logger = logger;
     }
 
-    public async Task EnqueuePostSessionJobsAsync(string userId, CancellationToken ct = default)
+    public Task EnqueuePostSessionJobsAsync(string userId, Guid sessionId, CancellationToken ct = default)
     {
-        _backgroundJobs.Enqueue<IPracticeHangfireJobs>(x => x.RecomputeWeaknessForUserJob(userId));
-        _backgroundJobs.Enqueue<IPracticeHangfireJobs>(x => x.RefreshAdaptivePathJob(userId));
-        _backgroundJobs.Enqueue<IPracticeHangfireJobs>(x => x.GenerateRecommendationsJob(userId));
+        ct.ThrowIfCancellationRequested();
+        EnsureAccepted(
+            _backgroundJobs.Enqueue<IPracticeHangfireJobs>(x => x.RecomputeWeaknessForCompletedSessionJob(userId, sessionId)),
+            nameof(IPracticeHangfireJobs.RecomputeWeaknessForCompletedSessionJob));
+        ct.ThrowIfCancellationRequested();
+        EnsureAccepted(
+            _backgroundJobs.Enqueue<IPracticeHangfireJobs>(x => x.RefreshAdaptivePathForCompletedSessionJob(userId, sessionId)),
+            nameof(IPracticeHangfireJobs.RefreshAdaptivePathForCompletedSessionJob));
+        ct.ThrowIfCancellationRequested();
+        EnsureAccepted(
+            _backgroundJobs.Enqueue<IPracticeHangfireJobs>(x => x.GenerateRecommendationsForCompletedSessionJob(userId, sessionId)),
+            nameof(IPracticeHangfireJobs.GenerateRecommendationsForCompletedSessionJob));
 
         _analytics.TrackEvent("practice_jobs_enqueued", userId, new
         {
             jobs = new[]
             {
-                "RecomputeWeaknessForUserJob",
-                "RefreshAdaptivePathJob",
-                "GenerateRecommendationsJob"
-            }
+                "RecomputeWeaknessForCompletedSessionJob",
+                "RefreshAdaptivePathForCompletedSessionJob",
+                "GenerateRecommendationsForCompletedSessionJob"
+            },
+            sessionId
         });
 
         _logger.LogInformation(
-            "Practice post-session jobs enqueued (hosted-service fallback). UserId={UserId}",
-            userId);
+            "Practice post-session jobs enqueued. UserId={UserId} SessionId={SessionId}",
+            userId,
+            sessionId);
 
-        await Task.CompletedTask;
+        return Task.CompletedTask;
+    }
+
+    private static void EnsureAccepted(string? jobId, string jobName)
+    {
+        if (string.IsNullOrWhiteSpace(jobId) || jobId.StartsWith("disabled-", StringComparison.Ordinal))
+        {
+            throw new InvalidOperationException(
+                $"Practice completion work was not accepted by the background job client: {jobName}.");
+        }
     }
 }
 
@@ -58,6 +78,9 @@ public interface IPracticeHangfireJobs
     Task RecomputeWeaknessForUserJob(string userId);
     Task RefreshAdaptivePathJob(string userId);
     Task GenerateRecommendationsJob(string userId);
+    Task RecomputeWeaknessForCompletedSessionJob(string userId, Guid sessionId);
+    Task RefreshAdaptivePathForCompletedSessionJob(string userId, Guid sessionId);
+    Task GenerateRecommendationsForCompletedSessionJob(string userId, Guid sessionId);
     Task DailyAggregationJob();
 }
 
@@ -94,6 +117,15 @@ public sealed class PracticeHangfireJobs : IPracticeHangfireJobs
         var facade = scope.ServiceProvider.GetRequiredService<AdaptiveApiFacade>();
         await facade.GetAdaptiveRecommendationsAsync(userId, CancellationToken.None);
     }
+
+    public Task RecomputeWeaknessForCompletedSessionJob(string userId, Guid sessionId) =>
+        RecomputeWeaknessForUserJob(userId);
+
+    public Task RefreshAdaptivePathForCompletedSessionJob(string userId, Guid sessionId) =>
+        RefreshAdaptivePathJob(userId);
+
+    public Task GenerateRecommendationsForCompletedSessionJob(string userId, Guid sessionId) =>
+        GenerateRecommendationsJob(userId);
 
     [AutomaticRetry(Attempts = 3)]
     [DisableConcurrentExecution(timeoutInSeconds: 6 * 60 * 60)]
