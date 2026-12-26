@@ -15,9 +15,13 @@ Elapsed time: not recorded
 Relevant prior mistakes read: BACKEND-MISTAKE-EVIDENCE-001, BACKEND-MISTAKE-VALIDATION-001, BACKEND-MISTAKE-XREPO-001, BACKEND-MISTAKE-AUDIT-001
 How this run avoids prior mistakes: exact mobile source and backend base are recorded; provider and test substitutions are explicit.
 Owner/hypothesis: progress sync HTTP contract; the current mobile payload lacks required device and settled references.
-Files changed: 5 relative to main
-Validation runs: mobile capture 1/1; linked-source SQLite HTTP proof 18/18
-Failed retries: local build/setup failures resolved; see validation limitations below.
+Files changed: 5
+Validation runs: 13
+Failed retries: 8
+
+Files inspected: 18
+
+Searches: 4
 
 ## Outcome
 - Confirmed mobile request rejection at the real progress sync endpoint. Server-shaped requests exercise persisted daily completion and replay.
@@ -32,12 +36,13 @@ Failed retries: local build/setup failures resolved; see validation limitations 
 Backend base `e5b512cca8e4d483514b58372536ea2eeb0f4156`; mobile PR #1058 head `3aa61c6ded2372bd93aea1097e7932059b1f88cf`.
 Mobile capture: Flutter test 1/1 passed; captured JSON matches the fixture after line-ending normalization.
 The capture test is stored beside the JSON. Copy it to `test/contract/progress_backend_capture_test.dart` in a separate mobile checkout at the recorded SHA, set `PROGRESS_CONTRACT_CAPTURE` to an output path, and run `flutter test --no-pub` on that test.
+Subsequent mobile PR head `9cfa59715d1890c6189a6604d7e5bcf9f40edd06` was inspected. The serializer, event model and offline manager blobs are unchanged; the progress request-body construction is identical. The executable capture remains the run at `3aa61c6`, with source equivalence checked for these inputs.
 HTTP proof: 18/18 passed, zero skipped, using a temporary .NET test project linking the exact test and helper sources in this PR. The test host executes the real endpoint against a named memory-only SQLite database.
 The linked-source run reused unchanged backend binaries and reference assemblies built from the recorded backend base. The test sources were freshly compiled. Run `dotnet test tests/MathLearning.Tests/MathLearning.Tests.csproj --filter FullyQualifiedName~MobileProgressContractProbeTests` for the normal repository project.
 The full project build hit the local 120-second idle watchdog; the focused linked-source proof passed. Normal project/CI compilation remains to be confirmed.
 
 ## Exceptions and learning
-Mistakes observed: initial local build arguments and missing copied reference artifacts prevented execution; corrected before the passing proof.
+Mistakes observed: BACKEND-MISTAKE-VALIDATION-001
 Waste: the full local test project exceeded the idle watchdog. No passing test was inferred from compilation.
 Missed: PostgreSQL concurrency, real bearer-token validation, and actual cosmetic grants were not tested.
 Follow-up: backend and mobile owners must agree a versioned receipt and durable settled-reference mapping before rollout.
@@ -55,7 +60,7 @@ Cross-repo impact: no changes to PR #1058. The separate mobile source must retai
 - SQLite is not PostgreSQL. Production deployment revision, real mobile networking and multi-replica behavior remain unverified.
 
 ## Delivery
-State: focused proof complete; draft PR pending
+State: Needs merge
 Branch/PR: `codex/ml-group-b03-progress-relational`
 Commit SHA: self
-Completion %: 100 for the bounded test artifacts
+Completion %: 90
