@@ -1,0 +1,25 @@
+{
+  "level": 1,
+  "xp": 30,
+  "streak": 1,
+  "totalAttempts": 1,
+  "accuracy": 100.0,
+  "pendingEvents": [
+    {
+      "id": "answer:synthetic-1",
+      "type": "answer",
+      "timestamp": 1798243200000,
+      "xp": 10,
+      "isCorrect": true
+    },
+    {
+      "id": "reward:synthetic-1",
+      "type": "practice_reward",
+      "timestamp": 1798243200000,
+      "xp": 20,
+      "practiceSessionId": "synthetic-session"
+    }
+  ],
+  "operationId": "synthetic-operation-1",
+  "idempotencyKey": "synthetic-key-1"
+}
