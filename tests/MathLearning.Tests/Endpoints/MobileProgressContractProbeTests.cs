@@ -8,11 +8,11 @@ using MathLearning.Infrastructure.Services.Idempotency;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using Factory = MathLearning.Tests.Endpoints.ProgressSyncIntegrationTests.ProgressSyncWebApplicationFactory;
+using Factory = MathLearning.Tests.Helpers.ProgressSqliteWebApplicationFactory;
 
 namespace MathLearning.Tests.Endpoints;
 
-// HTTP contract probes against the real endpoint and an isolated EF in-memory store.
+// HTTP contract probes against the real endpoint and an isolated SQLite store.
 // These do not establish PostgreSQL concurrency guarantees.
 public sealed class MobileProgressContractProbeTests : IClassFixture<Factory>
 {
@@ -74,8 +74,9 @@ public sealed class MobileProgressContractProbeTests : IClassFixture<Factory>
     {
         var e = await SeedAsync();
         var other = await CreateUserAsync();
-        await AddDeviceAsync(other, e.Device);
-        var response = await PostAsync(other, Body(e, "foreign"));
+        var otherDevice = Guid.NewGuid().ToString();
+        await AddDeviceAsync(other, otherDevice);
+        var response = await PostAsync(other, Body(e with { Device = otherDevice }, "foreign"));
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         Assert.Equal("progress_sync_evidence_scope_mismatch", (await JsonAsync(response)).GetProperty("errorCode").GetString());
     }
@@ -89,6 +90,49 @@ public sealed class MobileProgressContractProbeTests : IClassFixture<Factory>
         var response = await PostAsync(e.User, Body(e with { Device = secondDevice }, "second-device"));
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         Assert.Equal("progress_sync_evidence_scope_mismatch", (await JsonAsync(response)).GetProperty("errorCode").GetString());
+    }
+
+    [Fact]
+    public async Task LostHttpResponse_RetryReplaysWithoutDuplicatingPersistedProgress()
+    {
+        var e = await SeedAsync();
+        var body = Body(e, "lost-response");
+        using var lossyClient = factory.CreateDefaultClient(new DropFirstResponseHandler());
+        await Assert.ThrowsAnyAsync<HttpRequestException>(async () =>
+        {
+            using var dropped = await PostAsync(e.User, body, lossyClient);
+        });
+
+        using var replay = await PostAsync(e.User, body);
+        Assert.Equal(HttpStatusCode.OK, replay.StatusCode);
+        Assert.True((await JsonAsync(replay)).GetProperty("alreadyProcessed").GetBoolean());
+        using var scope = factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<ApiDbContext>();
+        Assert.Equal(1, await db.UserDailyStats.CountAsync(x => x.UserId == e.User && x.Completed));
+        Assert.Equal(1, await db.UserAnswers.CountAsync(x => x.UserId == e.User));
+        Assert.Equal(1, await db.IdempotencyLedgers.CountAsync(x => x.UserId == e.User && x.OperationType == "progress_sync"));
+        Assert.Equal(1, (await db.UserProfiles.SingleAsync(x => x.UserId == e.User)).Streak);
+        Assert.Equal(1, factory.RewardCalls[e.User]);
+    }
+
+    [Fact]
+    public async Task TwoDevicesWithOwnEvidence_CompleteOneDayOnly()
+    {
+        var first = await SeedAsync();
+        var second = await SeedAsync(first.User);
+        Assert.NotEqual(first.Device, second.Device);
+        using var one = await PostAsync(first.User, Body(first, "device-one"));
+        using var two = await PostAsync(second.User, Body(second, "device-two"));
+        Assert.Equal(HttpStatusCode.OK, one.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, two.StatusCode);
+        Assert.False((await JsonAsync(one)).GetProperty("alreadyProcessed").GetBoolean());
+        Assert.True((await JsonAsync(two)).GetProperty("alreadyProcessed").GetBoolean());
+        using var scope = factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<ApiDbContext>();
+        Assert.Equal(1, await db.UserDailyStats.CountAsync(x => x.UserId == first.User && x.Completed));
+        Assert.Equal(2, await db.UserAnswers.CountAsync(x => x.UserId == first.User));
+        Assert.Equal(1, (await db.UserProfiles.SingleAsync(x => x.UserId == first.User)).Streak);
+        Assert.Equal(1, factory.RewardCalls[first.User]);
     }
 
     [Fact]
@@ -127,6 +171,22 @@ public sealed class MobileProgressContractProbeTests : IClassFixture<Factory>
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
 
+    [Theory]
+    [InlineData("{}", 426, "progress_sync_legacy_client")]
+    [InlineData("{\"operationId\":\"x\"}", 400, "progress_sync_device_required")]
+    [InlineData("{\"operationId\":\"x\",\"deviceId\":\"unregistered\"}", 400, "progress_sync_evidence_required")]
+    public async Task MissingIdentifiers_RejectWithoutPersisting(string body, int status, string code)
+    {
+        var user = await CreateUserAsync();
+        using var response = await PostAsync(user, body);
+        Assert.Equal(status, (int)response.StatusCode);
+        Assert.Equal(code, (await JsonAsync(response)).GetProperty("errorCode").GetString());
+        using var scope = factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<ApiDbContext>();
+        Assert.False(await db.UserDailyStats.AnyAsync(x => x.UserId == user));
+        Assert.False(await db.IdempotencyLedgers.AnyAsync(x => x.UserId == user));
+    }
+
     [Fact]
     public async Task ConcurrentReplay_IsObservedAgainstIsolatedStore()
     {
@@ -146,12 +206,12 @@ public sealed class MobileProgressContractProbeTests : IClassFixture<Factory>
         operationId = key, idempotencyKey = key, deviceId = e.Device,
         quizOperationIds = new[] { e.Operation }, progressRevision = revision, xp = 999999 });
 
-    private async Task<HttpResponseMessage> PostAsync(string user, string body)
+    private async Task<HttpResponseMessage> PostAsync(string user, string body, HttpClient? transport = null)
     {
         using var request = new HttpRequestMessage(HttpMethod.Post, "/api/progress/sync") {
             Content = new StringContent(body, Encoding.UTF8, "application/json") };
         request.Headers.Add("X-Test-UserId", user);
-        return await client.SendAsync(request);
+        return await (transport ?? client).SendAsync(request);
     }
 
     private static async Task<JsonElement> JsonAsync(HttpResponseMessage response) =>
@@ -179,9 +239,9 @@ public sealed class MobileProgressContractProbeTests : IClassFixture<Factory>
         await db.SaveChangesAsync();
     }
 
-    private async Task<Evidence> SeedAsync()
+    private async Task<Evidence> SeedAsync(string? existingUser = null)
     {
-        var user = await CreateUserAsync();
+        var user = existingUser ?? await CreateUserAsync();
         var device = Guid.NewGuid().ToString();
         await AddDeviceAsync(user, device);
         var operation = Guid.NewGuid();
@@ -199,5 +259,22 @@ public sealed class MobileProgressContractProbeTests : IClassFixture<Factory>
             IsCorrect = true, TimeSpentSeconds = 1, AnsweredAt = now });
         await db.SaveChangesAsync();
         return new Evidence(user, device, operation);
+    }
+
+    private sealed class DropFirstResponseHandler : DelegatingHandler
+    {
+        private bool dropped;
+
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            var response = await base.SendAsync(request, cancellationToken);
+            if (!dropped)
+            {
+                dropped = true;
+                response.Dispose();
+                throw new HttpRequestException("Synthetic response loss after server completion.");
+            }
+            return response;
+        }
     }
 }
