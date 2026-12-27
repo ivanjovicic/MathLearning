@@ -22,6 +22,7 @@ public static class SyncEndpoints
             HttpContext ctx,
             CancellationToken cancellationToken) =>
         {
+            ctx.Response.Headers.CacheControl = "no-store";
             var userId = ctx.User.FindFirst("userId")?.Value;
             if (string.IsNullOrWhiteSpace(userId))
             {
@@ -43,9 +44,29 @@ public static class SyncEndpoints
                         ctx.TraceIdentifier),
                     statusCode: ex.StatusCode);
             }
-            catch (InvalidOperationException ex)
+            catch (SyncDeviceLifecycleException ex)
             {
-                return Results.BadRequest(new { error = ex.Message });
+                return DeviceLifecycleFailure(ctx, ex);
+            }
+        });
+
+        syncGroup.MapPost("/devices/credential/replace", async (
+            ReplaceSyncDeviceCredentialRequest request,
+            ISyncService syncService,
+            HttpContext ctx,
+            CancellationToken cancellationToken) =>
+        {
+            ctx.Response.Headers.CacheControl = "no-store";
+            var userId = ctx.User.FindFirst("userId")?.Value;
+            if (string.IsNullOrWhiteSpace(userId)) return Results.Unauthorized();
+            try
+            {
+                return Results.Ok(await syncService.ReplaceDeviceCredentialAsync(
+                    userId, request.DeviceId ?? string.Empty, request, cancellationToken));
+            }
+            catch (SyncDeviceLifecycleException ex)
+            {
+                return DeviceLifecycleFailure(ctx, ex);
             }
         });
 
@@ -79,6 +100,10 @@ public static class SyncEndpoints
             catch (SyncConcurrencyException ex)
             {
                 return Results.Conflict(new { error = "sync_conflict", message = ex.Message });
+            }
+            catch (SyncDeviceLifecycleException ex)
+            {
+                return DeviceLifecycleFailure(ctx, ex);
             }
             catch (InvalidOperationException ex)
             {
@@ -161,4 +186,10 @@ public static class SyncEndpoints
             Results.Ok(metricsService.Snapshot()))
             .RequireAuthorization(DesignTokenSecurity.AdminPolicy);
     }
+
+    private static IResult DeviceLifecycleFailure(HttpContext context, SyncDeviceLifecycleException ex) =>
+        Results.Json(ApiResult<object>.Fail(
+            ex.Message, ex.ErrorCode,
+            ex.CredentialVersion is null ? null : new { credentialVersion = ex.CredentialVersion },
+            context.TraceIdentifier), statusCode: ex.StatusCode);
 }

@@ -17,7 +17,7 @@ namespace MathLearning.Infrastructure.Migrations.Api
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "8.0.12")
+                .HasAnnotation("ProductVersion", "8.0.32")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -5444,6 +5444,16 @@ namespace MathLearning.Infrastructure.Migrations.Api
                     b.Navigation("SourceVersion");
                 });
 
+            modelBuilder.Entity("MathLearning.Domain.Entities.DeviceSyncState", b =>
+                {
+                    b.HasOne("Microsoft.AspNetCore.Identity.IdentityUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_DeviceSyncState_AspNetUsers_UserId");
+                });
+
             modelBuilder.Entity("MathLearning.Domain.Entities.OptionTranslation", b =>
                 {
                     b.HasOne("MathLearning.Domain.Entities.QuestionOption", "Option")
@@ -5709,6 +5719,16 @@ namespace MathLearning.Infrastructure.Migrations.Api
                         .IsRequired();
 
                     b.Navigation("Topic");
+                });
+
+            modelBuilder.Entity("MathLearning.Domain.Entities.SyncDevice", b =>
+                {
+                    b.HasOne("Microsoft.AspNetCore.Identity.IdentityUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_SyncDevices_AspNetUsers_UserId");
                 });
 
             modelBuilder.Entity("MathLearning.Domain.Entities.UserAnswer", b =>

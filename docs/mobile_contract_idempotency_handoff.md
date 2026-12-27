@@ -24,6 +24,14 @@ Reusable service: `IIdempotencyLedgerService` / `IdempotencyLedgerService`.
 
 ## Verified endpoints
 
+### Sync device registration and credential replacement
+
+`POST /api/devices/register` creates a device once. An active duplicate returns
+409 without rotating its credential. An explicitly authorized replacement uses
+`POST /api/devices/credential/replace` with the owner's expected credential version.
+See [the mobile API contract](mobile_api_contract.md#sync-device-lifecycle) for
+wire examples, revocation and retry rules.
+
 ### `POST /api/quiz/answer` (`quiz_answer`)
 
 - Keys optional for legacy clients; when either key is sent, both resolve (single key duplicated).

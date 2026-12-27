@@ -1984,6 +1984,40 @@ paths:
       responses:
         '200':
           description: Device registration info
+        '401':
+          description: Authentication or account unavailable
+        '403':
+          description: Device revoked
+        '409':
+          description: Device unavailable or already registered; owner receives credentialVersion in errorDetails
+
+  /api/devices/credential/replace:
+    post:
+      tags: [Sync]
+      summary: Explicitly replace an active device credential
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [deviceId, expectedCredentialVersion]
+              properties:
+                deviceId: { type: string }
+                expectedCredentialVersion: { type: string, minLength: 64, maxLength: 64 }
+      responses:
+        '200':
+          description: New device secret and registration timestamp
+        '400':
+          description: Invalid device ID or credential version
+        '401':
+          description: Authentication or account unavailable
+        '403':
+          description: Device revoked
+        '404':
+          description: Device not found for this account
+        '409':
+          description: Credential version changed
 
   /api/offline/bundle:
     get:

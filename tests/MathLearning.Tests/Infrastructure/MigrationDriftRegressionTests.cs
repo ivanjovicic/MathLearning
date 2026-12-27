@@ -63,12 +63,15 @@ public sealed class MigrationDriftRegressionTests
     }
 
     [Fact]
-    public void RepairMigrationIsRegisteredAndLast()
+    public void RepairMigrationRemainsRegisteredBeforeOwnershipMigration()
     {
         using var db = CreateOfflineContext();
         var migrations = db.Database.GetMigrations().ToArray();
 
-        Assert.Equal("20261101185317_RepairUserAnswerAuditXpSchema", migrations[^1]);
+        var repair = Array.IndexOf(migrations, "20261101185317_RepairUserAnswerAuditXpSchema");
+        Assert.True(repair >= 0);
+        Assert.Equal("20261227211610_EnforceSyncDeviceAccountOwnership", migrations[^1]);
+        Assert.True(repair < migrations.Length - 1);
     }
 
     [Fact]

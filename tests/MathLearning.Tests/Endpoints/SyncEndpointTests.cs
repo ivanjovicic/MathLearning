@@ -17,6 +17,35 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace MathLearning.Tests.Endpoints;
 
+public sealed class SyncDeviceLifecycleEndpointTests : IClassFixture<CustomWebApplicationFactory<Program>>
+{
+    private readonly CustomWebApplicationFactory<Program> factory;
+    public SyncDeviceLifecycleEndpointTests(CustomWebApplicationFactory<Program> factory) => this.factory = factory;
+
+    [Fact]
+    public async Task RegistrationRetry_DoesNotExposeSecret_AndRequiresAuthentication()
+    {
+        using var client = factory.CreateClient();
+        var body = new RegisterSyncDeviceRequest("http-lifecycle-device", "Phone", "android", "1");
+        using var anonymous = new HttpRequestMessage(HttpMethod.Post, "/api/devices/register")
+        { Content = JsonContent.Create(body) };
+        anonymous.Headers.Add(TestAuthHandler.AnonymousHeader, "true");
+        Assert.Equal(System.Net.HttpStatusCode.Unauthorized, (await client.SendAsync(anonymous)).StatusCode);
+        client.DefaultRequestHeaders.Add("X-Test-UserId", "1");
+        using var first = await client.PostAsJsonAsync("/api/devices/register", body);
+        first.EnsureSuccessStatusCode();
+        Assert.True(first.Headers.CacheControl?.NoStore);
+        var registered = (await first.Content.ReadFromJsonAsync<RegisterSyncDeviceResponse>())!;
+        using var retry = await client.PostAsJsonAsync("/api/devices/register", body);
+        Assert.Equal(System.Net.HttpStatusCode.Conflict, retry.StatusCode);
+        var text = await retry.Content.ReadAsStringAsync();
+        Assert.DoesNotContain(registered.DeviceSecret, text);
+        using var json = JsonDocument.Parse(text);
+        Assert.Equal("device_already_registered", json.RootElement.GetProperty("errorCode").GetString());
+        Assert.Equal(64, json.RootElement.GetProperty("errorDetails").GetProperty("credentialVersion").GetString()!.Length);
+    }
+}
+
 public sealed class SyncEndpointTests : IClassFixture<SyncEndpointLimitWebApplicationFactory>
 {
     private readonly HttpClient client;
