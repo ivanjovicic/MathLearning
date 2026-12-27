@@ -13,6 +13,29 @@ namespace MathLearning.Tests.Services;
 
 public class SyncServiceTests
 {
+    [Theory]
+    [InlineData("Active")]
+    [InlineData("Revoked")]
+    public async Task RegisterDeviceAsync_ExistingDevice_DoesNotRotateOrReactivate(string status)
+    {
+        var db = await TestDbContextFactory.CreateWithSeedAsync();
+        var service = CreateSyncService(db, requireSignatures: true);
+        var request = new RegisterSyncDeviceRequest("lifecycle-device", "Phone", "android", "1");
+        var first = await service.RegisterDeviceAsync("1", request, CancellationToken.None);
+        var device = await db.SyncDevices.SingleAsync(x => x.DeviceId == request.DeviceId);
+        device.Status = status;
+        await db.SaveChangesAsync();
+
+        await Assert.ThrowsAnyAsync<InvalidOperationException>(() =>
+            service.RegisterDeviceAsync("1", request, CancellationToken.None));
+
+        db.ChangeTracker.Clear();
+        device = await db.SyncDevices.SingleAsync(x => x.DeviceId == request.DeviceId);
+        Assert.Equal(status, device.Status);
+        Assert.Equal(first.DeviceSecret, device.SecretKey);
+        Assert.Equal(1, await db.DeviceSyncStates.CountAsync(x => x.DeviceId == request.DeviceId));
+    }
+
     [Fact]
     public async Task SyncAsync_SubmitAnswer_PersistsOperationAndReturnsCheckpoint()
     {
@@ -372,7 +395,7 @@ public class SyncServiceTests
         Assert.Equal(1, await db.UserAnswers.CountAsync(x => x.UserId == "1" && x.DeviceId == "device-3" && x.SyncOperationId == operationId));
     }
 
-    private static SyncService CreateSyncService(ApiDbContext db, bool requireSignatures)
+    internal static SyncService CreateSyncService(ApiDbContext db, bool requireSignatures)
     {
         var xpTrackingService = new XpTrackingService(
             db,

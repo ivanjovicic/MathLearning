@@ -277,6 +277,52 @@ Subtopic progress now includes:
 - `unlocked` (topic gate)
 - `canStartQuiz` (`unlocked && playableQuestionCount > 0`)
 
+### Sync device lifecycle
+
+All device operations require a valid bearer for an existing account. The server
+derives ownership from the bearer. Device IDs are globally unique, opaque,
+client-generated identifiers, trimmed and bounded by `MaxDeviceIdLength`.
+Generate a random ID for each account installation. Do not derive it from hardware.
+
+`POST /api/devices/register` accepts `deviceId`, optional `deviceName`, `platform`
+and optional `appVersion`. A first registration returns `deviceId`, `deviceSecret`
+and `registeredAtUtc`. Store the secret in platform secure storage scoped to the
+account and device. Never log it or put it in analytics, backups or ordinary lookup
+responses. Example synthetic request
+
+```json
+{"deviceId":"synthetic-install-01","deviceName":"Test phone","platform":"android","appVersion":"1.0"}
+```
+
+```json
+{"deviceId":"synthetic-install-01","deviceSecret":"<new-secret>","registeredAtUtc":"2026-01-01T00:00:00Z"}
+```
+
+An active duplicate returns 409 `device_already_registered` with the owner's
+opaque `errorDetails.credentialVersion`. It never returns or changes the secret.
+Another account receives 409 `device_id_unavailable` without version or secret.
+Revoked devices return 403 `device_revoked` and cannot be reactivated by registration.
+After a lost response, retrying registration is safe. If the secret was not saved,
+require an explicit user-authorized recovery action before replacement.
+
+`POST /api/devices/credential/replace` accepts `deviceId` and
+`expectedCredentialVersion` from the owner's 409 response. It returns the same
+success shape with a new secret. A stale or concurrently replaced version returns
+409 `credential_version_conflict`; fetch the current version by registering again
+and require a new explicit recovery decision. A revoked device returns 403, and a
+foreign or missing device returns 404. No automatic retry may rotate a credential.
+Synthetic replacement request
+
+```json
+{"deviceId":"synthetic-install-01","expectedCredentialVersion":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}
+```
+
+On account switch, use a different account-scoped device ID and clear the previous
+account's local credentials and pending operations according to the mobile owner.
+On reinstall, a new random ID creates a new registration; recovering an existing ID
+requires the explicit replacement flow. Revocation remains a separate owner action.
+Existing in-flight requests may finish before a replacement or revocation is observed.
+
 ### `POST /api/progress/sync`
 
 Progress completion is server-derived. The request must include a registered

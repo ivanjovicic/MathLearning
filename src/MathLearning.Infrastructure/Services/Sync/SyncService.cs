@@ -56,63 +56,45 @@ public sealed class SyncService : ISyncService, ISyncAdminService
 
         SyncRequestValidation.ValidateRegisterDeviceRequest(normalizedRequest, options.Value);
 
-        if (string.IsNullOrWhiteSpace(normalizedRequest.DeviceId))
-        {
-            throw new InvalidOperationException("DeviceId is required.");
-        }
-
-        var existingOtherUser = await db.SyncDevices
-            .FirstOrDefaultAsync(x => x.DeviceId == normalizedRequest.DeviceId && x.UserId != userId, cancellationToken);
-        if (existingOtherUser is not null)
-        {
-            throw new InvalidOperationException("DeviceId is already bound to another user.");
-        }
-
+        await RequireExistingAccountAsync(userId, cancellationToken);
+        var existing = await db.SyncDevices.AsNoTracking()
+            .SingleOrDefaultAsync(x => x.DeviceId == normalizedRequest.DeviceId, cancellationToken);
+        if (existing is not null) throw DeviceAlreadyRegistered(existing, userId);
         var secret = CreateSecret();
-        var device = await db.SyncDevices
-            .FirstOrDefaultAsync(x => x.DeviceId == normalizedRequest.DeviceId && x.UserId == userId, cancellationToken);
-
-        if (device is null)
+        var device = new SyncDevice
         {
-            device = new SyncDevice
-            {
-                DeviceId = normalizedRequest.DeviceId,
-                UserId = userId,
-                DeviceName = normalizedRequest.DeviceName,
-                Platform = NormalizePlatform(normalizedRequest.Platform),
-                AppVersion = normalizedRequest.AppVersion,
-                SecretKey = secret,
-                Status = SyncDeviceStatuses.Active,
-                RegisteredAtUtc = DateTime.UtcNow,
-                LastSeenAtUtc = DateTime.UtcNow
-            };
-            db.SyncDevices.Add(device);
-        }
-        else
+            DeviceId = normalizedRequest.DeviceId,
+            UserId = userId,
+            DeviceName = normalizedRequest.DeviceName,
+            Platform = NormalizePlatform(normalizedRequest.Platform),
+            AppVersion = normalizedRequest.AppVersion,
+            SecretKey = secret,
+            Status = SyncDeviceStatuses.Active,
+            RegisteredAtUtc = DateTime.UtcNow,
+            LastSeenAtUtc = DateTime.UtcNow
+        };
+        db.SyncDevices.Add(device);
+        db.DeviceSyncStates.Add(new DeviceSyncState
         {
-            device.DeviceName = normalizedRequest.DeviceName;
-            device.Platform = NormalizePlatform(normalizedRequest.Platform);
-            device.AppVersion = normalizedRequest.AppVersion;
-            device.SecretKey = secret;
-            device.Status = SyncDeviceStatuses.Active;
-            device.LastSeenAtUtc = DateTime.UtcNow;
-        }
-
-        var state = await db.DeviceSyncStates
-            .FirstOrDefaultAsync(x => x.DeviceId == normalizedRequest.DeviceId && x.UserId == userId, cancellationToken);
-        if (state is null)
+            DeviceId = normalizedRequest.DeviceId,
+            UserId = userId,
+            LastAcknowledgedEvent = 0,
+            LastProcessedClientSequence = 0,
+            LastSyncTimeUtc = DateTime.UtcNow
+        });
+        try
         {
-            db.DeviceSyncStates.Add(new DeviceSyncState
-            {
-                DeviceId = normalizedRequest.DeviceId,
-                UserId = userId,
-                LastAcknowledgedEvent = 0,
-                LastProcessedClientSequence = 0,
-                LastSyncTimeUtc = DateTime.UtcNow
-            });
+            await db.SaveChangesAsync(cancellationToken);
         }
-
-        await db.SaveChangesAsync(cancellationToken);
+        catch (DbUpdateException ex) when (ex.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation })
+        {
+            // SaveChanges is atomic. Resolve a competing registration against the committed owner.
+            db.ChangeTracker.Clear();
+            var winner = await db.SyncDevices.AsNoTracking()
+                .SingleOrDefaultAsync(x => x.DeviceId == normalizedRequest.DeviceId, cancellationToken);
+            if (winner is null) throw;
+            throw DeviceAlreadyRegistered(winner, userId);
+        }
 
         return new RegisterSyncDeviceResponse(
             normalizedRequest.DeviceId,
@@ -120,11 +102,57 @@ public sealed class SyncService : ISyncService, ISyncAdminService
             device.RegisteredAtUtc);
     }
 
+    private async Task RequireExistingAccountAsync(string userId, CancellationToken cancellationToken)
+    {
+        if (string.IsNullOrWhiteSpace(userId) ||
+            !await db.Users.AsNoTracking().AnyAsync(x => x.Id == userId, cancellationToken))
+            throw new SyncDeviceLifecycleException(401, "account_unavailable");
+    }
+
+    private static string CredentialVersion(string secret) =>
+        Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(secret))).ToLowerInvariant();
+
+    private static SyncDeviceLifecycleException DeviceAlreadyRegistered(SyncDevice device, string userId)
+    {
+        if (!string.Equals(device.UserId, userId, StringComparison.Ordinal))
+            return new SyncDeviceLifecycleException(409, "device_id_unavailable");
+        if (device.Status != SyncDeviceStatuses.Active)
+            return new SyncDeviceLifecycleException(403, "device_revoked");
+        return new SyncDeviceLifecycleException(409, "device_already_registered", CredentialVersion(device.SecretKey));
+    }
+
+    public async Task<RegisterSyncDeviceResponse> ReplaceDeviceCredentialAsync(
+        string userId, string deviceId, ReplaceSyncDeviceCredentialRequest request,
+        CancellationToken cancellationToken)
+    {
+        await RequireExistingAccountAsync(userId, cancellationToken);
+        deviceId = deviceId.Trim();
+        if (deviceId.Length == 0 || deviceId.Length > options.Value.MaxDeviceIdLength ||
+            request.ExpectedCredentialVersion is not { Length: 64 } version || !version.All(Uri.IsHexDigit))
+            throw new SyncDeviceLifecycleException(400, "credential_version_required");
+        var device = await db.SyncDevices.AsNoTracking()
+            .SingleOrDefaultAsync(x => x.DeviceId == deviceId && x.UserId == userId, cancellationToken);
+        if (device is null) throw new SyncDeviceLifecycleException(404, "device_not_found");
+        if (device.Status != SyncDeviceStatuses.Active)
+            throw new SyncDeviceLifecycleException(403, "device_revoked");
+        if (!string.Equals(CredentialVersion(device.SecretKey), version, StringComparison.OrdinalIgnoreCase))
+            throw new SyncDeviceLifecycleException(409, "credential_version_conflict");
+        var replacement = CreateSecret();
+        // Compare-and-swap prevents concurrent replacements from silently invalidating a winner.
+        var changed = await db.SyncDevices.Where(x => x.Id == device.Id && x.UserId == userId &&
+                x.Status == SyncDeviceStatuses.Active && x.SecretKey == device.SecretKey &&
+                db.Users.Any(u => u.Id == userId))
+            .ExecuteUpdateAsync(setters => setters.SetProperty(x => x.SecretKey, replacement), cancellationToken);
+        if (changed != 1) throw new SyncDeviceLifecycleException(409, "credential_version_conflict");
+        return new RegisterSyncDeviceResponse(deviceId, replacement, device.RegisteredAtUtc);
+    }
+
     public async Task<SyncResponseDto> SyncAsync(
         string authenticatedUserId,
         SyncRequestDto request,
         CancellationToken cancellationToken)
     {
+        await RequireExistingAccountAsync(authenticatedUserId, cancellationToken);
         var normalizedRequest = request with { DeviceId = request.DeviceId?.Trim() ?? string.Empty };
         metrics.IncrementSyncRequests();
         var payloadBytes = SyncRequestValidation.ValidateSyncRequestEnvelope(authenticatedUserId, normalizedRequest, options.Value);

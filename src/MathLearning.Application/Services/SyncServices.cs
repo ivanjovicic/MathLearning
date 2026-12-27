@@ -9,6 +9,10 @@ public interface ISyncService
         RegisterSyncDeviceRequest request,
         CancellationToken cancellationToken);
 
+    Task<RegisterSyncDeviceResponse> ReplaceDeviceCredentialAsync(
+        string userId, string deviceId, ReplaceSyncDeviceCredentialRequest request,
+        CancellationToken cancellationToken);
+
     Task<SyncResponseDto> SyncAsync(
         string authenticatedUserId,
         SyncRequestDto request,

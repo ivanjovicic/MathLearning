@@ -258,6 +258,8 @@ Legacy avatar routes remain compatibility-only. Do not expand them for new mobil
 | GET | `/api/offline/bundle` | Auth | `SyncEndpoints.cs` | Canonical offline bundle. Locale resolves from user settings first, then `Accept-Language`. Only published, non-deleted questions are eligible. `Manifest.Version` is the content revision; `Manifest.SnapshotVersion` is the user snapshot revision. |
 | GET | `/api/offline/bundle/manifest` | Auth | `SyncEndpoints.cs` | Manifest-only offline bundle response with the same content/snapshot version semantics and published-question filtering. |
 | `/api/sync/*` | Auth | `SyncEndpoints.cs` | Reject payload/auth user mismatch. |
+| POST `/api/devices/register` | Auth | `SyncEndpoints.cs` | Create a device once; existing active devices return 409 and revoked devices remain revoked. |
+| POST `/api/devices/credential/replace` | Auth | `SyncEndpoints.cs` | Explicit owner-only, version-checked credential replacement for active devices. |
 
 `QuestionEndpoints.MapQuestionEndpoints` has been removed. `/api/questions/*` authoring remains owned by `QuestionAuthoringEndpoints`; learner question delivery stays on quiz/adaptive/offline surfaces.
 

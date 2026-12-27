@@ -22,6 +22,21 @@ public sealed class SyncRequestValidationException : Exception
     public string PublicMessage { get; }
 }
 
+public sealed class SyncDeviceLifecycleException : InvalidOperationException
+{
+    public SyncDeviceLifecycleException(int statusCode, string errorCode, string? credentialVersion = null)
+        : base("The device operation could not be completed.")
+    {
+        StatusCode = statusCode;
+        ErrorCode = errorCode;
+        CredentialVersion = credentialVersion;
+    }
+
+    public int StatusCode { get; }
+    public string ErrorCode { get; }
+    public string? CredentialVersion { get; }
+}
+
 internal static class SyncRequestValidation
 {
     private static readonly JsonSerializerOptions SerializerOptions = new(JsonSerializerDefaults.Web);

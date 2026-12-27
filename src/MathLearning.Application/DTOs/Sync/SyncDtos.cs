@@ -14,6 +14,8 @@ public sealed record RegisterSyncDeviceResponse(
     string DeviceSecret,
     DateTime RegisteredAtUtc);
 
+public sealed record ReplaceSyncDeviceCredentialRequest(string? DeviceId, string? ExpectedCredentialVersion);
+
 public sealed record SyncOperationDto(
     Guid OperationId,
     string DeviceId,

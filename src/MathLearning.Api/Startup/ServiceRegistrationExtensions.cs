@@ -128,7 +128,7 @@ public static class ServiceRegistrationExtensions
             if (isDevelopment)
             {
                 options.EnableDetailedErrors();
-                options.EnableSensitiveDataLogging();
+                // Device credentials and other account secrets must stay out of EF logs.
                 options.LogTo(s => Log.Debug("EF: {Message}", s), Microsoft.Extensions.Logging.LogLevel.Information);
             }
         });
