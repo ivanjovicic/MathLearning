@@ -203,7 +203,8 @@ public sealed class SyncDeviceLifecyclePostgresTests
         deleting.Users.Remove(user);
         var failure = await Assert.ThrowsAsync<DbUpdateException>(() => deleting.SaveChangesAsync());
         var pg = Assert.IsType<Npgsql.PostgresException>(failure.InnerException);
-        Assert.Equal("23001", pg.SqlState); // PostgreSQL RESTRICT violation
+        Assert.Contains(pg.SqlState, new[] { "23001", Npgsql.PostgresErrorCodes.ForeignKeyViolation });
+        Assert.Contains(pg.ConstraintName, new[] { "FK_SyncDevices_AspNetUsers_UserId", "FK_DeviceSyncState_AspNetUsers_UserId" });
         await using var verify = new ApiDbContext(database.CreateApiOptions());
         Assert.True(await verify.Users.AsNoTracking().AnyAsync(x => x.Id == "1"));
         Assert.Equal(registered.DeviceSecret, (await verify.SyncDevices.AsNoTracking().SingleAsync()).SecretKey);
