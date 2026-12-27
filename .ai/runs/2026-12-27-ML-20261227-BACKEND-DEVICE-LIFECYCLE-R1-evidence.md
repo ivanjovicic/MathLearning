@@ -15,11 +15,11 @@ Elapsed time: initial 30-minute window exceeded; additional time used for native
 Relevant prior mistakes read: BACKEND-MISTAKE-EVIDENCE-001, BACKEND-MISTAKE-VALIDATION-001, BACKEND-MISTAKE-IDEM-001, BACKEND-MISTAKE-IDEM-002, BACKEND-MISTAKE-XREPO-001
 How this run avoids prior mistakes: apply BACKEND-MISTAKE-EVIDENCE-001; apply BACKEND-MISTAKE-VALIDATION-001; apply BACKEND-MISTAKE-IDEM-001; apply BACKEND-MISTAKE-IDEM-002; apply BACKEND-MISTAKE-XREPO-001
 Owner/hypothesis: SyncService registration overwrites the secret and reactivates revoked devices.
-Files inspected: endpoint, service, validation, DTO, mapping, tests and contract owners
+Files inspected: 14
 Files changed: 14
-Searches: targeted source and ownership searches
-Validation runs: focused baseline, linked-source build and PostgreSQL tests
-Failed retries: initial full build timed out; changed to a bounded linked-source harness
+Searches: 6
+Validation runs: 10
+Failed retries: 2
 
 ## Outcome
 - Registration creates once; active retries return a versioned conflict without changing the key. Revoked and foreign devices remain unchanged.
@@ -37,8 +37,8 @@ Validation run: isolated composition with PR #73/#74 source and tests passed 37/
 Validation not run: full local suite and mobile runtime. Hosted exact-head CI will provide full-suite proof where configured. No production or mobile runtime was invoked.
 
 ## Exceptions and learning
-Mistakes observed: BACKEND-MISTAKE-VALIDATION-001
-Waste: initial full build exceeded the guard; isolated compilation reused unchanged base dependencies.
+Mistakes observed: BACKEND-MISTAKE-VALIDATION-001 repeated; prevention=validate committed diff and use canonical delivery fields
+Waste: initial full build exceeded the guard; isolated compilation reused unchanged base dependencies. Required contract, test and documentation paths exceeded the high-budget 10-file limit.
 Missed: full local suite and live mobile runtime were not proven.
 Follow-up: mobile owner implements explicit replacement UX and secure storage; PR #73/#74 owners retain their branches.
 Residual risk: in-flight requests may finish before revocation or rotation; orphan cleanup and revocation administration remain separate owner work.
@@ -46,7 +46,7 @@ Documentation impact: updated API inventory, OpenAPI and mobile contract handoff
 Cross-repo impact: backend-only draft; existing mobile clients need to handle 409 and explicit replacement.
 
 ## Delivery
-State: Draft delivery; no merge authorized
-Branch/PR: codex/device-lifecycle-r1-20261227; PR URL recorded in delivery receipt
+State: Needs validation
+Branch/PR: codex/device-lifecycle-r1-20261227; https://github.com/ivanjovicic/MathLearning/pull/75
 Commit SHA: self
-Completion %: 0
+Completion %: 75
