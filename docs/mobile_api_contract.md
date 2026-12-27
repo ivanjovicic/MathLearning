@@ -323,6 +323,13 @@ On reinstall, a new random ID creates a new registration; recovering an existing
 requires the explicit replacement flow. Revocation remains a separate owner action.
 Existing in-flight requests may finish before a replacement or revocation is observed.
 
+Device and sync-state records require an existing Identity account. If the
+account is removed before registration commits, registration returns 401
+`account_unavailable` and creates neither record. Account deletion is restricted
+while these records exist. The proposed ownership migration does not delete
+historical or orphan records; deployment requires a separate data review and
+approved account-retention policy.
+
 ### `POST /api/progress/sync`
 
 Progress completion is server-derived. The request must include a registered

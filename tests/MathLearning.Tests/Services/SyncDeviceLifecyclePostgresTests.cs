@@ -1,3 +1,5 @@
+using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.EntityFrameworkCore.Migrations;
 using MathLearning.Application.DTOs.Sync;
 using MathLearning.Domain.Entities;
 using MathLearning.Infrastructure.Persistance;
@@ -142,12 +144,117 @@ public sealed class SyncDeviceLifecyclePostgresTests
             "1", Request.DeviceId, new(Request.DeviceId, retry.CredentialVersion), default))).ErrorCode);
         Assert.Equal(first.DeviceSecret, (await db.SyncDevices.AsNoTracking().SingleAsync()).SecretKey);
         Assert.Equal(SyncDeviceStatuses.Revoked, (await db.SyncDevices.AsNoTracking().SingleAsync()).Status);
-        var user = await db.Users.SingleAsync(x => x.Id == "1");
-        db.Users.Remove(user);
+        var removed = new IdentityUser { Id = "3", UserName = "synthetic-removed" };
+        db.Users.Add(removed);
         await db.SaveChangesAsync();
-        Assert.Equal("account_unavailable", (await Assert.ThrowsAsync<SyncDeviceLifecycleException>(() => service.RegisterDeviceAsync("1", Request, default))).ErrorCode);
+        db.Users.Remove(removed);
+        await db.SaveChangesAsync();
+        Assert.Equal("account_unavailable", (await Assert.ThrowsAsync<SyncDeviceLifecycleException>(() => service.RegisterDeviceAsync("3", Request, default))).ErrorCode);
         var newInstall = await service.RegisterDeviceAsync("2", Request with { DeviceId = "synthetic-new-install" }, default);
         Assert.NotEqual(first.DeviceSecret, newInstall.DeviceSecret);
         Assert.Equal(2, await db.SyncDevices.CountAsync());
+    }
+
+    private sealed class PauseRegistrationSave : SaveChangesInterceptor
+    {
+        public readonly TaskCompletionSource Entered = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        public readonly TaskCompletionSource Release = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        public override async ValueTask<InterceptionResult<int>> SavingChangesAsync(
+            DbContextEventData eventData, InterceptionResult<int> result, CancellationToken cancellationToken = default)
+        {
+            Entered.TrySetResult();
+            await Release.Task.WaitAsync(TimeSpan.FromSeconds(120), cancellationToken);
+            return result;
+        }
+    }
+
+    [Fact]
+    public async Task AccountDeletedBeforeRegistrationSave_RejectsWithoutOrphans()
+    {
+        await using var database = await CreateDatabaseAsync();
+        await using var other = new ApiDbContext(database.CreateApiOptions());
+        var pause = new PauseRegistrationSave();
+        var options = new DbContextOptionsBuilder<ApiDbContext>(database.CreateApiOptions()).AddInterceptors(pause).Options;
+        await using var registering = new ApiDbContext(options);
+        var pending = SyncServiceTests.CreateSyncService(registering, true).RegisterDeviceAsync("1", Request, default);
+        try
+        {
+            await pause.Entered.Task.WaitAsync(TimeSpan.FromSeconds(120));
+            var user = await other.Users.SingleAsync(x => x.Id == "1");
+            other.Users.Remove(user);
+            await other.SaveChangesAsync();
+        }
+        finally { pause.Release.TrySetResult(); }
+        var failure = await Assert.ThrowsAsync<SyncDeviceLifecycleException>(() => pending);
+        Assert.Equal("account_unavailable", failure.ErrorCode);
+        Assert.Equal(401, failure.StatusCode);
+        Assert.Empty(await other.SyncDevices.AsNoTracking().ToListAsync());
+        Assert.Empty(await other.DeviceSyncStates.AsNoTracking().ToListAsync());
+    }
+
+    [Fact]
+    public async Task RegisteredDevice_PreventsAccountDeletionUntilDispositionIsDefined()
+    {
+        await using var database = await CreateDatabaseAsync();
+        await using var db = new ApiDbContext(database.CreateApiOptions());
+        var registered = await SyncServiceTests.CreateSyncService(db, true).RegisterDeviceAsync("1", Request, default);
+        await using var deleting = new ApiDbContext(database.CreateApiOptions());
+        var user = await deleting.Users.SingleAsync(x => x.Id == "1");
+        deleting.Users.Remove(user);
+        var failure = await Assert.ThrowsAsync<DbUpdateException>(() => deleting.SaveChangesAsync());
+        var pg = Assert.IsType<Npgsql.PostgresException>(failure.InnerException);
+        Assert.Equal("23001", pg.SqlState); // PostgreSQL RESTRICT violation
+        await using var verify = new ApiDbContext(database.CreateApiOptions());
+        Assert.True(await verify.Users.AsNoTracking().AnyAsync(x => x.Id == "1"));
+        Assert.Equal(registered.DeviceSecret, (await verify.SyncDevices.AsNoTracking().SingleAsync()).SecretKey);
+    }
+
+    [Fact]
+    public async Task OwnershipMigration_RejectsExistingOrphansWithoutDeletingThem()
+    {
+        await using var database = await PostgresTestDatabase.CreateAsync();
+        await using var db = new ApiDbContext(database.CreateApiOptions());
+        var migrations = db.Database.GetMigrations().ToArray();
+        var target = Assert.Single(migrations, x => x.EndsWith("_EnforceSyncDeviceAccountOwnership"));
+        var previous = migrations.TakeWhile(x => x != target).Last();
+        var migrator = db.GetService<IMigrator>();
+        await migrator.MigrateAsync(previous);
+        db.DeviceSyncStates.Add(new DeviceSyncState
+        {
+            DeviceId = "synthetic-orphan", UserId = "missing-synthetic-user", LastSyncTimeUtc = DateTime.UtcNow
+        });
+        await db.SaveChangesAsync();
+        db.ChangeTracker.Clear();
+        var failure = await Record.ExceptionAsync(() => migrator.MigrateAsync(target));
+        var pg = failure as Npgsql.PostgresException ?? failure?.InnerException as Npgsql.PostgresException;
+        Assert.NotNull(pg);
+        Assert.Equal(Npgsql.PostgresErrorCodes.ForeignKeyViolation, pg.SqlState);
+        Assert.DoesNotContain(target, await db.Database.GetAppliedMigrationsAsync());
+        Assert.Equal("missing-synthetic-user", (await db.DeviceSyncStates.AsNoTracking().SingleAsync()).UserId);
+    }
+
+    [Fact]
+    public async Task OwnershipMigration_PreservesExistingValidRecords()
+    {
+        await using var database = await PostgresTestDatabase.CreateAsync();
+        await using var db = new ApiDbContext(database.CreateApiOptions());
+        var migrations = db.Database.GetMigrations().ToArray();
+        var target = Assert.Single(migrations, x => x.EndsWith("_EnforceSyncDeviceAccountOwnership"));
+        var previous = migrations.TakeWhile(x => x != target).Last();
+        var migrator = db.GetService<IMigrator>();
+        await migrator.MigrateAsync(previous);
+        db.Users.Add(new IdentityUser { Id = "valid-synthetic", UserName = "valid-synthetic" });
+        db.SyncDevices.Add(new SyncDevice { DeviceId = "valid-device", UserId = "valid-synthetic",
+            Platform = "android", SecretKey = "synthetic-test-key", Status = SyncDeviceStatuses.Active });
+        db.DeviceSyncStates.Add(new DeviceSyncState { DeviceId = "valid-device", UserId = "valid-synthetic",
+            LastProcessedClientSequence = 7, LastSyncTimeUtc = DateTime.UtcNow });
+        await db.SaveChangesAsync();
+        db.ChangeTracker.Clear();
+        await migrator.MigrateAsync(target);
+        Assert.Contains(target, await db.Database.GetAppliedMigrationsAsync());
+        Assert.Equal("synthetic-test-key", (await db.SyncDevices.AsNoTracking().SingleAsync()).SecretKey);
+        var state = await db.DeviceSyncStates.AsNoTracking().SingleAsync();
+        Assert.Equal("valid-synthetic", state.UserId);
+        Assert.Equal(7, state.LastProcessedClientSequence);
     }
 }

@@ -86,6 +86,14 @@ public sealed class SyncService : ISyncService, ISyncAdminService
         {
             await db.SaveChangesAsync(cancellationToken);
         }
+        catch (DbUpdateException ex) when (ex.InnerException is PostgresException pg &&
+            pg.SqlState == PostgresErrorCodes.ForeignKeyViolation &&
+            (pg.ConstraintName == "FK_SyncDevices_AspNetUsers_UserId" ||
+             pg.ConstraintName == "FK_DeviceSyncState_AspNetUsers_UserId"))
+        {
+            db.ChangeTracker.Clear();
+            throw new SyncDeviceLifecycleException(401, "account_unavailable");
+        }
         catch (DbUpdateException ex) when (ex.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation })
         {
             // SaveChanges is atomic. Resolve a competing registration against the committed owner.

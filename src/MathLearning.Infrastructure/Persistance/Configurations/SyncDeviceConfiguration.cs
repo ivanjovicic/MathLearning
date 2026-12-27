@@ -13,6 +13,9 @@ public sealed class SyncDeviceConfiguration : IEntityTypeConfiguration<SyncDevic
 
         builder.Property(x => x.DeviceId).IsRequired().HasMaxLength(128);
         builder.Property(x => x.UserId).IsRequired().HasMaxLength(450);
+        builder.HasOne<Microsoft.AspNetCore.Identity.IdentityUser>()
+            .WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Restrict)
+            .HasConstraintName("FK_SyncDevices_AspNetUsers_UserId");
         builder.Property(x => x.DeviceName).HasMaxLength(128);
         builder.Property(x => x.Platform).IsRequired().HasMaxLength(32);
         builder.Property(x => x.AppVersion).HasMaxLength(32);

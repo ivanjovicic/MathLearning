@@ -24,6 +24,41 @@
 6. Apply that script manually or in a controlled release job.
 7. Deploy the application binary only after the database reaches the target migration. The Fly deploy workflow is manual and requires an explicit confirmation that this step is already done.
 
+## Proposed sync-device ownership constraint
+
+The device ownership follow-up adds restrictive foreign keys from `SyncDevices.UserId`
+and `DeviceSyncState.UserId` to `AspNetUsers.Id`. The proposal requires owner
+acceptance of the deletion policy. Accounts with device or sync-state rows cannot
+be deleted until those rows are handled under the approved retention policy.
+
+Before any rollout, inspect a protected copy for orphan rows in both tables and
+review the table-lock and validation window. Existing orphans make the migration
+fail without deleting data. Resolve them through a separately approved process.
+The following read-only checks return counts for review on an approved copy.
+
+```sql
+SELECT 'devices_without_account' AS check_name, count(*) AS rows
+FROM "SyncDevices" d LEFT JOIN "AspNetUsers" u ON u."Id" = d."UserId"
+WHERE u."Id" IS NULL
+UNION ALL
+SELECT 'states_without_account', count(*)
+FROM "DeviceSyncState" s LEFT JOIN "AspNetUsers" u ON u."Id" = s."UserId"
+WHERE u."Id" IS NULL
+UNION ALL
+SELECT 'state_device_owner_mismatch', count(*)
+FROM "DeviceSyncState" s JOIN "SyncDevices" d ON d."DeviceId" = s."DeviceId"
+WHERE s."UserId" <> d."UserId";
+```
+
+The two foreign keys enforce account existence. The third check identifies
+pre-existing device/state owner mismatches for separate review. The migration
+does not repair or delete those rows.
+
+For rollback, restore the prior application version first if needed, then use a
+separately approved down script to remove only the two constraints. Review the
+lock window and verify migration history before applying either script. No
+production migration is performed by this proposal.
+
 ## Health and startup behavior
 
 - `/health` remains the basic liveness endpoint.

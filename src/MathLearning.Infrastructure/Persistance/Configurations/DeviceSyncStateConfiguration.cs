@@ -13,6 +13,9 @@ public sealed class DeviceSyncStateConfiguration : IEntityTypeConfiguration<Devi
 
         builder.Property(x => x.DeviceId).IsRequired().HasMaxLength(128);
         builder.Property(x => x.UserId).IsRequired().HasMaxLength(450);
+        builder.HasOne<Microsoft.AspNetCore.Identity.IdentityUser>()
+            .WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Restrict)
+            .HasConstraintName("FK_DeviceSyncState_AspNetUsers_UserId");
         builder.Property(x => x.LastSyncTimeUtc).HasColumnType("timestamp with time zone");
         builder.Property(x => x.LastBundleVersion).HasMaxLength(128);
 
