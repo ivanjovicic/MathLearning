@@ -267,6 +267,15 @@ For a configured pack subtopic, online quiz responses use the approved Serbian
 locale even if the user profile prefers another language; the server also omits
 the pack's legacy hints and semantic-alt fields from PRE question responses.
 
+#### Settled correct option id
+
+`POST /api/quiz/answer` returns `correctOptionId`, the id of the single correct
+option that graded the answer, on live, legacy and idempotent replay responses.
+It is read from the same issued question that graded the answer, so a replay
+returns the same value. The field is omitted (not `null`) for open-answer
+questions and for multiple-choice questions without exactly one correct option.
+Quiz start and question payloads never carry it.
+
 ### `GET /api/progress/topics` and `GET /api/progress/topics/{topicId}/subtopics`
 
 Topic progress now includes:

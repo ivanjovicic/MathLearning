@@ -10,7 +10,14 @@ public record SubmitAnswerResponse(
     int AwardedXp = 0,
     int TotalXp = 0,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    IssuedMathVisualDto? MathVisual = null
+    IssuedMathVisualDto? MathVisual = null,
+    /// <summary>
+    /// Id of the single correct option that graded this settled answer. Omitted when null: open-answer
+    /// questions and multiple-choice questions without exactly one correct option. Only settled
+    /// answers carry it; quiz start and question payloads never do.
+    /// </summary>
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    int? CorrectOptionId = null
 );
 
 public record IssuedMathVisualDto(

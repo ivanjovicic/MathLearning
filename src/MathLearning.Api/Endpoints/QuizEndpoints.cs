@@ -585,7 +585,20 @@ public static class QuizEndpoints
                 mathVisual.Groups,
                 mathVisual.ExplanationSteps.Select(x => new IssuedMathVisualStepDto(x.Order, x.Text)).ToArray(),
                 mathVisual.RevealStage,
-                mathVisual.AnswerSettlement));
+                mathVisual.AnswerSettlement),
+            ResolveGradedCorrectOptionId(questionForFeedback));
+    }
+
+    // Mirrors EvaluateAnswerCorrectness: only a multiple-choice question with exactly one correct
+    // option has an id to report. The question here already carries the issued snapshot options
+    // (ApplyTo), so this is the same option set the grader matched.
+    private static int? ResolveGradedCorrectOptionId(Question question)
+    {
+        if (question.Type != "multiple_choice")
+            return null;
+
+        var correctOptions = question.Options.Where(o => o.IsCorrect && o.Id > 0).ToArray();
+        return correctOptions.Length == 1 ? correctOptions[0].Id : null;
     }
 
     private static QuizQuestionDto MapQuestionDto(Question q, string lang, bool suppressPackHintsAndSemantics = false)
