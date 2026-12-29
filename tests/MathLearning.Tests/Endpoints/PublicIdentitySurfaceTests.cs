@@ -42,7 +42,7 @@ public sealed class PublicIdentitySurfaceTests : IClassFixture<CustomWebApplicat
 
         var first = payload.EnumerateArray().Single();
         Assert.Equal(targetUserId, first.GetProperty("userId").GetString());
-        Assert.Equal($"Alpha Result {searchToken}", first.GetProperty("displayName").GetString());
+        Assert.Equal($"alpha-user-{searchToken}", first.GetProperty("displayName").GetString());
         Assert.Equal(4, first.GetProperty("level").GetInt32());
         Assert.False(first.TryGetProperty("username", out _));
         Assert.False(first.TryGetProperty("xp", out _));
@@ -67,7 +67,7 @@ public sealed class PublicIdentitySurfaceTests : IClassFixture<CustomWebApplicat
 
         var payload = await response.Content.ReadFromJsonAsync<JsonElement>();
         Assert.Equal(targetUserId, payload.GetProperty("userId").GetString());
-        Assert.Equal("Alpha Profile", payload.GetProperty("displayName").GetString());
+        Assert.Equal("alpha-profile", payload.GetProperty("displayName").GetString());
         Assert.Equal(7, payload.GetProperty("level").GetInt32());
         Assert.Equal(12, payload.GetProperty("streak").GetInt32());
         Assert.False(payload.TryGetProperty("username", out _));
@@ -98,7 +98,7 @@ public sealed class PublicIdentitySurfaceTests : IClassFixture<CustomWebApplicat
         var first = items.EnumerateArray().First();
         Assert.Equal(1, first.GetProperty("rank").GetInt32());
         Assert.Equal("test-user", first.GetProperty("userId").GetString());
-        Assert.Equal("Test User", first.GetProperty("displayName").GetString());
+        Assert.Equal("Učenik", first.GetProperty("displayName").GetString());
         Assert.Equal(1500, first.GetProperty("score").GetInt32());
         Assert.Equal(10, first.GetProperty("streakDays").GetInt32());
         Assert.Equal(5, first.GetProperty("level").GetInt32());

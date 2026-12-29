@@ -92,9 +92,9 @@ Owner: `UserEndpoints.cs`
 | Method | Route | Auth | Status | Notes |
 |---|---|---|---|---|
 | GET | `/api/users/profile` | Auth | Canonical mobile | Current profile and appearance. |
-| PUT | `/api/users/profile` | Auth | Canonical mobile | Update current profile. |
+| PUT | `/api/users/profile` | Auth | Canonical mobile | Update current profile: own `displayName` and `leaderboardOptIn`. |
 | GET | `/api/users/stats` | Auth | Canonical | Current-user statistics. |
-| GET | `/api/users/search` | Auth | Canonical | Bounded search; public identity allowlist tested. |
+| GET | `/api/users/search` | Auth | Canonical | Bounded search on nickname only; opted-out pupils excluded; public identity allowlist tested. |
 | GET | `/api/user/profile/{userId}` | Auth | Public-profile read | Privacy allowlist tested. |
 | GET | `/api/users/{userId}/profile` | Auth | Compatibility alias | Profile-by-id alias. |
 | GET | `/api/user/coins` | Auth | Legacy read | Current coin/progress summary. |

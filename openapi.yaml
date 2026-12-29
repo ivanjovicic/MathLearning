@@ -147,7 +147,8 @@ components:
       properties:
         userId: { type: string }
         username: { type: string }
-        displayName: { type: string, nullable: true }
+        displayName: { type: string, nullable: true, description: Own profile only; other pupils never receive this field. }
+        leaderboardOptIn: { type: boolean, description: Whether the pupil appears in leaderboards, friends and search. Defaults to true. }
         coins: { type: integer }
         level: { type: integer }
         xp: { type: integer }
@@ -1623,6 +1624,7 @@ components:
       type: object
       properties:
         displayName: { type: string, nullable: true }
+        leaderboardOptIn: { type: boolean, nullable: true, description: Omit to keep the current value. }
 
     UsersProfileDto:
       type: object
@@ -2822,6 +2824,7 @@ paths:
     get:
       tags: [Users]
       summary: Search users
+      description: Matches the nickname only. Pupils who opted out of the leaderboard are not listed.
       parameters:
         - name: query
           in: query

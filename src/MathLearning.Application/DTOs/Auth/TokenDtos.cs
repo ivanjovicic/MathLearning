@@ -56,5 +56,6 @@ public record UserProfileDto(
     int? ProfileBackgroundId = null,
     IReadOnlyList<RareUnlockDto>? RecentRareUnlocks = null,
     // Rich metadata: new clients use this instead of above ID fields
-    CosmeticLoadoutDto? CosmeticLoadout = null
+    CosmeticLoadoutDto? CosmeticLoadout = null,
+    bool LeaderboardOptIn = true
 );

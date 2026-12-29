@@ -1,4 +1,5 @@
 using MathLearning.Application.DTOs.Leaderboard;
+using MathLearning.Application.Helpers;
 using MathLearning.Application.DTOs.Progress;
 using MathLearning.Application.Services;
 using MathLearning.Application.DTOs.Cosmetics;
@@ -56,27 +57,26 @@ public static class LeaderboardEndpoints
                 ? await leaderboardService.GetUserRankAsync(new LeaderboardRequestDto { Scope = scope, Period = period, UserId = userId })
                 : null;
             var leaderboardUserIds = leaderboard.Select(x => x.UserId).Distinct().ToList();
-            var leaderboardProfiles = await db.UserProfiles.AsNoTracking()
-                .Where(p => leaderboardUserIds.Contains(p.UserId))
-                .Select(p => new { p.UserId, Name = p.DisplayName ?? p.Username ?? ("User" + p.UserId), p.Level, p.Streak })
-                .ToDictionaryAsync(p => p.UserId, ctx.RequestAborted);
+            var leaderboardProfiles = await LoadPupilsAsync(db, leaderboardUserIds, ctx.RequestAborted);
             var appearanceMap = await appearanceReader.GetAppearancesAsync(leaderboardUserIds, ctx.RequestAborted);
 
-            var items = leaderboard.Select(e =>
-            {
-                leaderboardProfiles.TryGetValue(e.UserId, out var up);
-                return new LeaderboardItemDto
+            var items = leaderboard
+                .Where(e => !leaderboardProfiles.TryGetValue(e.UserId, out var pupil) || pupil.LeaderboardOptIn)
+                .Select(e =>
                 {
-                    Rank = e.Rank,
-                    UserId = e.UserId,
-                    DisplayName = up?.Name ?? e.DisplayName,
-                    AvatarUrl = null,
-                    Appearance = appearanceMap.TryGetValue(e.UserId, out var appearance) ? appearance : null,
-                    Score = e.Xp,
-                    StreakDays = up?.Streak ?? e.Streak,
-                    Level = up?.Level ?? e.Level
-                };
-            }).ToList();
+                    leaderboardProfiles.TryGetValue(e.UserId, out var up);
+                    return new LeaderboardItemDto
+                    {
+                        Rank = e.Rank,
+                        UserId = e.UserId,
+                        DisplayName = up?.Name ?? PublicPupilName.From(e.UserId, null),
+                        AvatarUrl = null,
+                        Appearance = appearanceMap.TryGetValue(e.UserId, out var appearance) ? appearance : null,
+                        Score = e.Xp,
+                        StreakDays = up?.Streak ?? e.Streak,
+                        Level = up?.Level ?? e.Level
+                    };
+                }).ToList();
 
             LeaderboardMeDto? me = null;
             if (userRankCore != null)
@@ -177,7 +177,7 @@ public static class LeaderboardEndpoints
                 {
                     rank = index + 1,
                     userId = x.UserId,
-                    displayName = x.DisplayName ?? x.Username ?? $"User{x.UserId}",
+                    displayName = PublicPupilName.From(x.UserId, x.Username),
                     level = x.Level,
                     xp = x.Xp,
                     weeklyXp = x.WeeklyXp,
@@ -348,6 +348,25 @@ public static class LeaderboardEndpoints
         };
     }
 
+    private sealed record PupilSummary(string Name, int Level, int Streak, bool LeaderboardOptIn);
+
+    // Other pupils see the nickname only. Callers drop opted-out pupils, so a cached leaderboard
+    // (Redis) cannot keep listing them after an opt-out. A user without a profile keeps the fallback name.
+    private static async Task<Dictionary<string, PupilSummary>> LoadPupilsAsync(
+        ApiDbContext db,
+        List<string> userIds,
+        CancellationToken ct)
+    {
+        var rows = await db.UserProfiles.AsNoTracking()
+            .Where(p => userIds.Contains(p.UserId))
+            .Select(p => new { p.UserId, p.Username, p.Level, p.Streak, p.LeaderboardOptIn })
+            .ToListAsync(ct);
+
+        return rows.ToDictionary(
+            p => p.UserId,
+            p => new PupilSummary(PublicPupilName.From(p.UserId, p.Username), p.Level, p.Streak, p.LeaderboardOptIn));
+    }
+
     private static bool IsAllowedValue(string value, params string[] allowedValues) =>
         allowedValues.Any(candidate => string.Equals(candidate, value, StringComparison.OrdinalIgnoreCase));
 
@@ -375,27 +394,26 @@ public static class LeaderboardEndpoints
             UserId = userId
         });
         var friendsUserIds = leaderboard.Select(x => x.UserId).Distinct().ToList();
-        var friendsProfiles = await db.UserProfiles.AsNoTracking()
-            .Where(p => friendsUserIds.Contains(p.UserId))
-            .Select(p => new { p.UserId, Name = p.DisplayName ?? p.Username ?? ("User" + p.UserId), p.Level, p.Streak })
-            .ToDictionaryAsync(p => p.UserId, ctx.RequestAborted);
+        var friendsProfiles = await LoadPupilsAsync(db, friendsUserIds, ctx.RequestAborted);
         var appearanceMap = await appearanceReader.GetAppearancesAsync(friendsUserIds, ctx.RequestAborted);
 
-        var items = leaderboard.Select(e =>
-        {
-            friendsProfiles.TryGetValue(e.UserId, out var up);
-            return new LeaderboardItemDto
+        var items = leaderboard
+            .Where(e => !friendsProfiles.TryGetValue(e.UserId, out var pupil) || pupil.LeaderboardOptIn)
+            .Select(e =>
             {
-                Rank = e.Rank,
-                UserId = e.UserId,
-                DisplayName = up?.Name ?? e.DisplayName,
-                AvatarUrl = null,
-                Appearance = appearanceMap.TryGetValue(e.UserId, out var appearance) ? appearance : null,
-                Score = e.Xp,
-                StreakDays = up?.Streak ?? e.Streak,
-                Level = up?.Level ?? e.Level
-            };
-        }).ToList();
+                friendsProfiles.TryGetValue(e.UserId, out var up);
+                return new LeaderboardItemDto
+                {
+                    Rank = e.Rank,
+                    UserId = e.UserId,
+                    DisplayName = up?.Name ?? PublicPupilName.From(e.UserId, null),
+                    AvatarUrl = null,
+                    Appearance = appearanceMap.TryGetValue(e.UserId, out var appearance) ? appearance : null,
+                    Score = e.Xp,
+                    StreakDays = up?.Streak ?? e.Streak,
+                    Level = up?.Level ?? e.Level
+                };
+            }).ToList();
 
         LeaderboardMeDto? me = null;
         if (userRankCore != null)

@@ -1,4 +1,5 @@
 using MathLearning.Application.DTOs.Auth;
+using MathLearning.Application.Helpers;
 using MathLearning.Application.Services;
 using MathLearning.Application.DTOs.Cosmetics;
 using MathLearning.Application.DTOs.Users;
@@ -110,7 +111,8 @@ public static class UserEndpoints
                 SchoolName: profile.SchoolName,
                 FacultyName: profile.FacultyName,
                 AvatarUrl: profile.AvatarUrl,
-                Appearance: appearance
+                Appearance: appearance,
+                LeaderboardOptIn: profile.LeaderboardOptIn
             ));
         })
         .WithName("GetUserProfile")
@@ -132,9 +134,21 @@ public static class UserEndpoints
                 return Results.NotFound(new { error = "Profile not found" });
             }
 
+            var changed = false;
             if (!string.IsNullOrWhiteSpace(request.DisplayName))
             {
                 profile.DisplayName = request.DisplayName;
+                changed = true;
+            }
+
+            if (request.LeaderboardOptIn is { } optIn && profile.LeaderboardOptIn != optIn)
+            {
+                profile.LeaderboardOptIn = optIn;
+                changed = true;
+            }
+
+            if (changed)
+            {
                 profile.UpdatedAt = DateTime.UtcNow;
                 await db.SaveChangesAsync();
             }
@@ -152,7 +166,8 @@ public static class UserEndpoints
                 SchoolName: profile.SchoolName,
                 FacultyName: profile.FacultyName,
                 AvatarUrl: profile.AvatarUrl,
-                Appearance: appearance
+                Appearance: appearance,
+                LeaderboardOptIn: profile.LeaderboardOptIn
             ));
         })
         .WithName("UpdateUserProfile")
@@ -203,7 +218,8 @@ public static class UserEndpoints
                     SchoolName: profile.SchoolName,
                     FacultyName: profile.FacultyName,
                     AvatarUrl: profile.AvatarUrl,
-                    Appearance: appearance
+                    Appearance: appearance,
+                    LeaderboardOptIn: profile.LeaderboardOptIn
                 ),
                 stats = new
                 {
@@ -238,18 +254,20 @@ public static class UserEndpoints
 
             limit = Math.Clamp(limit, 1, MaxSearchResults);
 
-            var users = await db.UserProfiles
-                .Where(p => p.Username.Contains(query) ||
-                           (p.DisplayName != null && p.DisplayName.Contains(query)))
-                .OrderBy(p => p.Username)
-                .Take(limit)
+            // Search matches the nickname only, and pupils who opted out of the leaderboard are not listed.
+            var users = (await db.UserProfiles
+                    .Where(p => p.LeaderboardOptIn && p.Username.Contains(query))
+                    .OrderBy(p => p.Username)
+                    .Take(limit)
+                    .Select(p => new { p.UserId, p.Username, p.Level })
+                    .ToListAsync(ct))
                 .Select(p => new PublicUserSearchResultDto(
                     p.UserId,
-                    p.DisplayName ?? p.Username,
+                    PublicPupilName.From(p.UserId, p.Username),
                     p.Level,
                     null,
                     null))
-                .ToListAsync(ct);
+                .ToList();
 
             var appearanceMap = await appearanceReader.GetAppearancesAsync(
                 users.Select(x => x.UserId).ToList(),
@@ -517,7 +535,7 @@ private static async Task<IResult> GetDailyHints(ApiDbContext db, HttpContext ct
         var appearance = await appearanceReader.GetAppearanceAsync(userId);
         return Results.Ok(new PublicUserProfileDto(
             UserId: profile.UserId,
-            DisplayName: profile.DisplayName ?? profile.Username,
+            DisplayName: PublicPupilName.From(profile.UserId, profile.Username),
             Level: profile.Level,
             Streak: profile.Streak,
             AvatarUrl: profile.AvatarUrl,
@@ -526,5 +544,6 @@ private static async Task<IResult> GetDailyHints(ApiDbContext db, HttpContext ct
 }
 
 public record UpdateProfileRequest(
-    string? DisplayName
+    string? DisplayName,
+    bool? LeaderboardOptIn = null
 );

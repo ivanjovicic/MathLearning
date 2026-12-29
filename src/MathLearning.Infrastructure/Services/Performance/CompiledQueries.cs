@@ -8,7 +8,6 @@ public static class CompiledQueries
 {
     public sealed record LeaderboardRow(
         string UserId,
-        string? DisplayName,
         string? Username,
         int Level,
         int Xp,
@@ -41,7 +40,6 @@ public static class CompiledQueries
                 .ThenBy(x => x.UserId)
                 .Select(x => new LeaderboardRow(
                     x.UserId,
-                    x.DisplayName,
                     x.Username,
                     x.Level,
                     x.Xp,
@@ -62,7 +60,6 @@ public static class CompiledQueries
                 .ThenBy(x => x.UserId)
                 .Select(x => new LeaderboardRow(
                     x.UserId,
-                    x.DisplayName,
                     x.Username,
                     x.Level,
                     x.Xp,

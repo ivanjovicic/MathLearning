@@ -1,5 +1,6 @@
 using MathLearning.Application.DTOs.Cosmetics;
 using MathLearning.Application.DTOs.Leaderboard;
+using MathLearning.Application.Helpers;
 using MathLearning.Application.Services;
 using MathLearning.Domain.Entities;
 using MathLearning.Infrastructure.Persistance;
@@ -19,7 +20,6 @@ public class StudentLeaderboardService : IStudentLeaderboardService
 {
     private sealed record LeaderboardRow(
         string UserId,
-        string? DisplayName,
         string Username,
         string? AvatarUrl,
         int Streak,
@@ -98,7 +98,6 @@ public class StudentLeaderboardService : IStudentLeaderboardService
             var allRows = await orderedQuery
                 .Select(u => new LeaderboardRow(
                     u.UserId,
-                    u.DisplayName,
                     u.Username,
                     u.AvatarUrl,
                     u.Streak,
@@ -124,7 +123,6 @@ public class StudentLeaderboardService : IStudentLeaderboardService
                     .Take(limit + 1)
                     .Select(u => new LeaderboardRow(
                         u.UserId,
-                        u.DisplayName,
                         u.Username,
                         u.AvatarUrl,
                         u.Streak,
@@ -153,7 +151,7 @@ public class StudentLeaderboardService : IStudentLeaderboardService
         {
             Rank = firstRank + i,
             UserId = x.UserId,
-            DisplayName = x.DisplayName ?? x.Username ?? $"User{x.UserId}",
+            DisplayName = PublicPupilName.From(x.UserId, x.Username),
             AvatarUrl = x.AvatarUrl,
             Appearance = appearanceMap.TryGetValue(x.UserId, out var appearance) ? appearance : null,
             Score = x.Score,

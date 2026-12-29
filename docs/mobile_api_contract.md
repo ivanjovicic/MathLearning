@@ -517,6 +517,14 @@ Returns only the manifest object with the same `version` and `snapshotVersion` s
 
 Auth: Required.
 
+### Pupil names and leaderboard opt-in
+
+- Other pupils see only the nickname (`UserProfile.Username`) in leaderboard, friends, search and public-profile `displayName` fields. The real name (`DisplayName`) is returned only on the caller's own `GET /api/users/profile`, `PUT /api/users/profile` and `GET /api/users/stats`.
+- When the nickname is empty or equals the user id, the server returns `Učenik`. A user id is never returned as a name.
+- `GET /api/users/search` matches the nickname only and does not list pupils who opted out.
+- `PUT /api/users/profile` accepts `leaderboardOptIn` (boolean, optional). New accounts are opted in by default. An opt-out takes effect on the next request in every list and in search.
+- A public profile (`GET /api/user/profile/{userId}`) stays readable after an opt-out, with the nickname only.
+
 ### `GET /api/leaderboard/student`
 
 Canonical student leaderboard read for mobile clients.

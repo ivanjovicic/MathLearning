@@ -1,3 +1,4 @@
+using MathLearning.Application.Helpers;
 using MathLearning.Core.DTOs;
 using MathLearning.Core.Services;
 using MathLearning.Domain.Entities;
@@ -14,7 +15,7 @@ public sealed class DbBackedRedisLeaderboardService : IRedisLeaderboardService
 {
     private sealed record LeaderboardProjection(
         string UserId,
-        string DisplayName,
+        string Username,
         int Level,
         int Score,
         int WeeklyXp,
@@ -47,7 +48,7 @@ public sealed class DbBackedRedisLeaderboardService : IRedisLeaderboardService
             new LeaderboardEntryDto(
                 index + 1,
                 u.UserId,
-                string.IsNullOrWhiteSpace(u.DisplayName) ? $"User{u.UserId}" : u.DisplayName,
+                PublicPupilName.From(u.UserId, u.Username),
                 u.Level,
                 u.Score,
                 u.WeeklyXp,
@@ -82,7 +83,7 @@ public sealed class DbBackedRedisLeaderboardService : IRedisLeaderboardService
         return new LeaderboardEntryDto(
             rank.Value,
             me.UserId,
-            me.DisplayName ?? me.Username ?? $"User{me.UserId}",
+            PublicPupilName.From(me.UserId, me.Username),
             me.Level,
             myScore,
             me.WeeklyXp,
@@ -122,7 +123,7 @@ public sealed class DbBackedRedisLeaderboardService : IRedisLeaderboardService
             .Select((x, index) => new LeaderboardEntryDto(
                 skip + index + 1,
                 x.UserId,
-                x.DisplayName ?? x.Username ?? $"User{x.UserId}",
+                PublicPupilName.From(x.UserId, x.Username),
                 x.Level,
                 LocalScoreOf(x, normalizedPeriod),
                 x.WeeklyXp,
@@ -241,28 +242,28 @@ public sealed class DbBackedRedisLeaderboardService : IRedisLeaderboardService
         {
             "day" => query.Select(x => new LeaderboardProjection(
                 x.UserId,
-                x.DisplayName ?? x.Username ?? string.Empty,
+                x.Username ?? string.Empty,
                 x.Level,
                 x.DailyXp,
                 x.WeeklyXp,
                 x.Streak)),
             "week" => query.Select(x => new LeaderboardProjection(
                 x.UserId,
-                x.DisplayName ?? x.Username ?? string.Empty,
+                x.Username ?? string.Empty,
                 x.Level,
                 x.WeeklyXp,
                 x.WeeklyXp,
                 x.Streak)),
             "month" => query.Select(x => new LeaderboardProjection(
                 x.UserId,
-                x.DisplayName ?? x.Username ?? string.Empty,
+                x.Username ?? string.Empty,
                 x.Level,
                 x.MonthlyXp,
                 x.WeeklyXp,
                 x.Streak)),
             _ => query.Select(x => new LeaderboardProjection(
                 x.UserId,
-                x.DisplayName ?? x.Username ?? string.Empty,
+                x.Username ?? string.Empty,
                 x.Level,
                 x.Xp,
                 x.WeeklyXp,
