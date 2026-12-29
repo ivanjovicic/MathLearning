@@ -1,0 +1,5116 @@
+{
+  "schema": "task4-candidate-v1",
+  "note": "Candidate content. Not imported. Answers computed in gen_questions.py; verified by recalc_check.py.",
+  "subtopic_names": {
+    "1": "Jednačine",
+    "2": "Nejednačine",
+    "3": "Trouglovi",
+    "4": "Sabiranje do 100",
+    "5": "Množenje i deljenje",
+    "6": "Razlomci",
+    "7": "Procenti",
+    "8": "Krug",
+    "9": "Sinus i kosinus"
+  },
+  "questions": [
+    {
+      "key": "jed-01",
+      "subtopic_id": 1,
+      "difficulty": 1,
+      "text": {
+        "sr": "Reši jednačinu: $3x + 5 = 20$.",
+        "en": "Solve the equation: $3x + 5 = 20$."
+      },
+      "answer_expr": "5.0",
+      "check_expr": "3*x+5==20",
+      "check_x": "5",
+      "options": [
+        {
+          "text": "$4$",
+          "value_expr": "4",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$6$",
+          "value_expr": "6",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$15$",
+          "value_expr": "15",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$5$",
+          "value_expr": "5",
+          "correct": true,
+          "rel": "="
+        }
+      ],
+      "explanation": {
+        "sr": "Prvo oduzmi $5$ sa obe strane: $3x = 15$. Zatim podeli sa $3$: $x = 5$.",
+        "en": "First subtract $5$ on both sides: $3x = 15$. Then divide by $3$: $x = 5$."
+      },
+      "steps": {
+        "sr": [
+          "Oduzmi $5$ sa obe strane.",
+          "Dobijas $3x = 15$.",
+          "Podeli sa $3$: $x = 5$."
+        ],
+        "en": [
+          "Subtract $5$ on both sides.",
+          "You get $3x = 15$.",
+          "Divide by $3$: $x = 5$."
+        ]
+      },
+      "hint": {
+        "formula": "x = \\frac{20 - 5}{3}",
+        "clue": {
+          "sr": "Izoluj član sa x, pa podeli koeficijentom.",
+          "en": "Isolate the term with x, then divide by the coefficient."
+        }
+      }
+    },
+    {
+      "key": "jed-02",
+      "subtopic_id": 1,
+      "difficulty": 2,
+      "text": {
+        "sr": "Reši jednačinu: $4x - 7 = 9$.",
+        "en": "Solve the equation: $4x - 7 = 9$."
+      },
+      "answer_expr": "4.0",
+      "check_expr": "4*x+-7==9",
+      "check_x": "4",
+      "options": [
+        {
+          "text": "$5$",
+          "value_expr": "5",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$3$",
+          "value_expr": "3",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$16$",
+          "value_expr": "16",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$4$",
+          "value_expr": "4",
+          "correct": true,
+          "rel": "="
+        }
+      ],
+      "explanation": {
+        "sr": "Prvo dodaj $7$ sa obe strane: $4x = 16$. Zatim podeli sa $4$: $x = 4$.",
+        "en": "First add $7$ on both sides: $4x = 16$. Then divide by $4$: $x = 4$."
+      },
+      "steps": {
+        "sr": [
+          "Dodaj $7$ sa obe strane.",
+          "Dobijas $4x = 16$.",
+          "Podeli sa $4$: $x = 4$."
+        ],
+        "en": [
+          "Add $7$ on both sides.",
+          "You get $4x = 16$.",
+          "Divide by $4$: $x = 4$."
+        ]
+      },
+      "hint": {
+        "formula": "x = \\frac{9 + 7}{4}",
+        "clue": {
+          "sr": "Izoluj član sa x, pa podeli koeficijentom.",
+          "en": "Isolate the term with x, then divide by the coefficient."
+        }
+      }
+    },
+    {
+      "key": "jed-03",
+      "subtopic_id": 1,
+      "difficulty": 2,
+      "text": {
+        "sr": "Reši jednačinu: $5x + 2 = 27$.",
+        "en": "Solve the equation: $5x + 2 = 27$."
+      },
+      "answer_expr": "5.0",
+      "check_expr": "5*x+2==27",
+      "check_x": "5",
+      "options": [
+        {
+          "text": "$6$",
+          "value_expr": "6",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$5$",
+          "value_expr": "5",
+          "correct": true,
+          "rel": "="
+        },
+        {
+          "text": "$4$",
+          "value_expr": "4",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$25$",
+          "value_expr": "25",
+          "correct": false,
+          "rel": "="
+        }
+      ],
+      "explanation": {
+        "sr": "Prvo oduzmi $2$ sa obe strane: $5x = 25$. Zatim podeli sa $5$: $x = 5$.",
+        "en": "First subtract $2$ on both sides: $5x = 25$. Then divide by $5$: $x = 5$."
+      },
+      "steps": {
+        "sr": [
+          "Oduzmi $2$ sa obe strane.",
+          "Dobijas $5x = 25$.",
+          "Podeli sa $5$: $x = 5$."
+        ],
+        "en": [
+          "Subtract $2$ on both sides.",
+          "You get $5x = 25$.",
+          "Divide by $5$: $x = 5$."
+        ]
+      },
+      "hint": {
+        "formula": "x = \\frac{27 - 2}{5}",
+        "clue": {
+          "sr": "Izoluj član sa x, pa podeli koeficijentom.",
+          "en": "Isolate the term with x, then divide by the coefficient."
+        }
+      }
+    },
+    {
+      "key": "jed-04",
+      "subtopic_id": 1,
+      "difficulty": 3,
+      "text": {
+        "sr": "Reši jednačinu: $6x - 4 = 14$.",
+        "en": "Solve the equation: $6x - 4 = 14$."
+      },
+      "answer_expr": "3.0",
+      "check_expr": "6*x+-4==14",
+      "check_x": "3",
+      "options": [
+        {
+          "text": "$18$",
+          "value_expr": "18",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$3$",
+          "value_expr": "3",
+          "correct": true,
+          "rel": "="
+        },
+        {
+          "text": "$2$",
+          "value_expr": "2",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$4$",
+          "value_expr": "4",
+          "correct": false,
+          "rel": "="
+        }
+      ],
+      "explanation": {
+        "sr": "Prvo dodaj $4$ sa obe strane: $6x = 18$. Zatim podeli sa $6$: $x = 3$.",
+        "en": "First add $4$ on both sides: $6x = 18$. Then divide by $6$: $x = 3$."
+      },
+      "steps": {
+        "sr": [
+          "Dodaj $4$ sa obe strane.",
+          "Dobijas $6x = 18$.",
+          "Podeli sa $6$: $x = 3$."
+        ],
+        "en": [
+          "Add $4$ on both sides.",
+          "You get $6x = 18$.",
+          "Divide by $6$: $x = 3$."
+        ]
+      },
+      "hint": {
+        "formula": "x = \\frac{14 + 4}{6}",
+        "clue": {
+          "sr": "Izoluj član sa x, pa podeli koeficijentom.",
+          "en": "Isolate the term with x, then divide by the coefficient."
+        }
+      }
+    },
+    {
+      "key": "ner-01",
+      "subtopic_id": 2,
+      "difficulty": 1,
+      "text": {
+        "sr": "Reši nejednačinu: $2x + 1 > 9$.",
+        "en": "Solve the inequality: $2x + 1 > 9$."
+      },
+      "answer_expr": "4",
+      "check_expr": "((2*x+1) > 9)",
+      "check_x": "5",
+      "options": [
+        {
+          "text": "$x > -4$",
+          "value_expr": "-4",
+          "correct": false,
+          "rel": ">"
+        },
+        {
+          "text": "$x > 5$",
+          "value_expr": "5",
+          "correct": false,
+          "rel": ">"
+        },
+        {
+          "text": "$x < 4$",
+          "value_expr": "4",
+          "correct": false,
+          "rel": "<"
+        },
+        {
+          "text": "$x > 4$",
+          "value_expr": "4",
+          "correct": true,
+          "rel": ">"
+        }
+      ],
+      "explanation": {
+        "sr": "Prvo oduzmi $1$ na obe strane: $2x > 8$, zatim podeli sa $2$.",
+        "en": "First subtract $1$ on both sides: $2x > 8$, then divide by $2$."
+      },
+      "steps": {
+        "sr": [
+          "Oduzmi $1$ na obe strane.",
+          "Dobijas $2x > 8$.",
+          "Podeli sa koeficijentom."
+        ],
+        "en": [
+          "Subtract $1$ on both sides.",
+          "You get $2x > 8$.",
+          "Divide by the coefficient."
+        ]
+      },
+      "hint": {
+        "formula": "x \\; > \\; 4",
+        "clue": {
+          "sr": "Koeficijent je pozitivan, pa znak ostaje isti.",
+          "en": "The coefficient is positive, so the sign stays the same."
+        }
+      }
+    },
+    {
+      "key": "ner-02",
+      "subtopic_id": 2,
+      "difficulty": 1,
+      "text": {
+        "sr": "Reši nejednačinu: $3x - 2 > 7$.",
+        "en": "Solve the inequality: $3x - 2 > 7$."
+      },
+      "answer_expr": "3",
+      "check_expr": "((3*x+-2) > 7)",
+      "check_x": "4",
+      "options": [
+        {
+          "text": "$x > 3$",
+          "value_expr": "3",
+          "correct": true,
+          "rel": ">"
+        },
+        {
+          "text": "$x > 4$",
+          "value_expr": "4",
+          "correct": false,
+          "rel": ">"
+        },
+        {
+          "text": "$x > -3$",
+          "value_expr": "-3",
+          "correct": false,
+          "rel": ">"
+        },
+        {
+          "text": "$x < 3$",
+          "value_expr": "3",
+          "correct": false,
+          "rel": "<"
+        }
+      ],
+      "explanation": {
+        "sr": "Prvo dodaj $2$ na obe strane: $3x > 9$, zatim podeli sa $3$.",
+        "en": "First add $2$ on both sides: $3x > 9$, then divide by $3$."
+      },
+      "steps": {
+        "sr": [
+          "Dodaj $2$ na obe strane.",
+          "Dobijas $3x > 9$.",
+          "Podeli sa koeficijentom."
+        ],
+        "en": [
+          "Add $2$ on both sides.",
+          "You get $3x > 9$.",
+          "Divide by the coefficient."
+        ]
+      },
+      "hint": {
+        "formula": "x \\; > \\; 3",
+        "clue": {
+          "sr": "Koeficijent je pozitivan, pa znak ostaje isti.",
+          "en": "The coefficient is positive, so the sign stays the same."
+        }
+      }
+    },
+    {
+      "key": "ner-03",
+      "subtopic_id": 2,
+      "difficulty": 1,
+      "text": {
+        "sr": "Reši nejednačinu: $5x + 3 > 28$.",
+        "en": "Solve the inequality: $5x + 3 > 28$."
+      },
+      "answer_expr": "5",
+      "check_expr": "((5*x+3) > 28)",
+      "check_x": "6",
+      "options": [
+        {
+          "text": "$x > -5$",
+          "value_expr": "-5",
+          "correct": false,
+          "rel": ">"
+        },
+        {
+          "text": "$x < 5$",
+          "value_expr": "5",
+          "correct": false,
+          "rel": "<"
+        },
+        {
+          "text": "$x > 5$",
+          "value_expr": "5",
+          "correct": true,
+          "rel": ">"
+        },
+        {
+          "text": "$x > 6$",
+          "value_expr": "6",
+          "correct": false,
+          "rel": ">"
+        }
+      ],
+      "explanation": {
+        "sr": "Prvo oduzmi $3$ na obe strane: $5x > 25$, zatim podeli sa $5$.",
+        "en": "First subtract $3$ on both sides: $5x > 25$, then divide by $5$."
+      },
+      "steps": {
+        "sr": [
+          "Oduzmi $3$ na obe strane.",
+          "Dobijas $5x > 25$.",
+          "Podeli sa koeficijentom."
+        ],
+        "en": [
+          "Subtract $3$ on both sides.",
+          "You get $5x > 25$.",
+          "Divide by the coefficient."
+        ]
+      },
+      "hint": {
+        "formula": "x \\; > \\; 5",
+        "clue": {
+          "sr": "Koeficijent je pozitivan, pa znak ostaje isti.",
+          "en": "The coefficient is positive, so the sign stays the same."
+        }
+      }
+    },
+    {
+      "key": "ner-04",
+      "subtopic_id": 2,
+      "difficulty": 2,
+      "text": {
+        "sr": "Reši nejednačinu: $2x + 7 < 1$.",
+        "en": "Solve the inequality: $2x + 7 < 1$."
+      },
+      "answer_expr": "-3",
+      "check_expr": "((2*x+7) < 1)",
+      "check_x": "-4",
+      "options": [
+        {
+          "text": "$x < -3$",
+          "value_expr": "-3",
+          "correct": true,
+          "rel": "<"
+        },
+        {
+          "text": "$x > -3$",
+          "value_expr": "-3",
+          "correct": false,
+          "rel": ">"
+        },
+        {
+          "text": "$x < 3$",
+          "value_expr": "3",
+          "correct": false,
+          "rel": "<"
+        },
+        {
+          "text": "$x < -2$",
+          "value_expr": "-2",
+          "correct": false,
+          "rel": "<"
+        }
+      ],
+      "explanation": {
+        "sr": "Prvo oduzmi $7$ na obe strane: $2x < -6$, zatim podeli sa $2$.",
+        "en": "First subtract $7$ on both sides: $2x < -6$, then divide by $2$."
+      },
+      "steps": {
+        "sr": [
+          "Oduzmi $7$ na obe strane.",
+          "Dobijas $2x < -6$.",
+          "Podeli sa koeficijentom."
+        ],
+        "en": [
+          "Subtract $7$ on both sides.",
+          "You get $2x < -6$.",
+          "Divide by the coefficient."
+        ]
+      },
+      "hint": {
+        "formula": "x \\; < \\; -3",
+        "clue": {
+          "sr": "Koeficijent je pozitivan, pa znak ostaje isti.",
+          "en": "The coefficient is positive, so the sign stays the same."
+        }
+      }
+    },
+    {
+      "key": "ner-05",
+      "subtopic_id": 2,
+      "difficulty": 2,
+      "text": {
+        "sr": "Reši nejednačinu: $4x - 3 < 9$.",
+        "en": "Solve the inequality: $4x - 3 < 9$."
+      },
+      "answer_expr": "3",
+      "check_expr": "((4*x+-3) < 9)",
+      "check_x": "2",
+      "options": [
+        {
+          "text": "$x > 3$",
+          "value_expr": "3",
+          "correct": false,
+          "rel": ">"
+        },
+        {
+          "text": "$x < -3$",
+          "value_expr": "-3",
+          "correct": false,
+          "rel": "<"
+        },
+        {
+          "text": "$x < 4$",
+          "value_expr": "4",
+          "correct": false,
+          "rel": "<"
+        },
+        {
+          "text": "$x < 3$",
+          "value_expr": "3",
+          "correct": true,
+          "rel": "<"
+        }
+      ],
+      "explanation": {
+        "sr": "Prvo dodaj $3$ na obe strane: $4x < 12$, zatim podeli sa $4$.",
+        "en": "First add $3$ on both sides: $4x < 12$, then divide by $4$."
+      },
+      "steps": {
+        "sr": [
+          "Dodaj $3$ na obe strane.",
+          "Dobijas $4x < 12$.",
+          "Podeli sa koeficijentom."
+        ],
+        "en": [
+          "Add $3$ on both sides.",
+          "You get $4x < 12$.",
+          "Divide by the coefficient."
+        ]
+      },
+      "hint": {
+        "formula": "x \\; < \\; 3",
+        "clue": {
+          "sr": "Koeficijent je pozitivan, pa znak ostaje isti.",
+          "en": "The coefficient is positive, so the sign stays the same."
+        }
+      }
+    },
+    {
+      "key": "ner-06",
+      "subtopic_id": 2,
+      "difficulty": 2,
+      "text": {
+        "sr": "Reši nejednačinu: $-2x + 5 > 1$.",
+        "en": "Solve the inequality: $-2x + 5 > 1$."
+      },
+      "answer_expr": "2",
+      "check_expr": "((-2*x+5) > 1)",
+      "check_x": "1",
+      "options": [
+        {
+          "text": "$x > 2$",
+          "value_expr": "2",
+          "correct": false,
+          "rel": ">"
+        },
+        {
+          "text": "$x < 3$",
+          "value_expr": "3",
+          "correct": false,
+          "rel": "<"
+        },
+        {
+          "text": "$x < -2$",
+          "value_expr": "-2",
+          "correct": false,
+          "rel": "<"
+        },
+        {
+          "text": "$x < 2$",
+          "value_expr": "2",
+          "correct": true,
+          "rel": "<"
+        }
+      ],
+      "explanation": {
+        "sr": "Prvo oduzmi $5$ na obe strane: $-2x > -4$, zatim podeli sa $-2$ i okreni znak jer je koeficijent negativan.",
+        "en": "First subtract $5$ on both sides: $-2x > -4$, then divide by $-2$ and reverse the sign because the coefficient is negative."
+      },
+      "steps": {
+        "sr": [
+          "Oduzmi $5$ na obe strane.",
+          "Dobijas $-2x > -4$.",
+          "Podeli sa koeficijentom i okreni znak nejednakosti."
+        ],
+        "en": [
+          "Subtract $5$ on both sides.",
+          "You get $-2x > -4$.",
+          "Divide by the coefficient and reverse the inequality sign."
+        ]
+      },
+      "hint": {
+        "formula": "x \\; > \\; 2",
+        "clue": {
+          "sr": "Deljenje negativnim brojem okreće znak nejednakosti.",
+          "en": "Dividing by a negative number reverses the inequality sign."
+        }
+      }
+    },
+    {
+      "key": "ner-07",
+      "subtopic_id": 2,
+      "difficulty": 2,
+      "text": {
+        "sr": "Reši nejednačinu: $3x + 4 < -8$.",
+        "en": "Solve the inequality: $3x + 4 < -8$."
+      },
+      "answer_expr": "-4",
+      "check_expr": "((3*x+4) < -8)",
+      "check_x": "-5",
+      "options": [
+        {
+          "text": "$x < -4$",
+          "value_expr": "-4",
+          "correct": true,
+          "rel": "<"
+        },
+        {
+          "text": "$x < 4$",
+          "value_expr": "4",
+          "correct": false,
+          "rel": "<"
+        },
+        {
+          "text": "$x > -4$",
+          "value_expr": "-4",
+          "correct": false,
+          "rel": ">"
+        },
+        {
+          "text": "$x < -3$",
+          "value_expr": "-3",
+          "correct": false,
+          "rel": "<"
+        }
+      ],
+      "explanation": {
+        "sr": "Prvo oduzmi $4$ na obe strane: $3x < -12$, zatim podeli sa $3$.",
+        "en": "First subtract $4$ on both sides: $3x < -12$, then divide by $3$."
+      },
+      "steps": {
+        "sr": [
+          "Oduzmi $4$ na obe strane.",
+          "Dobijas $3x < -12$.",
+          "Podeli sa koeficijentom."
+        ],
+        "en": [
+          "Subtract $4$ on both sides.",
+          "You get $3x < -12$.",
+          "Divide by the coefficient."
+        ]
+      },
+      "hint": {
+        "formula": "x \\; < \\; -4",
+        "clue": {
+          "sr": "Koeficijent je pozitivan, pa znak ostaje isti.",
+          "en": "The coefficient is positive, so the sign stays the same."
+        }
+      }
+    },
+    {
+      "key": "ner-08",
+      "subtopic_id": 2,
+      "difficulty": 3,
+      "text": {
+        "sr": "Reši nejednačinu: $6x + 1 > 13$.",
+        "en": "Solve the inequality: $6x + 1 > 13$."
+      },
+      "answer_expr": "2",
+      "check_expr": "((6*x+1) > 13)",
+      "check_x": "3",
+      "options": [
+        {
+          "text": "$x > -2$",
+          "value_expr": "-2",
+          "correct": false,
+          "rel": ">"
+        },
+        {
+          "text": "$x > 2$",
+          "value_expr": "2",
+          "correct": true,
+          "rel": ">"
+        },
+        {
+          "text": "$x < 2$",
+          "value_expr": "2",
+          "correct": false,
+          "rel": "<"
+        },
+        {
+          "text": "$x > 3$",
+          "value_expr": "3",
+          "correct": false,
+          "rel": ">"
+        }
+      ],
+      "explanation": {
+        "sr": "Prvo oduzmi $1$ na obe strane: $6x > 12$, zatim podeli sa $6$.",
+        "en": "First subtract $1$ on both sides: $6x > 12$, then divide by $6$."
+      },
+      "steps": {
+        "sr": [
+          "Oduzmi $1$ na obe strane.",
+          "Dobijas $6x > 12$.",
+          "Podeli sa koeficijentom."
+        ],
+        "en": [
+          "Subtract $1$ on both sides.",
+          "You get $6x > 12$.",
+          "Divide by the coefficient."
+        ]
+      },
+      "hint": {
+        "formula": "x \\; > \\; 2",
+        "clue": {
+          "sr": "Koeficijent je pozitivan, pa znak ostaje isti.",
+          "en": "The coefficient is positive, so the sign stays the same."
+        }
+      }
+    },
+    {
+      "key": "ner-09",
+      "subtopic_id": 2,
+      "difficulty": 3,
+      "text": {
+        "sr": "Reši nejednačinu: $4x + 1 ≥ 9$.",
+        "en": "Solve the inequality: $4x + 1 ≥ 9$."
+      },
+      "answer_expr": "2",
+      "check_expr": "((4*x+1) >= 9)",
+      "check_x": "3",
+      "options": [
+        {
+          "text": "$x \\geq 3$",
+          "value_expr": "3",
+          "correct": false,
+          "rel": "≥"
+        },
+        {
+          "text": "$x \\leq 2$",
+          "value_expr": "2",
+          "correct": false,
+          "rel": "≤"
+        },
+        {
+          "text": "$x \\geq 2$",
+          "value_expr": "2",
+          "correct": true,
+          "rel": "≥"
+        },
+        {
+          "text": "$x \\geq -2$",
+          "value_expr": "-2",
+          "correct": false,
+          "rel": "≥"
+        }
+      ],
+      "explanation": {
+        "sr": "Prvo oduzmi $1$ na obe strane: $4x ≥ 8$, zatim podeli sa $4$.",
+        "en": "First subtract $1$ on both sides: $4x ≥ 8$, then divide by $4$."
+      },
+      "steps": {
+        "sr": [
+          "Oduzmi $1$ na obe strane.",
+          "Dobijas $4x ≥ 8$.",
+          "Podeli sa koeficijentom."
+        ],
+        "en": [
+          "Subtract $1$ on both sides.",
+          "You get $4x ≥ 8$.",
+          "Divide by the coefficient."
+        ]
+      },
+      "hint": {
+        "formula": "x \\; ≥ \\; 2",
+        "clue": {
+          "sr": "Koeficijent je pozitivan, pa znak ostaje isti.",
+          "en": "The coefficient is positive, so the sign stays the same."
+        }
+      }
+    },
+    {
+      "key": "ner-10",
+      "subtopic_id": 2,
+      "difficulty": 3,
+      "text": {
+        "sr": "Reši nejednačinu: $5x - 5 ≤ 10$.",
+        "en": "Solve the inequality: $5x - 5 ≤ 10$."
+      },
+      "answer_expr": "3",
+      "check_expr": "((5*x+-5) <= 10)",
+      "check_x": "2",
+      "options": [
+        {
+          "text": "$x \\geq 3$",
+          "value_expr": "3",
+          "correct": false,
+          "rel": "≥"
+        },
+        {
+          "text": "$x \\leq 4$",
+          "value_expr": "4",
+          "correct": false,
+          "rel": "≤"
+        },
+        {
+          "text": "$x \\leq 3$",
+          "value_expr": "3",
+          "correct": true,
+          "rel": "≤"
+        },
+        {
+          "text": "$x \\leq -3$",
+          "value_expr": "-3",
+          "correct": false,
+          "rel": "≤"
+        }
+      ],
+      "explanation": {
+        "sr": "Prvo dodaj $5$ na obe strane: $5x ≤ 15$, zatim podeli sa $5$.",
+        "en": "First add $5$ on both sides: $5x ≤ 15$, then divide by $5$."
+      },
+      "steps": {
+        "sr": [
+          "Dodaj $5$ na obe strane.",
+          "Dobijas $5x ≤ 15$.",
+          "Podeli sa koeficijentom."
+        ],
+        "en": [
+          "Add $5$ on both sides.",
+          "You get $5x ≤ 15$.",
+          "Divide by the coefficient."
+        ]
+      },
+      "hint": {
+        "formula": "x \\; ≤ \\; 3",
+        "clue": {
+          "sr": "Koeficijent je pozitivan, pa znak ostaje isti.",
+          "en": "The coefficient is positive, so the sign stays the same."
+        }
+      }
+    },
+    {
+      "key": "tro-01",
+      "subtopic_id": 3,
+      "difficulty": 1,
+      "text": {
+        "sr": "U trouglu su dva ugla $50^\\circ$ i $60^\\circ$. Koliki je treći ugao?",
+        "en": "A triangle has two angles of $50^\\circ$ and $60^\\circ$. What is the third angle?"
+      },
+      "answer_expr": "70",
+      "check_expr": "50+60+x==180",
+      "check_x": "70",
+      "options": [
+        {
+          "text": "$70^\\circ$",
+          "value_expr": "70",
+          "correct": true,
+          "rel": "="
+        },
+        {
+          "text": "$110^\\circ$",
+          "value_expr": "110",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$130^\\circ$",
+          "value_expr": "130",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$80^\\circ$",
+          "value_expr": "80",
+          "correct": false,
+          "rel": "="
+        }
+      ],
+      "explanation": {
+        "sr": "Zbir uglova u trouglu je $180^\\circ$: $180 - 50 - 60 = 70$.",
+        "en": "The angles of a triangle sum to $180^\\circ$: $180 - 50 - 60 = 70$."
+      },
+      "steps": {
+        "sr": [
+          "Zbir uglova trougla je $180^\\circ$.",
+          "Saberi poznata dva ugla: $50 + 60 = 110$.",
+          "Oduzmi od $180$: $70^\\circ$."
+        ],
+        "en": [
+          "The angles of a triangle sum to $180^\\circ$.",
+          "Add the known angles: $50 + 60 = 110$.",
+          "Subtract from $180$: $70^\\circ$."
+        ]
+      },
+      "hint": {
+        "formula": "\\alpha + \\beta + \\gamma = 180^\\circ",
+        "clue": {
+          "sr": "Treći ugao je razlika između 180° i zbira poznatih.",
+          "en": "The third angle is 180° minus the sum of the known ones."
+        }
+      }
+    },
+    {
+      "key": "tro-02",
+      "subtopic_id": 3,
+      "difficulty": 1,
+      "text": {
+        "sr": "U trouglu su dva ugla $35^\\circ$ i $85^\\circ$. Koliki je treći ugao?",
+        "en": "A triangle has two angles of $35^\\circ$ and $85^\\circ$. What is the third angle?"
+      },
+      "answer_expr": "60",
+      "check_expr": "35+85+x==180",
+      "check_x": "60",
+      "options": [
+        {
+          "text": "$120^\\circ$",
+          "value_expr": "120",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$60^\\circ$",
+          "value_expr": "60",
+          "correct": true,
+          "rel": "="
+        },
+        {
+          "text": "$145^\\circ$",
+          "value_expr": "145",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$70^\\circ$",
+          "value_expr": "70",
+          "correct": false,
+          "rel": "="
+        }
+      ],
+      "explanation": {
+        "sr": "Zbir uglova u trouglu je $180^\\circ$: $180 - 35 - 85 = 60$.",
+        "en": "The angles of a triangle sum to $180^\\circ$: $180 - 35 - 85 = 60$."
+      },
+      "steps": {
+        "sr": [
+          "Zbir uglova trougla je $180^\\circ$.",
+          "Saberi poznata dva ugla: $35 + 85 = 120$.",
+          "Oduzmi od $180$: $60^\\circ$."
+        ],
+        "en": [
+          "The angles of a triangle sum to $180^\\circ$.",
+          "Add the known angles: $35 + 85 = 120$.",
+          "Subtract from $180$: $60^\\circ$."
+        ]
+      },
+      "hint": {
+        "formula": "\\alpha + \\beta + \\gamma = 180^\\circ",
+        "clue": {
+          "sr": "Treći ugao je razlika između 180° i zbira poznatih.",
+          "en": "The third angle is 180° minus the sum of the known ones."
+        }
+      }
+    },
+    {
+      "key": "tro-03",
+      "subtopic_id": 3,
+      "difficulty": 1,
+      "text": {
+        "sr": "U trouglu su dva ugla $25^\\circ$ i $45^\\circ$. Koliki je treći ugao?",
+        "en": "A triangle has two angles of $25^\\circ$ and $45^\\circ$. What is the third angle?"
+      },
+      "answer_expr": "110",
+      "check_expr": "25+45+x==180",
+      "check_x": "110",
+      "options": [
+        {
+          "text": "$120^\\circ$",
+          "value_expr": "120",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$70^\\circ$",
+          "value_expr": "70",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$155^\\circ$",
+          "value_expr": "155",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$110^\\circ$",
+          "value_expr": "110",
+          "correct": true,
+          "rel": "="
+        }
+      ],
+      "explanation": {
+        "sr": "Zbir uglova u trouglu je $180^\\circ$: $180 - 25 - 45 = 110$.",
+        "en": "The angles of a triangle sum to $180^\\circ$: $180 - 25 - 45 = 110$."
+      },
+      "steps": {
+        "sr": [
+          "Zbir uglova trougla je $180^\\circ$.",
+          "Saberi poznata dva ugla: $25 + 45 = 70$.",
+          "Oduzmi od $180$: $110^\\circ$."
+        ],
+        "en": [
+          "The angles of a triangle sum to $180^\\circ$.",
+          "Add the known angles: $25 + 45 = 70$.",
+          "Subtract from $180$: $110^\\circ$."
+        ]
+      },
+      "hint": {
+        "formula": "\\alpha + \\beta + \\gamma = 180^\\circ",
+        "clue": {
+          "sr": "Treći ugao je razlika između 180° i zbira poznatih.",
+          "en": "The third angle is 180° minus the sum of the known ones."
+        }
+      }
+    },
+    {
+      "key": "tro-04",
+      "subtopic_id": 3,
+      "difficulty": 2,
+      "text": {
+        "sr": "Katete pravouglog trougla su $6$ i $8$. Kolika je hipotenuza?",
+        "en": "The legs of a right triangle are $6$ and $8$. What is the hypotenuse?"
+      },
+      "answer_expr": "10",
+      "check_expr": "x*x==6*6+8*8",
+      "check_x": "10",
+      "options": [
+        {
+          "text": "$9$",
+          "value_expr": "9",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$12$",
+          "value_expr": "12",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$10$",
+          "value_expr": "10",
+          "correct": true,
+          "rel": "="
+        },
+        {
+          "text": "$14$",
+          "value_expr": "14",
+          "correct": false,
+          "rel": "="
+        }
+      ],
+      "explanation": {
+        "sr": "Pitagorina teorema: $c^2 = 6^2 + 8^2 = 100$, pa je $c = 10$.",
+        "en": "Pythagoras: $c^2 = 6^2 + 8^2 = 100$, so $c = 10$."
+      },
+      "steps": {
+        "sr": [
+          "Izračunaj $6^2 + 8^2 = 100$.",
+          "Koren iz $100$ je $10$.",
+          "Proveri rezultat zamenom u početnu jednačinu ili uslov."
+        ],
+        "en": [
+          "Compute $6^2 + 8^2 = 100$.",
+          "The square root of $100$ is $10$.",
+          "Check the result by substituting it back into the original statement."
+        ]
+      },
+      "hint": {
+        "formula": "c^2 = a^2 + b^2",
+        "clue": {
+          "sr": "Hipotenuza je naspram pravog ugla.",
+          "en": "The hypotenuse is opposite the right angle."
+        }
+      }
+    },
+    {
+      "key": "tro-05",
+      "subtopic_id": 3,
+      "difficulty": 2,
+      "text": {
+        "sr": "Katete pravouglog trougla su $9$ i $12$. Kolika je hipotenuza?",
+        "en": "The legs of a right triangle are $9$ and $12$. What is the hypotenuse?"
+      },
+      "answer_expr": "15",
+      "check_expr": "x*x==9*9+12*12",
+      "check_x": "15",
+      "options": [
+        {
+          "text": "$17$",
+          "value_expr": "17",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$15$",
+          "value_expr": "15",
+          "correct": true,
+          "rel": "="
+        },
+        {
+          "text": "$14$",
+          "value_expr": "14",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$21$",
+          "value_expr": "21",
+          "correct": false,
+          "rel": "="
+        }
+      ],
+      "explanation": {
+        "sr": "Pitagorina teorema: $c^2 = 9^2 + 12^2 = 225$, pa je $c = 15$.",
+        "en": "Pythagoras: $c^2 = 9^2 + 12^2 = 225$, so $c = 15$."
+      },
+      "steps": {
+        "sr": [
+          "Izračunaj $9^2 + 12^2 = 225$.",
+          "Koren iz $225$ je $15$.",
+          "Proveri rezultat zamenom u početnu jednačinu ili uslov."
+        ],
+        "en": [
+          "Compute $9^2 + 12^2 = 225$.",
+          "The square root of $225$ is $15$.",
+          "Check the result by substituting it back into the original statement."
+        ]
+      },
+      "hint": {
+        "formula": "c^2 = a^2 + b^2",
+        "clue": {
+          "sr": "Hipotenuza je naspram pravog ugla.",
+          "en": "The hypotenuse is opposite the right angle."
+        }
+      }
+    },
+    {
+      "key": "tro-06",
+      "subtopic_id": 3,
+      "difficulty": 2,
+      "text": {
+        "sr": "Katete pravouglog trougla su $5$ i $12$. Kolika je hipotenuza?",
+        "en": "The legs of a right triangle are $5$ and $12$. What is the hypotenuse?"
+      },
+      "answer_expr": "13",
+      "check_expr": "x*x==5*5+12*12",
+      "check_x": "13",
+      "options": [
+        {
+          "text": "$13$",
+          "value_expr": "13",
+          "correct": true,
+          "rel": "="
+        },
+        {
+          "text": "$12$",
+          "value_expr": "12",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$15$",
+          "value_expr": "15",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$17$",
+          "value_expr": "17",
+          "correct": false,
+          "rel": "="
+        }
+      ],
+      "explanation": {
+        "sr": "Pitagorina teorema: $c^2 = 5^2 + 12^2 = 169$, pa je $c = 13$.",
+        "en": "Pythagoras: $c^2 = 5^2 + 12^2 = 169$, so $c = 13$."
+      },
+      "steps": {
+        "sr": [
+          "Izračunaj $5^2 + 12^2 = 169$.",
+          "Koren iz $169$ je $13$.",
+          "Proveri rezultat zamenom u početnu jednačinu ili uslov."
+        ],
+        "en": [
+          "Compute $5^2 + 12^2 = 169$.",
+          "The square root of $169$ is $13$.",
+          "Check the result by substituting it back into the original statement."
+        ]
+      },
+      "hint": {
+        "formula": "c^2 = a^2 + b^2",
+        "clue": {
+          "sr": "Hipotenuza je naspram pravog ugla.",
+          "en": "The hypotenuse is opposite the right angle."
+        }
+      }
+    },
+    {
+      "key": "tro-07",
+      "subtopic_id": 3,
+      "difficulty": 2,
+      "text": {
+        "sr": "Katete pravouglog trougla su $8$ i $15$. Kolika je hipotenuza?",
+        "en": "The legs of a right triangle are $8$ and $15$. What is the hypotenuse?"
+      },
+      "answer_expr": "17",
+      "check_expr": "x*x==8*8+15*15",
+      "check_x": "17",
+      "options": [
+        {
+          "text": "$23$",
+          "value_expr": "23",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$17$",
+          "value_expr": "17",
+          "correct": true,
+          "rel": "="
+        },
+        {
+          "text": "$19$",
+          "value_expr": "19",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$16$",
+          "value_expr": "16",
+          "correct": false,
+          "rel": "="
+        }
+      ],
+      "explanation": {
+        "sr": "Pitagorina teorema: $c^2 = 8^2 + 15^2 = 289$, pa je $c = 17$.",
+        "en": "Pythagoras: $c^2 = 8^2 + 15^2 = 289$, so $c = 17$."
+      },
+      "steps": {
+        "sr": [
+          "Izračunaj $8^2 + 15^2 = 289$.",
+          "Koren iz $289$ je $17$.",
+          "Proveri rezultat zamenom u početnu jednačinu ili uslov."
+        ],
+        "en": [
+          "Compute $8^2 + 15^2 = 289$.",
+          "The square root of $289$ is $17$.",
+          "Check the result by substituting it back into the original statement."
+        ]
+      },
+      "hint": {
+        "formula": "c^2 = a^2 + b^2",
+        "clue": {
+          "sr": "Hipotenuza je naspram pravog ugla.",
+          "en": "The hypotenuse is opposite the right angle."
+        }
+      }
+    },
+    {
+      "key": "tro-08",
+      "subtopic_id": 3,
+      "difficulty": 2,
+      "text": {
+        "sr": "Osnovica trougla je $10$, a visina $6$. Kolika je površina?",
+        "en": "A triangle has base $10$ and height $6$. What is its area?"
+      },
+      "answer_expr": "30",
+      "check_expr": "x*2==10*6",
+      "check_x": "30",
+      "options": [
+        {
+          "text": "$15$",
+          "value_expr": "15",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$60$",
+          "value_expr": "60",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$16$",
+          "value_expr": "16",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$30$",
+          "value_expr": "30",
+          "correct": true,
+          "rel": "="
+        }
+      ],
+      "explanation": {
+        "sr": "$P = \\frac{a \\cdot h}{2} = \\frac{10 \\cdot 6}{2} = 30$.",
+        "en": "$P = \\frac{a \\cdot h}{2} = \\frac{10 \\cdot 6}{2} = 30$."
+      },
+      "steps": {
+        "sr": [
+          "Pomnoži osnovicu i visinu: $10 \\cdot 6 = 60$.",
+          "Podeli sa $2$: $30$.",
+          "Proveri rezultat zamenom u početnu jednačinu ili uslov."
+        ],
+        "en": [
+          "Multiply base and height: $10 \\cdot 6 = 60$.",
+          "Divide by $2$: $30$.",
+          "Check the result by substituting it back into the original statement."
+        ]
+      },
+      "hint": {
+        "formula": "P = \\frac{a \\cdot h}{2}",
+        "clue": {
+          "sr": "Površina trougla je polovina proizvoda osnovice i visine.",
+          "en": "The area of a triangle is half of base times height."
+        }
+      }
+    },
+    {
+      "key": "tro-09",
+      "subtopic_id": 3,
+      "difficulty": 2,
+      "text": {
+        "sr": "Osnovica trougla je $8$, a visina $5$. Kolika je površina?",
+        "en": "A triangle has base $8$ and height $5$. What is its area?"
+      },
+      "answer_expr": "20",
+      "check_expr": "x*2==8*5",
+      "check_x": "20",
+      "options": [
+        {
+          "text": "$13$",
+          "value_expr": "13",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$10$",
+          "value_expr": "10",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$40$",
+          "value_expr": "40",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$20$",
+          "value_expr": "20",
+          "correct": true,
+          "rel": "="
+        }
+      ],
+      "explanation": {
+        "sr": "$P = \\frac{a \\cdot h}{2} = \\frac{8 \\cdot 5}{2} = 20$.",
+        "en": "$P = \\frac{a \\cdot h}{2} = \\frac{8 \\cdot 5}{2} = 20$."
+      },
+      "steps": {
+        "sr": [
+          "Pomnoži osnovicu i visinu: $8 \\cdot 5 = 40$.",
+          "Podeli sa $2$: $20$.",
+          "Proveri rezultat zamenom u početnu jednačinu ili uslov."
+        ],
+        "en": [
+          "Multiply base and height: $8 \\cdot 5 = 40$.",
+          "Divide by $2$: $20$.",
+          "Check the result by substituting it back into the original statement."
+        ]
+      },
+      "hint": {
+        "formula": "P = \\frac{a \\cdot h}{2}",
+        "clue": {
+          "sr": "Površina trougla je polovina proizvoda osnovice i visine.",
+          "en": "The area of a triangle is half of base times height."
+        }
+      }
+    },
+    {
+      "key": "tro-10",
+      "subtopic_id": 3,
+      "difficulty": 2,
+      "text": {
+        "sr": "Osnovica trougla je $12$, a visina $7$. Kolika je površina?",
+        "en": "A triangle has base $12$ and height $7$. What is its area?"
+      },
+      "answer_expr": "42",
+      "check_expr": "x*2==12*7",
+      "check_x": "42",
+      "options": [
+        {
+          "text": "$21$",
+          "value_expr": "21",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$42$",
+          "value_expr": "42",
+          "correct": true,
+          "rel": "="
+        },
+        {
+          "text": "$84$",
+          "value_expr": "84",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$19$",
+          "value_expr": "19",
+          "correct": false,
+          "rel": "="
+        }
+      ],
+      "explanation": {
+        "sr": "$P = \\frac{a \\cdot h}{2} = \\frac{12 \\cdot 7}{2} = 42$.",
+        "en": "$P = \\frac{a \\cdot h}{2} = \\frac{12 \\cdot 7}{2} = 42$."
+      },
+      "steps": {
+        "sr": [
+          "Pomnoži osnovicu i visinu: $12 \\cdot 7 = 84$.",
+          "Podeli sa $2$: $42$.",
+          "Proveri rezultat zamenom u početnu jednačinu ili uslov."
+        ],
+        "en": [
+          "Multiply base and height: $12 \\cdot 7 = 84$.",
+          "Divide by $2$: $42$.",
+          "Check the result by substituting it back into the original statement."
+        ]
+      },
+      "hint": {
+        "formula": "P = \\frac{a \\cdot h}{2}",
+        "clue": {
+          "sr": "Površina trougla je polovina proizvoda osnovice i visine.",
+          "en": "The area of a triangle is half of base times height."
+        }
+      }
+    },
+    {
+      "key": "krug-01",
+      "subtopic_id": 8,
+      "difficulty": 1,
+      "text": {
+        "sr": "Poluprečnik kruga je $3$. Kolika je površina kruga?",
+        "en": "A circle has radius $3$. What is its area?"
+      },
+      "answer_expr": "28.274333882308138",
+      "check_expr": null,
+      "check_x": null,
+      "options": [
+        {
+          "text": "$6\\pi$",
+          "value_expr": "18.84955592153876",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$3\\pi$",
+          "value_expr": "9.42477796076938",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$9\\pi$",
+          "value_expr": "28.274333882308138",
+          "correct": true,
+          "rel": "="
+        },
+        {
+          "text": "$18\\pi$",
+          "value_expr": "56.548667764616276",
+          "correct": false,
+          "rel": "="
+        }
+      ],
+      "explanation": {
+        "sr": "$P = r^2\\pi = 3^2\\pi = 9\\pi$.",
+        "en": "$A = r^2\\pi = 3^2\\pi = 9\\pi$."
+      },
+      "steps": {
+        "sr": [
+          "Kvadriraj poluprečnik: $3^2 = 9$.",
+          "Pomnoži sa $\\pi$: $9\\pi$.",
+          "Proveri rezultat zamenom u početnu jednačinu ili uslov."
+        ],
+        "en": [
+          "Square the radius: $3^2 = 9$.",
+          "Multiply by $\\pi$: $9\\pi$.",
+          "Check the result by substituting it back into the original statement."
+        ]
+      },
+      "hint": {
+        "formula": "P = r^2 \\pi",
+        "clue": {
+          "sr": "Površina kruga koristi kvadrat poluprečnika.",
+          "en": "The area of a circle uses the square of the radius."
+        }
+      }
+    },
+    {
+      "key": "krug-02",
+      "subtopic_id": 8,
+      "difficulty": 1,
+      "text": {
+        "sr": "Poluprečnik kruga je $4$. Kolika je površina kruga?",
+        "en": "A circle has radius $4$. What is its area?"
+      },
+      "answer_expr": "50.26548245743669",
+      "check_expr": null,
+      "check_x": null,
+      "options": [
+        {
+          "text": "$16\\pi$",
+          "value_expr": "50.26548245743669",
+          "correct": true,
+          "rel": "="
+        },
+        {
+          "text": "$4\\pi$",
+          "value_expr": "12.566370614359172",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$8\\pi$",
+          "value_expr": "25.132741228718345",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$32\\pi$",
+          "value_expr": "100.53096491487338",
+          "correct": false,
+          "rel": "="
+        }
+      ],
+      "explanation": {
+        "sr": "$P = r^2\\pi = 4^2\\pi = 16\\pi$.",
+        "en": "$A = r^2\\pi = 4^2\\pi = 16\\pi$."
+      },
+      "steps": {
+        "sr": [
+          "Kvadriraj poluprečnik: $4^2 = 16$.",
+          "Pomnoži sa $\\pi$: $16\\pi$.",
+          "Proveri rezultat zamenom u početnu jednačinu ili uslov."
+        ],
+        "en": [
+          "Square the radius: $4^2 = 16$.",
+          "Multiply by $\\pi$: $16\\pi$.",
+          "Check the result by substituting it back into the original statement."
+        ]
+      },
+      "hint": {
+        "formula": "P = r^2 \\pi",
+        "clue": {
+          "sr": "Površina kruga koristi kvadrat poluprečnika.",
+          "en": "The area of a circle uses the square of the radius."
+        }
+      }
+    },
+    {
+      "key": "krug-03",
+      "subtopic_id": 8,
+      "difficulty": 2,
+      "text": {
+        "sr": "Poluprečnik kruga je $6$. Kolika je površina kruga?",
+        "en": "A circle has radius $6$. What is its area?"
+      },
+      "answer_expr": "113.09733552923255",
+      "check_expr": null,
+      "check_x": null,
+      "options": [
+        {
+          "text": "$72\\pi$",
+          "value_expr": "226.1946710584651",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$12\\pi$",
+          "value_expr": "37.69911184307752",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$36\\pi$",
+          "value_expr": "113.09733552923255",
+          "correct": true,
+          "rel": "="
+        },
+        {
+          "text": "$6\\pi$",
+          "value_expr": "18.84955592153876",
+          "correct": false,
+          "rel": "="
+        }
+      ],
+      "explanation": {
+        "sr": "$P = r^2\\pi = 6^2\\pi = 36\\pi$.",
+        "en": "$A = r^2\\pi = 6^2\\pi = 36\\pi$."
+      },
+      "steps": {
+        "sr": [
+          "Kvadriraj poluprečnik: $6^2 = 36$.",
+          "Pomnoži sa $\\pi$: $36\\pi$.",
+          "Proveri rezultat zamenom u početnu jednačinu ili uslov."
+        ],
+        "en": [
+          "Square the radius: $6^2 = 36$.",
+          "Multiply by $\\pi$: $36\\pi$.",
+          "Check the result by substituting it back into the original statement."
+        ]
+      },
+      "hint": {
+        "formula": "P = r^2 \\pi",
+        "clue": {
+          "sr": "Površina kruga koristi kvadrat poluprečnika.",
+          "en": "The area of a circle uses the square of the radius."
+        }
+      }
+    },
+    {
+      "key": "krug-04",
+      "subtopic_id": 8,
+      "difficulty": 2,
+      "text": {
+        "sr": "Poluprečnik kruga je $7$. Kolika je površina kruga?",
+        "en": "A circle has radius $7$. What is its area?"
+      },
+      "answer_expr": "153.93804002589985",
+      "check_expr": null,
+      "check_x": null,
+      "options": [
+        {
+          "text": "$98\\pi$",
+          "value_expr": "307.8760800517997",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$14\\pi$",
+          "value_expr": "43.982297150257104",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$7\\pi$",
+          "value_expr": "21.991148575128552",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$49\\pi$",
+          "value_expr": "153.93804002589985",
+          "correct": true,
+          "rel": "="
+        }
+      ],
+      "explanation": {
+        "sr": "$P = r^2\\pi = 7^2\\pi = 49\\pi$.",
+        "en": "$A = r^2\\pi = 7^2\\pi = 49\\pi$."
+      },
+      "steps": {
+        "sr": [
+          "Kvadriraj poluprečnik: $7^2 = 49$.",
+          "Pomnoži sa $\\pi$: $49\\pi$.",
+          "Proveri rezultat zamenom u početnu jednačinu ili uslov."
+        ],
+        "en": [
+          "Square the radius: $7^2 = 49$.",
+          "Multiply by $\\pi$: $49\\pi$.",
+          "Check the result by substituting it back into the original statement."
+        ]
+      },
+      "hint": {
+        "formula": "P = r^2 \\pi",
+        "clue": {
+          "sr": "Površina kruga koristi kvadrat poluprečnika.",
+          "en": "The area of a circle uses the square of the radius."
+        }
+      }
+    },
+    {
+      "key": "krug-05",
+      "subtopic_id": 8,
+      "difficulty": 1,
+      "text": {
+        "sr": "Poluprečnik kruga je $3$. Koliki je obim kruga?",
+        "en": "A circle has radius $3$. What is its circumference?"
+      },
+      "answer_expr": "18.84955592153876",
+      "check_expr": null,
+      "check_x": null,
+      "options": [
+        {
+          "text": "$8\\pi$",
+          "value_expr": "25.132741228718345",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$10\\pi$",
+          "value_expr": "31.41592653589793",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$6\\pi$",
+          "value_expr": "18.84955592153876",
+          "correct": true,
+          "rel": "="
+        },
+        {
+          "text": "$3\\pi$",
+          "value_expr": "9.42477796076938",
+          "correct": false,
+          "rel": "="
+        }
+      ],
+      "explanation": {
+        "sr": "$O = 2r\\pi = 2 \\cdot 3\\pi = 6\\pi$.",
+        "en": "$C = 2r\\pi = 2 \\cdot 3\\pi = 6\\pi$."
+      },
+      "steps": {
+        "sr": [
+          "Pomnoži dva puta poluprečnik: $2 \\cdot 3 = 6$.",
+          "Dodaj $\\pi$: $6\\pi$.",
+          "Proveri rezultat zamenom u početnu jednačinu ili uslov."
+        ],
+        "en": [
+          "Multiply the radius by two: $2 \\cdot 3 = 6$.",
+          "Add $\\pi$: $6\\pi$.",
+          "Check the result by substituting it back into the original statement."
+        ]
+      },
+      "hint": {
+        "formula": "O = 2r\\pi",
+        "clue": {
+          "sr": "Obim kruga je dvostruki poluprečnik puta π.",
+          "en": "The circumference is twice the radius times π."
+        }
+      }
+    },
+    {
+      "key": "krug-06",
+      "subtopic_id": 8,
+      "difficulty": 1,
+      "text": {
+        "sr": "Poluprečnik kruga je $4$. Koliki je obim kruga?",
+        "en": "A circle has radius $4$. What is its circumference?"
+      },
+      "answer_expr": "25.132741228718345",
+      "check_expr": null,
+      "check_x": null,
+      "options": [
+        {
+          "text": "$4\\pi$",
+          "value_expr": "12.566370614359172",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$17\\pi$",
+          "value_expr": "53.40707511102649",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$10\\pi$",
+          "value_expr": "31.41592653589793",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$8\\pi$",
+          "value_expr": "25.132741228718345",
+          "correct": true,
+          "rel": "="
+        }
+      ],
+      "explanation": {
+        "sr": "$O = 2r\\pi = 2 \\cdot 4\\pi = 8\\pi$.",
+        "en": "$C = 2r\\pi = 2 \\cdot 4\\pi = 8\\pi$."
+      },
+      "steps": {
+        "sr": [
+          "Pomnoži dva puta poluprečnik: $2 \\cdot 4 = 8$.",
+          "Dodaj $\\pi$: $8\\pi$.",
+          "Proveri rezultat zamenom u početnu jednačinu ili uslov."
+        ],
+        "en": [
+          "Multiply the radius by two: $2 \\cdot 4 = 8$.",
+          "Add $\\pi$: $8\\pi$.",
+          "Check the result by substituting it back into the original statement."
+        ]
+      },
+      "hint": {
+        "formula": "O = 2r\\pi",
+        "clue": {
+          "sr": "Obim kruga je dvostruki poluprečnik puta π.",
+          "en": "The circumference is twice the radius times π."
+        }
+      }
+    },
+    {
+      "key": "krug-07",
+      "subtopic_id": 8,
+      "difficulty": 1,
+      "text": {
+        "sr": "Poluprečnik kruga je $6$. Koliki je obim kruga?",
+        "en": "A circle has radius $6$. What is its circumference?"
+      },
+      "answer_expr": "37.69911184307752",
+      "check_expr": null,
+      "check_x": null,
+      "options": [
+        {
+          "text": "$12\\pi$",
+          "value_expr": "37.69911184307752",
+          "correct": true,
+          "rel": "="
+        },
+        {
+          "text": "$6\\pi$",
+          "value_expr": "18.84955592153876",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$14\\pi$",
+          "value_expr": "43.982297150257104",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$37\\pi$",
+          "value_expr": "116.23892818282235",
+          "correct": false,
+          "rel": "="
+        }
+      ],
+      "explanation": {
+        "sr": "$O = 2r\\pi = 2 \\cdot 6\\pi = 12\\pi$.",
+        "en": "$C = 2r\\pi = 2 \\cdot 6\\pi = 12\\pi$."
+      },
+      "steps": {
+        "sr": [
+          "Pomnoži dva puta poluprečnik: $2 \\cdot 6 = 12$.",
+          "Dodaj $\\pi$: $12\\pi$.",
+          "Proveri rezultat zamenom u početnu jednačinu ili uslov."
+        ],
+        "en": [
+          "Multiply the radius by two: $2 \\cdot 6 = 12$.",
+          "Add $\\pi$: $12\\pi$.",
+          "Check the result by substituting it back into the original statement."
+        ]
+      },
+      "hint": {
+        "formula": "O = 2r\\pi",
+        "clue": {
+          "sr": "Obim kruga je dvostruki poluprečnik puta π.",
+          "en": "The circumference is twice the radius times π."
+        }
+      }
+    },
+    {
+      "key": "krug-08",
+      "subtopic_id": 8,
+      "difficulty": 1,
+      "text": {
+        "sr": "Poluprečnik kruga je $8$. Koliki je obim kruga?",
+        "en": "A circle has radius $8$. What is its circumference?"
+      },
+      "answer_expr": "50.26548245743669",
+      "check_expr": null,
+      "check_x": null,
+      "options": [
+        {
+          "text": "$65\\pi$",
+          "value_expr": "204.20352248333654",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$8\\pi$",
+          "value_expr": "25.132741228718345",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$16\\pi$",
+          "value_expr": "50.26548245743669",
+          "correct": true,
+          "rel": "="
+        },
+        {
+          "text": "$18\\pi$",
+          "value_expr": "56.548667764616276",
+          "correct": false,
+          "rel": "="
+        }
+      ],
+      "explanation": {
+        "sr": "$O = 2r\\pi = 2 \\cdot 8\\pi = 16\\pi$.",
+        "en": "$C = 2r\\pi = 2 \\cdot 8\\pi = 16\\pi$."
+      },
+      "steps": {
+        "sr": [
+          "Pomnoži dva puta poluprečnik: $2 \\cdot 8 = 16$.",
+          "Dodaj $\\pi$: $16\\pi$.",
+          "Proveri rezultat zamenom u početnu jednačinu ili uslov."
+        ],
+        "en": [
+          "Multiply the radius by two: $2 \\cdot 8 = 16$.",
+          "Add $\\pi$: $16\\pi$.",
+          "Check the result by substituting it back into the original statement."
+        ]
+      },
+      "hint": {
+        "formula": "O = 2r\\pi",
+        "clue": {
+          "sr": "Obim kruga je dvostruki poluprečnik puta π.",
+          "en": "The circumference is twice the radius times π."
+        }
+      }
+    },
+    {
+      "key": "krug-09",
+      "subtopic_id": 8,
+      "difficulty": 2,
+      "text": {
+        "sr": "Obim kruga je $12\\pi$. Koliki je prečnik kruga?",
+        "en": "The circumference of a circle is $12\\pi$. What is its diameter?"
+      },
+      "answer_expr": "12",
+      "check_expr": null,
+      "check_x": null,
+      "options": [
+        {
+          "text": "$6$",
+          "value_expr": "6",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$12$",
+          "value_expr": "12",
+          "correct": true,
+          "rel": "="
+        },
+        {
+          "text": "$24$",
+          "value_expr": "24",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$3$",
+          "value_expr": "3",
+          "correct": false,
+          "rel": "="
+        }
+      ],
+      "explanation": {
+        "sr": "$O = d\\pi$, pa je $d = \\frac{12\\pi}{\\pi} = 12$.",
+        "en": "$C = d\\pi$, so $d = \\frac{12\\pi}{\\pi} = 12$."
+      },
+      "steps": {
+        "sr": [
+          "Iz $O = d\\pi$ sledi $d = \\frac{O}{\\pi}$.",
+          "Zameni $O = 12\\pi$: $d = 12$.",
+          "Proveri rezultat zamenom u početnu jednačinu ili uslov."
+        ],
+        "en": [
+          "From $C = d\\pi$ it follows that $d = \\frac{C}{\\pi}$.",
+          "Substitute $C = 12\\pi$: $d = 12$.",
+          "Check the result by substituting it back into the original statement."
+        ]
+      },
+      "hint": {
+        "formula": "d = \\frac{O}{\\pi}",
+        "clue": {
+          "sr": "Podeli obim sa π da dobiješ prečnik.",
+          "en": "Divide the circumference by π to get the diameter."
+        }
+      }
+    },
+    {
+      "key": "krug-10",
+      "subtopic_id": 8,
+      "difficulty": 2,
+      "text": {
+        "sr": "Obim kruga je $16\\pi$. Koliki je prečnik kruga?",
+        "en": "The circumference of a circle is $16\\pi$. What is its diameter?"
+      },
+      "answer_expr": "16",
+      "check_expr": null,
+      "check_x": null,
+      "options": [
+        {
+          "text": "$8$",
+          "value_expr": "8",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$16$",
+          "value_expr": "16",
+          "correct": true,
+          "rel": "="
+        },
+        {
+          "text": "$4$",
+          "value_expr": "4",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$32$",
+          "value_expr": "32",
+          "correct": false,
+          "rel": "="
+        }
+      ],
+      "explanation": {
+        "sr": "$O = d\\pi$, pa je $d = \\frac{16\\pi}{\\pi} = 16$.",
+        "en": "$C = d\\pi$, so $d = \\frac{16\\pi}{\\pi} = 16$."
+      },
+      "steps": {
+        "sr": [
+          "Iz $O = d\\pi$ sledi $d = \\frac{O}{\\pi}$.",
+          "Zameni $O = 16\\pi$: $d = 16$.",
+          "Proveri rezultat zamenom u početnu jednačinu ili uslov."
+        ],
+        "en": [
+          "From $C = d\\pi$ it follows that $d = \\frac{C}{\\pi}$.",
+          "Substitute $C = 16\\pi$: $d = 16$.",
+          "Check the result by substituting it back into the original statement."
+        ]
+      },
+      "hint": {
+        "formula": "d = \\frac{O}{\\pi}",
+        "clue": {
+          "sr": "Podeli obim sa π da dobiješ prečnik.",
+          "en": "Divide the circumference by π to get the diameter."
+        }
+      }
+    },
+    {
+      "key": "krug-11",
+      "subtopic_id": 8,
+      "difficulty": 2,
+      "text": {
+        "sr": "Obim kruga je $20\\pi$. Koliki je prečnik kruga?",
+        "en": "The circumference of a circle is $20\\pi$. What is its diameter?"
+      },
+      "answer_expr": "20",
+      "check_expr": null,
+      "check_x": null,
+      "options": [
+        {
+          "text": "$40$",
+          "value_expr": "40",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$10$",
+          "value_expr": "10",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$20$",
+          "value_expr": "20",
+          "correct": true,
+          "rel": "="
+        },
+        {
+          "text": "$5$",
+          "value_expr": "5",
+          "correct": false,
+          "rel": "="
+        }
+      ],
+      "explanation": {
+        "sr": "$O = d\\pi$, pa je $d = \\frac{20\\pi}{\\pi} = 20$.",
+        "en": "$C = d\\pi$, so $d = \\frac{20\\pi}{\\pi} = 20$."
+      },
+      "steps": {
+        "sr": [
+          "Iz $O = d\\pi$ sledi $d = \\frac{O}{\\pi}$.",
+          "Zameni $O = 20\\pi$: $d = 20$.",
+          "Proveri rezultat zamenom u početnu jednačinu ili uslov."
+        ],
+        "en": [
+          "From $C = d\\pi$ it follows that $d = \\frac{C}{\\pi}$.",
+          "Substitute $C = 20\\pi$: $d = 20$.",
+          "Check the result by substituting it back into the original statement."
+        ]
+      },
+      "hint": {
+        "formula": "d = \\frac{O}{\\pi}",
+        "clue": {
+          "sr": "Podeli obim sa π da dobiješ prečnik.",
+          "en": "Divide the circumference by π to get the diameter."
+        }
+      }
+    },
+    {
+      "key": "sab-01",
+      "subtopic_id": 4,
+      "difficulty": 1,
+      "text": {
+        "sr": "Koliko je $37 + 46$?",
+        "en": "What is $37 + 46$?"
+      },
+      "answer_expr": "83",
+      "check_expr": "x==37+46",
+      "check_x": "83",
+      "options": [
+        {
+          "text": "$84$",
+          "value_expr": "84",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$83$",
+          "value_expr": "83",
+          "correct": true,
+          "rel": "="
+        },
+        {
+          "text": "$73$",
+          "value_expr": "73",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$93$",
+          "value_expr": "93",
+          "correct": false,
+          "rel": "="
+        }
+      ],
+      "explanation": {
+        "sr": "$37 + 46 = 83$.",
+        "en": "$37 + 46 = 83$."
+      },
+      "steps": {
+        "sr": [
+          "Saberi (ili oduzmi) desetice.",
+          "Saberi (ili oduzmi) jedinice.",
+          "Rezultat je $83$."
+        ],
+        "en": [
+          "Add (or subtract) the tens.",
+          "Add (or subtract) the ones.",
+          "The result is $83$."
+        ]
+      },
+      "hint": {
+        "formula": "37 + 46",
+        "clue": {
+          "sr": "Računaj posebno desetice i jedinice.",
+          "en": "Work with tens and ones separately."
+        }
+      }
+    },
+    {
+      "key": "sab-02",
+      "subtopic_id": 4,
+      "difficulty": 1,
+      "text": {
+        "sr": "Koliko je $58 + 29$?",
+        "en": "What is $58 + 29$?"
+      },
+      "answer_expr": "87",
+      "check_expr": "x==58+29",
+      "check_x": "87",
+      "options": [
+        {
+          "text": "$88$",
+          "value_expr": "88",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$97$",
+          "value_expr": "97",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$87$",
+          "value_expr": "87",
+          "correct": true,
+          "rel": "="
+        },
+        {
+          "text": "$77$",
+          "value_expr": "77",
+          "correct": false,
+          "rel": "="
+        }
+      ],
+      "explanation": {
+        "sr": "$58 + 29 = 87$.",
+        "en": "$58 + 29 = 87$."
+      },
+      "steps": {
+        "sr": [
+          "Saberi (ili oduzmi) desetice.",
+          "Saberi (ili oduzmi) jedinice.",
+          "Rezultat je $87$."
+        ],
+        "en": [
+          "Add (or subtract) the tens.",
+          "Add (or subtract) the ones.",
+          "The result is $87$."
+        ]
+      },
+      "hint": {
+        "formula": "58 + 29",
+        "clue": {
+          "sr": "Računaj posebno desetice i jedinice.",
+          "en": "Work with tens and ones separately."
+        }
+      }
+    },
+    {
+      "key": "sab-03",
+      "subtopic_id": 4,
+      "difficulty": 1,
+      "text": {
+        "sr": "Koliko je $64 + 25$?",
+        "en": "What is $64 + 25$?"
+      },
+      "answer_expr": "89",
+      "check_expr": "x==64+25",
+      "check_x": "89",
+      "options": [
+        {
+          "text": "$89$",
+          "value_expr": "89",
+          "correct": true,
+          "rel": "="
+        },
+        {
+          "text": "$79$",
+          "value_expr": "79",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$99$",
+          "value_expr": "99",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$90$",
+          "value_expr": "90",
+          "correct": false,
+          "rel": "="
+        }
+      ],
+      "explanation": {
+        "sr": "$64 + 25 = 89$.",
+        "en": "$64 + 25 = 89$."
+      },
+      "steps": {
+        "sr": [
+          "Saberi (ili oduzmi) desetice.",
+          "Saberi (ili oduzmi) jedinice.",
+          "Rezultat je $89$."
+        ],
+        "en": [
+          "Add (or subtract) the tens.",
+          "Add (or subtract) the ones.",
+          "The result is $89$."
+        ]
+      },
+      "hint": {
+        "formula": "64 + 25",
+        "clue": {
+          "sr": "Računaj posebno desetice i jedinice.",
+          "en": "Work with tens and ones separately."
+        }
+      }
+    },
+    {
+      "key": "sab-04",
+      "subtopic_id": 4,
+      "difficulty": 2,
+      "text": {
+        "sr": "Koliko je $71 + 17$?",
+        "en": "What is $71 + 17$?"
+      },
+      "answer_expr": "88",
+      "check_expr": "x==71+17",
+      "check_x": "88",
+      "options": [
+        {
+          "text": "$88$",
+          "value_expr": "88",
+          "correct": true,
+          "rel": "="
+        },
+        {
+          "text": "$78$",
+          "value_expr": "78",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$98$",
+          "value_expr": "98",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$89$",
+          "value_expr": "89",
+          "correct": false,
+          "rel": "="
+        }
+      ],
+      "explanation": {
+        "sr": "$71 + 17 = 88$.",
+        "en": "$71 + 17 = 88$."
+      },
+      "steps": {
+        "sr": [
+          "Saberi (ili oduzmi) desetice.",
+          "Saberi (ili oduzmi) jedinice.",
+          "Rezultat je $88$."
+        ],
+        "en": [
+          "Add (or subtract) the tens.",
+          "Add (or subtract) the ones.",
+          "The result is $88$."
+        ]
+      },
+      "hint": {
+        "formula": "71 + 17",
+        "clue": {
+          "sr": "Računaj posebno desetice i jedinice.",
+          "en": "Work with tens and ones separately."
+        }
+      }
+    },
+    {
+      "key": "sab-05",
+      "subtopic_id": 4,
+      "difficulty": 2,
+      "text": {
+        "sr": "Koliko je $84 - 37$?",
+        "en": "What is $84 - 37$?"
+      },
+      "answer_expr": "47",
+      "check_expr": "x==84-37",
+      "check_x": "47",
+      "options": [
+        {
+          "text": "$48$",
+          "value_expr": "48",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$37$",
+          "value_expr": "37",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$57$",
+          "value_expr": "57",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$47$",
+          "value_expr": "47",
+          "correct": true,
+          "rel": "="
+        }
+      ],
+      "explanation": {
+        "sr": "$84 - 37 = 47$.",
+        "en": "$84 - 37 = 47$."
+      },
+      "steps": {
+        "sr": [
+          "Saberi (ili oduzmi) desetice.",
+          "Saberi (ili oduzmi) jedinice.",
+          "Rezultat je $47$."
+        ],
+        "en": [
+          "Add (or subtract) the tens.",
+          "Add (or subtract) the ones.",
+          "The result is $47$."
+        ]
+      },
+      "hint": {
+        "formula": "84 - 37",
+        "clue": {
+          "sr": "Računaj posebno desetice i jedinice.",
+          "en": "Work with tens and ones separately."
+        }
+      }
+    },
+    {
+      "key": "sab-06",
+      "subtopic_id": 4,
+      "difficulty": 2,
+      "text": {
+        "sr": "Koliko je $100 - 36$?",
+        "en": "What is $100 - 36$?"
+      },
+      "answer_expr": "64",
+      "check_expr": "x==100-36",
+      "check_x": "64",
+      "options": [
+        {
+          "text": "$54$",
+          "value_expr": "54",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$65$",
+          "value_expr": "65",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$74$",
+          "value_expr": "74",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$64$",
+          "value_expr": "64",
+          "correct": true,
+          "rel": "="
+        }
+      ],
+      "explanation": {
+        "sr": "$100 - 36 = 64$.",
+        "en": "$100 - 36 = 64$."
+      },
+      "steps": {
+        "sr": [
+          "Saberi (ili oduzmi) desetice.",
+          "Saberi (ili oduzmi) jedinice.",
+          "Rezultat je $64$."
+        ],
+        "en": [
+          "Add (or subtract) the tens.",
+          "Add (or subtract) the ones.",
+          "The result is $64$."
+        ]
+      },
+      "hint": {
+        "formula": "100 - 36",
+        "clue": {
+          "sr": "Računaj posebno desetice i jedinice.",
+          "en": "Work with tens and ones separately."
+        }
+      }
+    },
+    {
+      "key": "mul-01",
+      "subtopic_id": 5,
+      "difficulty": 1,
+      "text": {
+        "sr": "Koliko je $7 \\cdot 8$?",
+        "en": "What is $7 \\cdot 8$?"
+      },
+      "answer_expr": "56",
+      "check_expr": "x==7*8",
+      "check_x": "56",
+      "options": [
+        {
+          "text": "$49$",
+          "value_expr": "49",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$15$",
+          "value_expr": "15",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$56$",
+          "value_expr": "56",
+          "correct": true,
+          "rel": "="
+        },
+        {
+          "text": "$64$",
+          "value_expr": "64",
+          "correct": false,
+          "rel": "="
+        }
+      ],
+      "explanation": {
+        "sr": "$7 \\cdot 8 = 56$.",
+        "en": "$7 \\cdot 8 = 56$."
+      },
+      "steps": {
+        "sr": [
+          "Razloži jedan činilac: $8 = 8$.",
+          "Pomnoži: $7 \\cdot 8 = 56$.",
+          "Proveri rezultat zamenom u početnu jednačinu ili uslov."
+        ],
+        "en": [
+          "Break one factor into easier parts.",
+          "Multiply: $7 \\cdot 8 = 56$.",
+          "Check the result by substituting it back into the original statement."
+        ]
+      },
+      "hint": {
+        "formula": "7 \\cdot 8",
+        "clue": {
+          "sr": "Množenje je ponovljeno sabiranje.",
+          "en": "Multiplication is repeated addition."
+        }
+      }
+    },
+    {
+      "key": "mul-02",
+      "subtopic_id": 5,
+      "difficulty": 1,
+      "text": {
+        "sr": "Koliko je $9 \\cdot 6$?",
+        "en": "What is $9 \\cdot 6$?"
+      },
+      "answer_expr": "54",
+      "check_expr": "x==9*6",
+      "check_x": "54",
+      "options": [
+        {
+          "text": "$54$",
+          "value_expr": "54",
+          "correct": true,
+          "rel": "="
+        },
+        {
+          "text": "$60$",
+          "value_expr": "60",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$15$",
+          "value_expr": "15",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$45$",
+          "value_expr": "45",
+          "correct": false,
+          "rel": "="
+        }
+      ],
+      "explanation": {
+        "sr": "$9 \\cdot 6 = 54$.",
+        "en": "$9 \\cdot 6 = 54$."
+      },
+      "steps": {
+        "sr": [
+          "Razloži jedan činilac: $6 = 6$.",
+          "Pomnoži: $9 \\cdot 6 = 54$.",
+          "Proveri rezultat zamenom u početnu jednačinu ili uslov."
+        ],
+        "en": [
+          "Break one factor into easier parts.",
+          "Multiply: $9 \\cdot 6 = 54$.",
+          "Check the result by substituting it back into the original statement."
+        ]
+      },
+      "hint": {
+        "formula": "9 \\cdot 6",
+        "clue": {
+          "sr": "Množenje je ponovljeno sabiranje.",
+          "en": "Multiplication is repeated addition."
+        }
+      }
+    },
+    {
+      "key": "mul-03",
+      "subtopic_id": 5,
+      "difficulty": 2,
+      "text": {
+        "sr": "Koliko je $12 \\cdot 4$?",
+        "en": "What is $12 \\cdot 4$?"
+      },
+      "answer_expr": "48",
+      "check_expr": "x==12*4",
+      "check_x": "48",
+      "options": [
+        {
+          "text": "$52$",
+          "value_expr": "52",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$48$",
+          "value_expr": "48",
+          "correct": true,
+          "rel": "="
+        },
+        {
+          "text": "$36$",
+          "value_expr": "36",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$16$",
+          "value_expr": "16",
+          "correct": false,
+          "rel": "="
+        }
+      ],
+      "explanation": {
+        "sr": "$12 \\cdot 4 = 48$.",
+        "en": "$12 \\cdot 4 = 48$."
+      },
+      "steps": {
+        "sr": [
+          "Razloži jedan činilac: $4 = 4$.",
+          "Pomnoži: $12 \\cdot 4 = 48$.",
+          "Proveri rezultat zamenom u početnu jednačinu ili uslov."
+        ],
+        "en": [
+          "Break one factor into easier parts.",
+          "Multiply: $12 \\cdot 4 = 48$.",
+          "Check the result by substituting it back into the original statement."
+        ]
+      },
+      "hint": {
+        "formula": "12 \\cdot 4",
+        "clue": {
+          "sr": "Množenje je ponovljeno sabiranje.",
+          "en": "Multiplication is repeated addition."
+        }
+      }
+    },
+    {
+      "key": "mul-04",
+      "subtopic_id": 5,
+      "difficulty": 2,
+      "text": {
+        "sr": "Koliko je $6 \\cdot 11$?",
+        "en": "What is $6 \\cdot 11$?"
+      },
+      "answer_expr": "66",
+      "check_expr": "x==6*11",
+      "check_x": "66",
+      "options": [
+        {
+          "text": "$17$",
+          "value_expr": "17",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$60$",
+          "value_expr": "60",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$77$",
+          "value_expr": "77",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$66$",
+          "value_expr": "66",
+          "correct": true,
+          "rel": "="
+        }
+      ],
+      "explanation": {
+        "sr": "$6 \\cdot 11 = 66$.",
+        "en": "$6 \\cdot 11 = 66$."
+      },
+      "steps": {
+        "sr": [
+          "Razloži jedan činilac: $11 = 11$.",
+          "Pomnoži: $6 \\cdot 11 = 66$.",
+          "Proveri rezultat zamenom u početnu jednačinu ili uslov."
+        ],
+        "en": [
+          "Break one factor into easier parts.",
+          "Multiply: $6 \\cdot 11 = 66$.",
+          "Check the result by substituting it back into the original statement."
+        ]
+      },
+      "hint": {
+        "formula": "6 \\cdot 11",
+        "clue": {
+          "sr": "Množenje je ponovljeno sabiranje.",
+          "en": "Multiplication is repeated addition."
+        }
+      }
+    },
+    {
+      "key": "mul-05",
+      "subtopic_id": 5,
+      "difficulty": 2,
+      "text": {
+        "sr": "Koliko je $8 \\cdot 9$?",
+        "en": "What is $8 \\cdot 9$?"
+      },
+      "answer_expr": "72",
+      "check_expr": "x==8*9",
+      "check_x": "72",
+      "options": [
+        {
+          "text": "$64$",
+          "value_expr": "64",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$17$",
+          "value_expr": "17",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$72$",
+          "value_expr": "72",
+          "correct": true,
+          "rel": "="
+        },
+        {
+          "text": "$81$",
+          "value_expr": "81",
+          "correct": false,
+          "rel": "="
+        }
+      ],
+      "explanation": {
+        "sr": "$8 \\cdot 9 = 72$.",
+        "en": "$8 \\cdot 9 = 72$."
+      },
+      "steps": {
+        "sr": [
+          "Razloži jedan činilac: $9 = 9$.",
+          "Pomnoži: $8 \\cdot 9 = 72$.",
+          "Proveri rezultat zamenom u početnu jednačinu ili uslov."
+        ],
+        "en": [
+          "Break one factor into easier parts.",
+          "Multiply: $8 \\cdot 9 = 72$.",
+          "Check the result by substituting it back into the original statement."
+        ]
+      },
+      "hint": {
+        "formula": "8 \\cdot 9",
+        "clue": {
+          "sr": "Množenje je ponovljeno sabiranje.",
+          "en": "Multiplication is repeated addition."
+        }
+      }
+    },
+    {
+      "key": "mul-06",
+      "subtopic_id": 5,
+      "difficulty": 1,
+      "text": {
+        "sr": "Koliko je $72 : 8$?",
+        "en": "What is $72 : 8$?"
+      },
+      "answer_expr": "9",
+      "check_expr": "x*8==72",
+      "check_x": "9",
+      "options": [
+        {
+          "text": "$18$",
+          "value_expr": "18",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$10$",
+          "value_expr": "10",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$17$",
+          "value_expr": "17",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$9$",
+          "value_expr": "9",
+          "correct": true,
+          "rel": "="
+        }
+      ],
+      "explanation": {
+        "sr": "Proveri: $8 \\cdot 9 = 72$, pa je $72 : 8 = 9$.",
+        "en": "Check: $8 \\cdot 9 = 72$, so $72 : 8 = 9$."
+      },
+      "steps": {
+        "sr": [
+          "Pitaj se: koji broj pomnožen sa $8$ daje $72$?",
+          "Odgovor je $9$.",
+          "Proveri rezultat zamenom u početnu jednačinu ili uslov."
+        ],
+        "en": [
+          "Ask: which number times $8$ gives $72$?",
+          "The answer is $9$.",
+          "Check the result by substituting it back into the original statement."
+        ]
+      },
+      "hint": {
+        "formula": "72 : 8 = ?",
+        "clue": {
+          "sr": "Deljenje je obrnuto množenje.",
+          "en": "Division is the inverse of multiplication."
+        }
+      }
+    },
+    {
+      "key": "mul-07",
+      "subtopic_id": 5,
+      "difficulty": 1,
+      "text": {
+        "sr": "Koliko je $56 : 7$?",
+        "en": "What is $56 : 7$?"
+      },
+      "answer_expr": "8",
+      "check_expr": "x*7==56",
+      "check_x": "8",
+      "options": [
+        {
+          "text": "$15$",
+          "value_expr": "15",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$8$",
+          "value_expr": "8",
+          "correct": true,
+          "rel": "="
+        },
+        {
+          "text": "$9$",
+          "value_expr": "9",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$16$",
+          "value_expr": "16",
+          "correct": false,
+          "rel": "="
+        }
+      ],
+      "explanation": {
+        "sr": "Proveri: $7 \\cdot 8 = 56$, pa je $56 : 7 = 8$.",
+        "en": "Check: $7 \\cdot 8 = 56$, so $56 : 7 = 8$."
+      },
+      "steps": {
+        "sr": [
+          "Pitaj se: koji broj pomnožen sa $7$ daje $56$?",
+          "Odgovor je $8$.",
+          "Proveri rezultat zamenom u početnu jednačinu ili uslov."
+        ],
+        "en": [
+          "Ask: which number times $7$ gives $56$?",
+          "The answer is $8$.",
+          "Check the result by substituting it back into the original statement."
+        ]
+      },
+      "hint": {
+        "formula": "56 : 7 = ?",
+        "clue": {
+          "sr": "Deljenje je obrnuto množenje.",
+          "en": "Division is the inverse of multiplication."
+        }
+      }
+    },
+    {
+      "key": "mul-08",
+      "subtopic_id": 5,
+      "difficulty": 2,
+      "text": {
+        "sr": "Koliko je $63 : 9$?",
+        "en": "What is $63 : 9$?"
+      },
+      "answer_expr": "7",
+      "check_expr": "x*9==63",
+      "check_x": "7",
+      "options": [
+        {
+          "text": "$16$",
+          "value_expr": "16",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$14$",
+          "value_expr": "14",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$7$",
+          "value_expr": "7",
+          "correct": true,
+          "rel": "="
+        },
+        {
+          "text": "$8$",
+          "value_expr": "8",
+          "correct": false,
+          "rel": "="
+        }
+      ],
+      "explanation": {
+        "sr": "Proveri: $9 \\cdot 7 = 63$, pa je $63 : 9 = 7$.",
+        "en": "Check: $9 \\cdot 7 = 63$, so $63 : 9 = 7$."
+      },
+      "steps": {
+        "sr": [
+          "Pitaj se: koji broj pomnožen sa $9$ daje $63$?",
+          "Odgovor je $7$.",
+          "Proveri rezultat zamenom u početnu jednačinu ili uslov."
+        ],
+        "en": [
+          "Ask: which number times $9$ gives $63$?",
+          "The answer is $7$.",
+          "Check the result by substituting it back into the original statement."
+        ]
+      },
+      "hint": {
+        "formula": "63 : 9 = ?",
+        "clue": {
+          "sr": "Deljenje je obrnuto množenje.",
+          "en": "Division is the inverse of multiplication."
+        }
+      }
+    },
+    {
+      "key": "mul-09",
+      "subtopic_id": 5,
+      "difficulty": 2,
+      "text": {
+        "sr": "Koliko je $48 : 6$?",
+        "en": "What is $48 : 6$?"
+      },
+      "answer_expr": "8",
+      "check_expr": "x*6==48",
+      "check_x": "8",
+      "options": [
+        {
+          "text": "$9$",
+          "value_expr": "9",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$14$",
+          "value_expr": "14",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$16$",
+          "value_expr": "16",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$8$",
+          "value_expr": "8",
+          "correct": true,
+          "rel": "="
+        }
+      ],
+      "explanation": {
+        "sr": "Proveri: $6 \\cdot 8 = 48$, pa je $48 : 6 = 8$.",
+        "en": "Check: $6 \\cdot 8 = 48$, so $48 : 6 = 8$."
+      },
+      "steps": {
+        "sr": [
+          "Pitaj se: koji broj pomnožen sa $6$ daje $48$?",
+          "Odgovor je $8$.",
+          "Proveri rezultat zamenom u početnu jednačinu ili uslov."
+        ],
+        "en": [
+          "Ask: which number times $6$ gives $48$?",
+          "The answer is $8$.",
+          "Check the result by substituting it back into the original statement."
+        ]
+      },
+      "hint": {
+        "formula": "48 : 6 = ?",
+        "clue": {
+          "sr": "Deljenje je obrnuto množenje.",
+          "en": "Division is the inverse of multiplication."
+        }
+      }
+    },
+    {
+      "key": "raz-01",
+      "subtopic_id": 6,
+      "difficulty": 1,
+      "text": {
+        "sr": "Izračunaj: $\\frac{1}{2} + \\frac{1}{3}$.",
+        "en": "Calculate: $\\frac{1}{2} + \\frac{1}{3}$."
+      },
+      "answer_expr": "0.8333333333333334",
+      "check_expr": "True",
+      "check_x": null,
+      "options": [
+        {
+          "text": "$\\frac{1}{6}$",
+          "value_expr": "0.16666666666666666",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$\\frac{2}{5}$",
+          "value_expr": "0.4",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$\\frac{6}{5}$",
+          "value_expr": "1.2",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$\\frac{5}{6}$",
+          "value_expr": "0.8333333333333334",
+          "correct": true,
+          "rel": "="
+        }
+      ],
+      "explanation": {
+        "sr": "Svedi na zajednički imenilac pa saberi brojioce: $\\frac{1}{2} + \\frac{1}{3} = \\frac{5}{6}$.",
+        "en": "Use a common denominator and add the numerators: $\\frac{1}{2} + \\frac{1}{3} = \\frac{5}{6}$."
+      },
+      "steps": {
+        "sr": [
+          "Primeni pravilo za operaciju sa razlomcima.",
+          "Skrati dobijeni razlomak ako može.",
+          "Rezultat: $\\frac{5}{6}$."
+        ],
+        "en": [
+          "Apply the rule for the fraction operation.",
+          "Simplify the result if possible.",
+          "Result: $\\frac{5}{6}$."
+        ]
+      },
+      "hint": {
+        "formula": "\\frac{a}{b} \\pm \\frac{c}{d} = \\frac{ad \\pm bc}{bd}",
+        "clue": {
+          "sr": "Brojioce i imenioci se ne sabiraju zasebno.",
+          "en": "Do not add numerators and denominators separately."
+        }
+      }
+    },
+    {
+      "key": "raz-02",
+      "subtopic_id": 6,
+      "difficulty": 1,
+      "text": {
+        "sr": "Izračunaj: $\\frac{1}{4} + \\frac{1}{2}$.",
+        "en": "Calculate: $\\frac{1}{4} + \\frac{1}{2}$."
+      },
+      "answer_expr": "0.75",
+      "check_expr": "True",
+      "check_x": null,
+      "options": [
+        {
+          "text": "$\\frac{1}{3}$",
+          "value_expr": "0.3333333333333333",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$\\frac{1}{8}$",
+          "value_expr": "0.125",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$\\frac{4}{3}$",
+          "value_expr": "1.3333333333333333",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$\\frac{3}{4}$",
+          "value_expr": "0.75",
+          "correct": true,
+          "rel": "="
+        }
+      ],
+      "explanation": {
+        "sr": "Svedi na zajednički imenilac pa saberi brojioce: $\\frac{1}{4} + \\frac{1}{2} = \\frac{3}{4}$.",
+        "en": "Use a common denominator and add the numerators: $\\frac{1}{4} + \\frac{1}{2} = \\frac{3}{4}$."
+      },
+      "steps": {
+        "sr": [
+          "Primeni pravilo za operaciju sa razlomcima.",
+          "Skrati dobijeni razlomak ako može.",
+          "Rezultat: $\\frac{3}{4}$."
+        ],
+        "en": [
+          "Apply the rule for the fraction operation.",
+          "Simplify the result if possible.",
+          "Result: $\\frac{3}{4}$."
+        ]
+      },
+      "hint": {
+        "formula": "\\frac{a}{b} \\pm \\frac{c}{d} = \\frac{ad \\pm bc}{bd}",
+        "clue": {
+          "sr": "Brojioce i imenioci se ne sabiraju zasebno.",
+          "en": "Do not add numerators and denominators separately."
+        }
+      }
+    },
+    {
+      "key": "raz-03",
+      "subtopic_id": 6,
+      "difficulty": 1,
+      "text": {
+        "sr": "Izračunaj: $\\frac{3}{4} + \\frac{1}{8}$.",
+        "en": "Calculate: $\\frac{3}{4} + \\frac{1}{8}$."
+      },
+      "answer_expr": "0.875",
+      "check_expr": "True",
+      "check_x": null,
+      "options": [
+        {
+          "text": "$\\frac{7}{8}$",
+          "value_expr": "0.875",
+          "correct": true,
+          "rel": "="
+        },
+        {
+          "text": "$\\frac{8}{7}$",
+          "value_expr": "1.1428571428571428",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$\\frac{1}{3}$",
+          "value_expr": "0.3333333333333333",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$\\frac{3}{32}$",
+          "value_expr": "0.09375",
+          "correct": false,
+          "rel": "="
+        }
+      ],
+      "explanation": {
+        "sr": "Svedi na zajednički imenilac pa saberi brojioce: $\\frac{3}{4} + \\frac{1}{8} = \\frac{7}{8}$.",
+        "en": "Use a common denominator and add the numerators: $\\frac{3}{4} + \\frac{1}{8} = \\frac{7}{8}$."
+      },
+      "steps": {
+        "sr": [
+          "Primeni pravilo za operaciju sa razlomcima.",
+          "Skrati dobijeni razlomak ako može.",
+          "Rezultat: $\\frac{7}{8}$."
+        ],
+        "en": [
+          "Apply the rule for the fraction operation.",
+          "Simplify the result if possible.",
+          "Result: $\\frac{7}{8}$."
+        ]
+      },
+      "hint": {
+        "formula": "\\frac{a}{b} \\pm \\frac{c}{d} = \\frac{ad \\pm bc}{bd}",
+        "clue": {
+          "sr": "Brojioce i imenioci se ne sabiraju zasebno.",
+          "en": "Do not add numerators and denominators separately."
+        }
+      }
+    },
+    {
+      "key": "raz-04",
+      "subtopic_id": 6,
+      "difficulty": 1,
+      "text": {
+        "sr": "Izračunaj: $\\frac{2}{5} \\cdot \\frac{3}{4}$.",
+        "en": "Calculate: $\\frac{2}{5} \\cdot \\frac{3}{4}$."
+      },
+      "answer_expr": "0.3",
+      "check_expr": "True",
+      "check_x": null,
+      "options": [
+        {
+          "text": "$\\frac{10}{3}$",
+          "value_expr": "3.3333333333333335",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$\\frac{6}{5}$",
+          "value_expr": "1.2",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$\\frac{3}{10}$",
+          "value_expr": "0.3",
+          "correct": true,
+          "rel": "="
+        },
+        {
+          "text": "$\\frac{5}{9}$",
+          "value_expr": "0.5555555555555556",
+          "correct": false,
+          "rel": "="
+        }
+      ],
+      "explanation": {
+        "sr": "Pomnoži brojioce i imenioce: $\\frac{2}{5} \\cdot \\frac{3}{4} = \\frac{3}{10}$.",
+        "en": "Multiply numerators and denominators: $\\frac{2}{5} \\cdot \\frac{3}{4} = \\frac{3}{10}$."
+      },
+      "steps": {
+        "sr": [
+          "Primeni pravilo za operaciju sa razlomcima.",
+          "Skrati dobijeni razlomak ako može.",
+          "Rezultat: $\\frac{3}{10}$."
+        ],
+        "en": [
+          "Apply the rule for the fraction operation.",
+          "Simplify the result if possible.",
+          "Result: $\\frac{3}{10}$."
+        ]
+      },
+      "hint": {
+        "formula": "\\frac{a}{b} \\cdot \\frac{c}{d} = \\frac{ac}{bd}",
+        "clue": {
+          "sr": "Brojioce i imenioci se ne sabiraju zasebno.",
+          "en": "Do not add numerators and denominators separately."
+        }
+      }
+    },
+    {
+      "key": "raz-05",
+      "subtopic_id": 6,
+      "difficulty": 2,
+      "text": {
+        "sr": "Izračunaj: $\\frac{3}{4} : \\frac{1}{2}$.",
+        "en": "Calculate: $\\frac{3}{4} : \\frac{1}{2}$."
+      },
+      "answer_expr": "1.5",
+      "check_expr": "True",
+      "check_x": null,
+      "options": [
+        {
+          "text": "$1$",
+          "value_expr": "1.0",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$\\frac{3}{2}$",
+          "value_expr": "1.5",
+          "correct": true,
+          "rel": "="
+        },
+        {
+          "text": "$\\frac{3}{8}$",
+          "value_expr": "0.375",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$\\frac{2}{3}$",
+          "value_expr": "0.6666666666666666",
+          "correct": false,
+          "rel": "="
+        }
+      ],
+      "explanation": {
+        "sr": "Deli tako što pomnožiš prvi razlomak recipročnom vrednošću drugog: $\\frac{3}{4} : \\frac{1}{2} = \\frac{3}{2}$.",
+        "en": "Multiply by the reciprocal of the second fraction: $\\frac{3}{4} : \\frac{1}{2} = \\frac{3}{2}$."
+      },
+      "steps": {
+        "sr": [
+          "Primeni pravilo za operaciju sa razlomcima.",
+          "Skrati dobijeni razlomak ako može.",
+          "Rezultat: $\\frac{3}{2}$."
+        ],
+        "en": [
+          "Apply the rule for the fraction operation.",
+          "Simplify the result if possible.",
+          "Result: $\\frac{3}{2}$."
+        ]
+      },
+      "hint": {
+        "formula": "\\frac{a}{b} : \\frac{c}{d} = \\frac{a}{b} \\cdot \\frac{d}{c}",
+        "clue": {
+          "sr": "Brojioce i imenioci se ne sabiraju zasebno.",
+          "en": "Do not add numerators and denominators separately."
+        }
+      }
+    },
+    {
+      "key": "raz-06",
+      "subtopic_id": 6,
+      "difficulty": 2,
+      "text": {
+        "sr": "Izračunaj: $\\frac{5}{6} - \\frac{1}{3}$.",
+        "en": "Calculate: $\\frac{5}{6} - \\frac{1}{3}$."
+      },
+      "answer_expr": "0.5",
+      "check_expr": "True",
+      "check_x": null,
+      "options": [
+        {
+          "text": "$\\frac{4}{3}$",
+          "value_expr": "1.3333333333333333",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$\\frac{2}{3}$",
+          "value_expr": "0.6666666666666666",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$\\frac{1}{2}$",
+          "value_expr": "0.5",
+          "correct": true,
+          "rel": "="
+        },
+        {
+          "text": "$\\frac{3}{2}$",
+          "value_expr": "1.5",
+          "correct": false,
+          "rel": "="
+        }
+      ],
+      "explanation": {
+        "sr": "Svedi na zajednički imenilac pa oduzmi brojioce: $\\frac{5}{6} - \\frac{1}{3} = \\frac{1}{2}$.",
+        "en": "Use a common denominator and subtract the numerators: $\\frac{5}{6} - \\frac{1}{3} = \\frac{1}{2}$."
+      },
+      "steps": {
+        "sr": [
+          "Primeni pravilo za operaciju sa razlomcima.",
+          "Skrati dobijeni razlomak ako može.",
+          "Rezultat: $\\frac{1}{2}$."
+        ],
+        "en": [
+          "Apply the rule for the fraction operation.",
+          "Simplify the result if possible.",
+          "Result: $\\frac{1}{2}$."
+        ]
+      },
+      "hint": {
+        "formula": "\\frac{a}{b} \\pm \\frac{c}{d} = \\frac{ad \\pm bc}{bd}",
+        "clue": {
+          "sr": "Brojioce i imenioci se ne sabiraju zasebno.",
+          "en": "Do not add numerators and denominators separately."
+        }
+      }
+    },
+    {
+      "key": "raz-07",
+      "subtopic_id": 6,
+      "difficulty": 2,
+      "text": {
+        "sr": "Izračunaj: $\\frac{2}{7} + \\frac{3}{7}$.",
+        "en": "Calculate: $\\frac{2}{7} + \\frac{3}{7}$."
+      },
+      "answer_expr": "0.7142857142857143",
+      "check_expr": "True",
+      "check_x": null,
+      "options": [
+        {
+          "text": "$\\frac{5}{7}$",
+          "value_expr": "0.7142857142857143",
+          "correct": true,
+          "rel": "="
+        },
+        {
+          "text": "$\\frac{6}{49}$",
+          "value_expr": "0.12244897959183673",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$\\frac{5}{14}$",
+          "value_expr": "0.35714285714285715",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$\\frac{7}{5}$",
+          "value_expr": "1.4",
+          "correct": false,
+          "rel": "="
+        }
+      ],
+      "explanation": {
+        "sr": "Svedi na zajednički imenilac pa saberi brojioce: $\\frac{2}{7} + \\frac{3}{7} = \\frac{5}{7}$.",
+        "en": "Use a common denominator and add the numerators: $\\frac{2}{7} + \\frac{3}{7} = \\frac{5}{7}$."
+      },
+      "steps": {
+        "sr": [
+          "Primeni pravilo za operaciju sa razlomcima.",
+          "Skrati dobijeni razlomak ako može.",
+          "Rezultat: $\\frac{5}{7}$."
+        ],
+        "en": [
+          "Apply the rule for the fraction operation.",
+          "Simplify the result if possible.",
+          "Result: $\\frac{5}{7}$."
+        ]
+      },
+      "hint": {
+        "formula": "\\frac{a}{b} \\pm \\frac{c}{d} = \\frac{ad \\pm bc}{bd}",
+        "clue": {
+          "sr": "Brojioce i imenioci se ne sabiraju zasebno.",
+          "en": "Do not add numerators and denominators separately."
+        }
+      }
+    },
+    {
+      "key": "raz-08",
+      "subtopic_id": 6,
+      "difficulty": 2,
+      "text": {
+        "sr": "Izračunaj: $\\frac{5}{8} \\cdot \\frac{4}{5}$.",
+        "en": "Calculate: $\\frac{5}{8} \\cdot \\frac{4}{5}$."
+      },
+      "answer_expr": "0.5",
+      "check_expr": "True",
+      "check_x": null,
+      "options": [
+        {
+          "text": "$\\frac{5}{2}$",
+          "value_expr": "2.5",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$\\frac{1}{4}$",
+          "value_expr": "0.25",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$\\frac{1}{2}$",
+          "value_expr": "0.5",
+          "correct": true,
+          "rel": "="
+        },
+        {
+          "text": "$\\frac{9}{13}$",
+          "value_expr": "0.6923076923076923",
+          "correct": false,
+          "rel": "="
+        }
+      ],
+      "explanation": {
+        "sr": "Pomnoži brojioce i imenioce: $\\frac{5}{8} \\cdot \\frac{4}{5} = \\frac{1}{2}$.",
+        "en": "Multiply numerators and denominators: $\\frac{5}{8} \\cdot \\frac{4}{5} = \\frac{1}{2}$."
+      },
+      "steps": {
+        "sr": [
+          "Primeni pravilo za operaciju sa razlomcima.",
+          "Skrati dobijeni razlomak ako može.",
+          "Rezultat: $\\frac{1}{2}$."
+        ],
+        "en": [
+          "Apply the rule for the fraction operation.",
+          "Simplify the result if possible.",
+          "Result: $\\frac{1}{2}$."
+        ]
+      },
+      "hint": {
+        "formula": "\\frac{a}{b} \\cdot \\frac{c}{d} = \\frac{ac}{bd}",
+        "clue": {
+          "sr": "Brojioce i imenioci se ne sabiraju zasebno.",
+          "en": "Do not add numerators and denominators separately."
+        }
+      }
+    },
+    {
+      "key": "raz-09",
+      "subtopic_id": 6,
+      "difficulty": 2,
+      "text": {
+        "sr": "Izračunaj: $\\frac{3}{5} \\cdot \\frac{10}{1}$.",
+        "en": "Calculate: $\\frac{3}{5} \\cdot \\frac{10}{1}$."
+      },
+      "answer_expr": "6.0",
+      "check_expr": "True",
+      "check_x": null,
+      "options": [
+        {
+          "text": "$\\frac{13}{5}$",
+          "value_expr": "2.6",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$\\frac{3}{50}$",
+          "value_expr": "0.06",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$6$",
+          "value_expr": "6.0",
+          "correct": true,
+          "rel": "="
+        },
+        {
+          "text": "$20$",
+          "value_expr": "20.0",
+          "correct": false,
+          "rel": "="
+        }
+      ],
+      "explanation": {
+        "sr": "Pomnoži brojioce i imenioce: $\\frac{3}{5} \\cdot \\frac{10}{1} = 6$.",
+        "en": "Multiply numerators and denominators: $\\frac{3}{5} \\cdot \\frac{10}{1} = 6$."
+      },
+      "steps": {
+        "sr": [
+          "Primeni pravilo za operaciju sa razlomcima.",
+          "Skrati dobijeni razlomak ako može.",
+          "Rezultat: $6$."
+        ],
+        "en": [
+          "Apply the rule for the fraction operation.",
+          "Simplify the result if possible.",
+          "Result: $6$."
+        ]
+      },
+      "hint": {
+        "formula": "\\frac{a}{b} \\cdot \\frac{c}{d} = \\frac{ac}{bd}",
+        "clue": {
+          "sr": "Brojioce i imenioci se ne sabiraju zasebno.",
+          "en": "Do not add numerators and denominators separately."
+        }
+      }
+    },
+    {
+      "key": "raz-10",
+      "subtopic_id": 6,
+      "difficulty": 2,
+      "text": {
+        "sr": "Izračunaj: $\\frac{4}{9} + \\frac{2}{9}$.",
+        "en": "Calculate: $\\frac{4}{9} + \\frac{2}{9}$."
+      },
+      "answer_expr": "0.6666666666666666",
+      "check_expr": "True",
+      "check_x": null,
+      "options": [
+        {
+          "text": "$\\frac{2}{3}$",
+          "value_expr": "0.6666666666666666",
+          "correct": true,
+          "rel": "="
+        },
+        {
+          "text": "$\\frac{8}{81}$",
+          "value_expr": "0.09876543209876543",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$\\frac{3}{2}$",
+          "value_expr": "1.5",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$\\frac{1}{3}$",
+          "value_expr": "0.3333333333333333",
+          "correct": false,
+          "rel": "="
+        }
+      ],
+      "explanation": {
+        "sr": "Svedi na zajednički imenilac pa saberi brojioce: $\\frac{4}{9} + \\frac{2}{9} = \\frac{2}{3}$.",
+        "en": "Use a common denominator and add the numerators: $\\frac{4}{9} + \\frac{2}{9} = \\frac{2}{3}$."
+      },
+      "steps": {
+        "sr": [
+          "Primeni pravilo za operaciju sa razlomcima.",
+          "Skrati dobijeni razlomak ako može.",
+          "Rezultat: $\\frac{2}{3}$."
+        ],
+        "en": [
+          "Apply the rule for the fraction operation.",
+          "Simplify the result if possible.",
+          "Result: $\\frac{2}{3}$."
+        ]
+      },
+      "hint": {
+        "formula": "\\frac{a}{b} \\pm \\frac{c}{d} = \\frac{ad \\pm bc}{bd}",
+        "clue": {
+          "sr": "Brojioce i imenioci se ne sabiraju zasebno.",
+          "en": "Do not add numerators and denominators separately."
+        }
+      }
+    },
+    {
+      "key": "raz-11",
+      "subtopic_id": 6,
+      "difficulty": 2,
+      "text": {
+        "sr": "Izračunaj: $\\frac{1}{3} + \\frac{1}{4}$.",
+        "en": "Calculate: $\\frac{1}{3} + \\frac{1}{4}$."
+      },
+      "answer_expr": "0.5833333333333334",
+      "check_expr": "True",
+      "check_x": null,
+      "options": [
+        {
+          "text": "$\\frac{12}{7}$",
+          "value_expr": "1.7142857142857142",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$\\frac{2}{7}$",
+          "value_expr": "0.2857142857142857",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$\\frac{1}{12}$",
+          "value_expr": "0.08333333333333333",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$\\frac{7}{12}$",
+          "value_expr": "0.5833333333333334",
+          "correct": true,
+          "rel": "="
+        }
+      ],
+      "explanation": {
+        "sr": "Svedi na zajednički imenilac pa saberi brojioce: $\\frac{1}{3} + \\frac{1}{4} = \\frac{7}{12}$.",
+        "en": "Use a common denominator and add the numerators: $\\frac{1}{3} + \\frac{1}{4} = \\frac{7}{12}$."
+      },
+      "steps": {
+        "sr": [
+          "Primeni pravilo za operaciju sa razlomcima.",
+          "Skrati dobijeni razlomak ako može.",
+          "Rezultat: $\\frac{7}{12}$."
+        ],
+        "en": [
+          "Apply the rule for the fraction operation.",
+          "Simplify the result if possible.",
+          "Result: $\\frac{7}{12}$."
+        ]
+      },
+      "hint": {
+        "formula": "\\frac{a}{b} \\pm \\frac{c}{d} = \\frac{ad \\pm bc}{bd}",
+        "clue": {
+          "sr": "Brojioce i imenioci se ne sabiraju zasebno.",
+          "en": "Do not add numerators and denominators separately."
+        }
+      }
+    },
+    {
+      "key": "pro-01",
+      "subtopic_id": 7,
+      "difficulty": 1,
+      "text": {
+        "sr": "Koliko je $20\\%$ od $150$?",
+        "en": "What is $20\\%$ of $150$?"
+      },
+      "answer_expr": "30.0",
+      "check_expr": "x*100==20*150",
+      "check_x": "30.0",
+      "options": [
+        {
+          "text": "$50$",
+          "value_expr": "50.0",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$120$",
+          "value_expr": "120.0",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$30$",
+          "value_expr": "30.0",
+          "correct": true,
+          "rel": "="
+        },
+        {
+          "text": "$3000$",
+          "value_expr": "3000.0",
+          "correct": false,
+          "rel": "="
+        }
+      ],
+      "explanation": {
+        "sr": "$20\\% \\cdot 150 = \\frac{20}{100} \\cdot 150 = 30$.",
+        "en": "$20\\% \\cdot 150 = \\frac{20}{100} \\cdot 150 = 30$."
+      },
+      "steps": {
+        "sr": [
+          "Procenat pretvori u razlomak: $20\\% = \\frac{20}{100}$.",
+          "Pomnoži sa $150$: $30$.",
+          "Proveri rezultat zamenom u početnu jednačinu ili uslov."
+        ],
+        "en": [
+          "Write the percent as a fraction: $20\\% = \\frac{20}{100}$.",
+          "Multiply by $150$: $30$.",
+          "Check the result by substituting it back into the original statement."
+        ]
+      },
+      "hint": {
+        "formula": "p\\% \\cdot N = \\frac{p \\cdot N}{100}",
+        "clue": {
+          "sr": "Procenat je deo od 100.",
+          "en": "A percent is a part out of 100."
+        }
+      }
+    },
+    {
+      "key": "pro-02",
+      "subtopic_id": 7,
+      "difficulty": 1,
+      "text": {
+        "sr": "Koliko je $15\\%$ od $240$?",
+        "en": "What is $15\\%$ of $240$?"
+      },
+      "answer_expr": "36.0",
+      "check_expr": "x*100==15*240",
+      "check_x": "36.0",
+      "options": [
+        {
+          "text": "$204$",
+          "value_expr": "204.0",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$51$",
+          "value_expr": "51.0",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$3600$",
+          "value_expr": "3600.0",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$36$",
+          "value_expr": "36.0",
+          "correct": true,
+          "rel": "="
+        }
+      ],
+      "explanation": {
+        "sr": "$15\\% \\cdot 240 = \\frac{15}{100} \\cdot 240 = 36$.",
+        "en": "$15\\% \\cdot 240 = \\frac{15}{100} \\cdot 240 = 36$."
+      },
+      "steps": {
+        "sr": [
+          "Procenat pretvori u razlomak: $15\\% = \\frac{15}{100}$.",
+          "Pomnoži sa $240$: $36$.",
+          "Proveri rezultat zamenom u početnu jednačinu ili uslov."
+        ],
+        "en": [
+          "Write the percent as a fraction: $15\\% = \\frac{15}{100}$.",
+          "Multiply by $240$: $36$.",
+          "Check the result by substituting it back into the original statement."
+        ]
+      },
+      "hint": {
+        "formula": "p\\% \\cdot N = \\frac{p \\cdot N}{100}",
+        "clue": {
+          "sr": "Procenat je deo od 100.",
+          "en": "A percent is a part out of 100."
+        }
+      }
+    },
+    {
+      "key": "pro-03",
+      "subtopic_id": 7,
+      "difficulty": 1,
+      "text": {
+        "sr": "Koliko je $25\\%$ od $80$?",
+        "en": "What is $25\\%$ of $80$?"
+      },
+      "answer_expr": "20.0",
+      "check_expr": "x*100==25*80",
+      "check_x": "20.0",
+      "options": [
+        {
+          "text": "$45$",
+          "value_expr": "45.0",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$60$",
+          "value_expr": "60.0",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$2000$",
+          "value_expr": "2000.0",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$20$",
+          "value_expr": "20.0",
+          "correct": true,
+          "rel": "="
+        }
+      ],
+      "explanation": {
+        "sr": "$25\\% \\cdot 80 = \\frac{25}{100} \\cdot 80 = 20$.",
+        "en": "$25\\% \\cdot 80 = \\frac{25}{100} \\cdot 80 = 20$."
+      },
+      "steps": {
+        "sr": [
+          "Procenat pretvori u razlomak: $25\\% = \\frac{25}{100}$.",
+          "Pomnoži sa $80$: $20$.",
+          "Proveri rezultat zamenom u početnu jednačinu ili uslov."
+        ],
+        "en": [
+          "Write the percent as a fraction: $25\\% = \\frac{25}{100}$.",
+          "Multiply by $80$: $20$.",
+          "Check the result by substituting it back into the original statement."
+        ]
+      },
+      "hint": {
+        "formula": "p\\% \\cdot N = \\frac{p \\cdot N}{100}",
+        "clue": {
+          "sr": "Procenat je deo od 100.",
+          "en": "A percent is a part out of 100."
+        }
+      }
+    },
+    {
+      "key": "pro-04",
+      "subtopic_id": 7,
+      "difficulty": 1,
+      "text": {
+        "sr": "Koliko je $40\\%$ od $250$?",
+        "en": "What is $40\\%$ of $250$?"
+      },
+      "answer_expr": "100.0",
+      "check_expr": "x*100==40*250",
+      "check_x": "100.0",
+      "options": [
+        {
+          "text": "$10000$",
+          "value_expr": "10000.0",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$100$",
+          "value_expr": "100.0",
+          "correct": true,
+          "rel": "="
+        },
+        {
+          "text": "$150$",
+          "value_expr": "150.0",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$140$",
+          "value_expr": "140.0",
+          "correct": false,
+          "rel": "="
+        }
+      ],
+      "explanation": {
+        "sr": "$40\\% \\cdot 250 = \\frac{40}{100} \\cdot 250 = 100$.",
+        "en": "$40\\% \\cdot 250 = \\frac{40}{100} \\cdot 250 = 100$."
+      },
+      "steps": {
+        "sr": [
+          "Procenat pretvori u razlomak: $40\\% = \\frac{40}{100}$.",
+          "Pomnoži sa $250$: $100$.",
+          "Proveri rezultat zamenom u početnu jednačinu ili uslov."
+        ],
+        "en": [
+          "Write the percent as a fraction: $40\\% = \\frac{40}{100}$.",
+          "Multiply by $250$: $100$.",
+          "Check the result by substituting it back into the original statement."
+        ]
+      },
+      "hint": {
+        "formula": "p\\% \\cdot N = \\frac{p \\cdot N}{100}",
+        "clue": {
+          "sr": "Procenat je deo od 100.",
+          "en": "A percent is a part out of 100."
+        }
+      }
+    },
+    {
+      "key": "pro-05",
+      "subtopic_id": 7,
+      "difficulty": 1,
+      "text": {
+        "sr": "Koliko je $12\\%$ od $300$?",
+        "en": "What is $12\\%$ of $300$?"
+      },
+      "answer_expr": "36.0",
+      "check_expr": "x*100==12*300",
+      "check_x": "36.0",
+      "options": [
+        {
+          "text": "$48$",
+          "value_expr": "48.0",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$3600$",
+          "value_expr": "3600.0",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$264$",
+          "value_expr": "264.0",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$36$",
+          "value_expr": "36.0",
+          "correct": true,
+          "rel": "="
+        }
+      ],
+      "explanation": {
+        "sr": "$12\\% \\cdot 300 = \\frac{12}{100} \\cdot 300 = 36$.",
+        "en": "$12\\% \\cdot 300 = \\frac{12}{100} \\cdot 300 = 36$."
+      },
+      "steps": {
+        "sr": [
+          "Procenat pretvori u razlomak: $12\\% = \\frac{12}{100}$.",
+          "Pomnoži sa $300$: $36$.",
+          "Proveri rezultat zamenom u početnu jednačinu ili uslov."
+        ],
+        "en": [
+          "Write the percent as a fraction: $12\\% = \\frac{12}{100}$.",
+          "Multiply by $300$: $36$.",
+          "Check the result by substituting it back into the original statement."
+        ]
+      },
+      "hint": {
+        "formula": "p\\% \\cdot N = \\frac{p \\cdot N}{100}",
+        "clue": {
+          "sr": "Procenat je deo od 100.",
+          "en": "A percent is a part out of 100."
+        }
+      }
+    },
+    {
+      "key": "pro-06",
+      "subtopic_id": 7,
+      "difficulty": 2,
+      "text": {
+        "sr": "Broj $200$ povećaj za $10\\%$. Koliki je rezultat?",
+        "en": "Increase $200$ by $10\\%$. What is the result?"
+      },
+      "answer_expr": "220.0",
+      "check_expr": "x==200+200*10/100",
+      "check_x": "220.0",
+      "options": [
+        {
+          "text": "$210$",
+          "value_expr": "210.0",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$2000$",
+          "value_expr": "2000.0",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$220$",
+          "value_expr": "220.0",
+          "correct": true,
+          "rel": "="
+        },
+        {
+          "text": "$180$",
+          "value_expr": "180.0",
+          "correct": false,
+          "rel": "="
+        }
+      ],
+      "explanation": {
+        "sr": "$200 + 200 \\cdot \\frac{10}{100} = 220$.",
+        "en": "$200 + 200 \\cdot \\frac{10}{100} = 220$."
+      },
+      "steps": {
+        "sr": [
+          "Izračunaj $10\\%$ od $200$: $20$.",
+          "Saberi sa $200$: $220$.",
+          "Proveri rezultat zamenom u početnu jednačinu ili uslov."
+        ],
+        "en": [
+          "Compute $10\\%$ of $200$: $20$.",
+          "Add to $200$: $220$.",
+          "Check the result by substituting it back into the original statement."
+        ]
+      },
+      "hint": {
+        "formula": "N + N \\cdot \\frac{p}{100}",
+        "clue": {
+          "sr": "Povećanje je dodatak, ne zamena broja.",
+          "en": "An increase is added to the original number."
+        }
+      }
+    },
+    {
+      "key": "pro-07",
+      "subtopic_id": 7,
+      "difficulty": 2,
+      "text": {
+        "sr": "Broj $80$ povećaj za $25\\%$. Koliki je rezultat?",
+        "en": "Increase $80$ by $25\\%$. What is the result?"
+      },
+      "answer_expr": "100.0",
+      "check_expr": "x==80+80*25/100",
+      "check_x": "100.0",
+      "options": [
+        {
+          "text": "$100$",
+          "value_expr": "100.0",
+          "correct": true,
+          "rel": "="
+        },
+        {
+          "text": "$60$",
+          "value_expr": "60.0",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$105$",
+          "value_expr": "105.0",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$2000$",
+          "value_expr": "2000.0",
+          "correct": false,
+          "rel": "="
+        }
+      ],
+      "explanation": {
+        "sr": "$80 + 80 \\cdot \\frac{25}{100} = 100$.",
+        "en": "$80 + 80 \\cdot \\frac{25}{100} = 100$."
+      },
+      "steps": {
+        "sr": [
+          "Izračunaj $25\\%$ od $80$: $20$.",
+          "Saberi sa $80$: $100$.",
+          "Proveri rezultat zamenom u početnu jednačinu ili uslov."
+        ],
+        "en": [
+          "Compute $25\\%$ of $80$: $20$.",
+          "Add to $80$: $100$.",
+          "Check the result by substituting it back into the original statement."
+        ]
+      },
+      "hint": {
+        "formula": "N + N \\cdot \\frac{p}{100}",
+        "clue": {
+          "sr": "Povećanje je dodatak, ne zamena broja.",
+          "en": "An increase is added to the original number."
+        }
+      }
+    },
+    {
+      "key": "pro-08",
+      "subtopic_id": 7,
+      "difficulty": 2,
+      "text": {
+        "sr": "Broj $150$ povećaj za $20\\%$. Koliki je rezultat?",
+        "en": "Increase $150$ by $20\\%$. What is the result?"
+      },
+      "answer_expr": "180.0",
+      "check_expr": "x==150+150*20/100",
+      "check_x": "180.0",
+      "options": [
+        {
+          "text": "$120$",
+          "value_expr": "120.0",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$3000$",
+          "value_expr": "3000.0",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$170$",
+          "value_expr": "170.0",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$180$",
+          "value_expr": "180.0",
+          "correct": true,
+          "rel": "="
+        }
+      ],
+      "explanation": {
+        "sr": "$150 + 150 \\cdot \\frac{20}{100} = 180$.",
+        "en": "$150 + 150 \\cdot \\frac{20}{100} = 180$."
+      },
+      "steps": {
+        "sr": [
+          "Izračunaj $20\\%$ od $150$: $30$.",
+          "Saberi sa $150$: $180$.",
+          "Proveri rezultat zamenom u početnu jednačinu ili uslov."
+        ],
+        "en": [
+          "Compute $20\\%$ of $150$: $30$.",
+          "Add to $150$: $180$.",
+          "Check the result by substituting it back into the original statement."
+        ]
+      },
+      "hint": {
+        "formula": "N + N \\cdot \\frac{p}{100}",
+        "clue": {
+          "sr": "Povećanje je dodatak, ne zamena broja.",
+          "en": "An increase is added to the original number."
+        }
+      }
+    },
+    {
+      "key": "pro-09",
+      "subtopic_id": 7,
+      "difficulty": 2,
+      "text": {
+        "sr": "Cena proizvoda je $500$ dinara. Popust je $20\\%$. Kolika je nova cena?",
+        "en": "A product costs $500$ RSD. The discount is $20\\%$. What is the new price?"
+      },
+      "answer_expr": "400",
+      "check_expr": "x==500-500*20/100",
+      "check_x": "400",
+      "options": [
+        {
+          "text": "$480$ din.",
+          "value_expr": "480",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$520$ din.",
+          "value_expr": "520",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$100$ din.",
+          "value_expr": "100",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$400$ din.",
+          "value_expr": "400",
+          "correct": true,
+          "rel": "="
+        }
+      ],
+      "explanation": {
+        "sr": "Popust: $500 \\cdot 0{,}20 = 100$, nova cena $500 - 100 = 400$.",
+        "en": "Discount: $500 \\cdot 0.20 = 100$, new price $500 - 100 = 400$."
+      },
+      "steps": {
+        "sr": [
+          "Izračunaj popust: $20\\%$ od $500$ je $100$.",
+          "Oduzmi popust od cene: $500 - 100 = 400$.",
+          "Proveri rezultat zamenom u početnu jednačinu ili uslov."
+        ],
+        "en": [
+          "Compute the discount: $20\\%$ of $500$ is $100$.",
+          "Subtract it from the price: $500 - 100 = 400$.",
+          "Check the result by substituting it back into the original statement."
+        ]
+      },
+      "hint": {
+        "formula": "\\text{nova cena} = C - C \\cdot \\frac{p}{100}",
+        "clue": {
+          "sr": "Popust se oduzima od početne cene.",
+          "en": "The discount is subtracted from the original price."
+        }
+      }
+    },
+    {
+      "key": "pro-10",
+      "subtopic_id": 7,
+      "difficulty": 3,
+      "text": {
+        "sr": "$25$ je $20\\%$ nekog broja. Koliki je taj broj?",
+        "en": "$25$ is $20\\%$ of some number. What is that number?"
+      },
+      "answer_expr": "125",
+      "check_expr": "x*20==25*100",
+      "check_x": "125",
+      "options": [
+        {
+          "text": "$45$",
+          "value_expr": "45",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$100$",
+          "value_expr": "100",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$5$",
+          "value_expr": "5",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$125$",
+          "value_expr": "125",
+          "correct": true,
+          "rel": "="
+        }
+      ],
+      "explanation": {
+        "sr": "$0{,}20 \\cdot x = 25$, pa je $x = 25 : 0{,}20 = 125$.",
+        "en": "$0.20 \\cdot x = 25$, so $x = 25 : 0.20 = 125$."
+      },
+      "steps": {
+        "sr": [
+          "Zapiši: $0{,}20 \\cdot x = 25$.",
+          "Podeli: $x = 25 : 0{,}20 = 125$.",
+          "Proveri rezultat zamenom u početnu jednačinu ili uslov."
+        ],
+        "en": [
+          "Write: $0.20 \\cdot x = 25$.",
+          "Divide: $x = 25 : 0.20 = 125$.",
+          "Check the result by substituting it back into the original statement."
+        ]
+      },
+      "hint": {
+        "formula": "x = \\frac{25}{0{,}20}",
+        "clue": {
+          "sr": "Celi broj dobijaš deljenjem dela sa procentom.",
+          "en": "Get the whole by dividing the part by the percent."
+        }
+      }
+    },
+    {
+      "key": "pro-11",
+      "subtopic_id": 7,
+      "difficulty": 2,
+      "text": {
+        "sr": "Koliki je procenat broja $15$ u odnosu na $60$?",
+        "en": "What percent is $15$ of $60$?"
+      },
+      "answer_expr": "25",
+      "check_expr": "x*60==15*100",
+      "check_x": "25",
+      "options": [
+        {
+          "text": "$40\\%$",
+          "value_expr": "40",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$9\\%$",
+          "value_expr": "9",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$4\\%$",
+          "value_expr": "4",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$25\\%$",
+          "value_expr": "25",
+          "correct": true,
+          "rel": "="
+        }
+      ],
+      "explanation": {
+        "sr": "$\\frac{15}{60} = \\frac{1}{4} = 25\\%$.",
+        "en": "$\\frac{15}{60} = \\frac{1}{4} = 25\\%$."
+      },
+      "steps": {
+        "sr": [
+          "Podeli deo sa celinom: $\\frac{15}{60}$.",
+          "Pretvori u procenat: $\\frac{1}{4} = 25\\%$.",
+          "Proveri rezultat zamenom u početnu jednačinu ili uslov."
+        ],
+        "en": [
+          "Divide the part by the whole: $\\frac{15}{60}$.",
+          "Convert to percent: $\\frac{1}{4} = 25\\%$.",
+          "Check the result by substituting it back into the original statement."
+        ]
+      },
+      "hint": {
+        "formula": "\\frac{\\text{deo}}{\\text{celina}} \\cdot 100\\%",
+        "clue": {
+          "sr": "Pomnoži količnik sa 100.",
+          "en": "Multiply the quotient by 100."
+        }
+      }
+    },
+    {
+      "key": "tri-01",
+      "subtopic_id": 9,
+      "difficulty": 1,
+      "text": {
+        "sr": "Koliko je $\\sin 60^\\circ$?",
+        "en": "What is $\\sin 60^\\circ$?"
+      },
+      "answer_expr": "math.sqrt(3)/2",
+      "check_expr": null,
+      "check_x": null,
+      "options": [
+        {
+          "text": "$\\frac{\\sqrt{2}}{2}$",
+          "value_expr": "math.sqrt(2)/2",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$\\frac{1}{2}$",
+          "value_expr": "0.5",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$\\frac{\\sqrt{3}}{2}$",
+          "value_expr": "math.sqrt(3)/2",
+          "correct": true,
+          "rel": "="
+        },
+        {
+          "text": "$\\frac{\\sqrt{3}}{3}$",
+          "value_expr": "math.sqrt(3)/3",
+          "correct": false,
+          "rel": "="
+        }
+      ],
+      "explanation": {
+        "sr": "Vrednost $\\sin 60^\\circ$ je $\\frac{\\sqrt{3}}{2}$ (tablična vrednost).",
+        "en": "The value of $\\sin 60^\\circ$ is $\\frac{\\sqrt{3}}{2}$ (standard table value)."
+      },
+      "steps": {
+        "sr": [
+          "Seti se tablične vrednosti za $60^\\circ$.",
+          "Rezultat: $\\frac{\\sqrt{3}}{2}$.",
+          "Proveri rezultat zamenom u početnu jednačinu ili uslov."
+        ],
+        "en": [
+          "Recall the standard value for $60^\\circ$.",
+          "Result: $\\frac{\\sqrt{3}}{2}$.",
+          "Check the result by substituting it back into the original statement."
+        ]
+      },
+      "hint": {
+        "formula": "sin\\, 60^\\circ",
+        "clue": {
+          "sr": "Nauči tablicu za 0°, 30°, 45°, 60° i 90°.",
+          "en": "Learn the table for 0°, 30°, 45°, 60° and 90°."
+        }
+      }
+    },
+    {
+      "key": "tri-02",
+      "subtopic_id": 9,
+      "difficulty": 1,
+      "text": {
+        "sr": "Koliko je $\\cos 60^\\circ$?",
+        "en": "What is $\\cos 60^\\circ$?"
+      },
+      "answer_expr": "0.5",
+      "check_expr": null,
+      "check_x": null,
+      "options": [
+        {
+          "text": "$1$",
+          "value_expr": "1",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$0$",
+          "value_expr": "0",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$\\frac{\\sqrt{3}}{2}$",
+          "value_expr": "math.sqrt(3)/2",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$\\frac{1}{2}$",
+          "value_expr": "0.5",
+          "correct": true,
+          "rel": "="
+        }
+      ],
+      "explanation": {
+        "sr": "Vrednost $\\cos 60^\\circ$ je $\\frac{1}{2}$ (tablična vrednost).",
+        "en": "The value of $\\cos 60^\\circ$ is $\\frac{1}{2}$ (standard table value)."
+      },
+      "steps": {
+        "sr": [
+          "Seti se tablične vrednosti za $60^\\circ$.",
+          "Rezultat: $\\frac{1}{2}$.",
+          "Proveri rezultat zamenom u početnu jednačinu ili uslov."
+        ],
+        "en": [
+          "Recall the standard value for $60^\\circ$.",
+          "Result: $\\frac{1}{2}$.",
+          "Check the result by substituting it back into the original statement."
+        ]
+      },
+      "hint": {
+        "formula": "cos\\, 60^\\circ",
+        "clue": {
+          "sr": "Nauči tablicu za 0°, 30°, 45°, 60° i 90°.",
+          "en": "Learn the table for 0°, 30°, 45°, 60° and 90°."
+        }
+      }
+    },
+    {
+      "key": "tri-03",
+      "subtopic_id": 9,
+      "difficulty": 1,
+      "text": {
+        "sr": "Koliko je $\\cos 30^\\circ$?",
+        "en": "What is $\\cos 30^\\circ$?"
+      },
+      "answer_expr": "math.sqrt(3)/2",
+      "check_expr": null,
+      "check_x": null,
+      "options": [
+        {
+          "text": "$\\frac{\\sqrt{3}}{2}$",
+          "value_expr": "math.sqrt(3)/2",
+          "correct": true,
+          "rel": "="
+        },
+        {
+          "text": "$\\frac{1}{2}$",
+          "value_expr": "0.5",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$\\frac{\\sqrt{2}}{2}$",
+          "value_expr": "math.sqrt(2)/2",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$\\sqrt{3}$",
+          "value_expr": "math.sqrt(3)",
+          "correct": false,
+          "rel": "="
+        }
+      ],
+      "explanation": {
+        "sr": "Vrednost $\\cos 30^\\circ$ je $\\frac{\\sqrt{3}}{2}$ (tablična vrednost).",
+        "en": "The value of $\\cos 30^\\circ$ is $\\frac{\\sqrt{3}}{2}$ (standard table value)."
+      },
+      "steps": {
+        "sr": [
+          "Seti se tablične vrednosti za $30^\\circ$.",
+          "Rezultat: $\\frac{\\sqrt{3}}{2}$.",
+          "Proveri rezultat zamenom u početnu jednačinu ili uslov."
+        ],
+        "en": [
+          "Recall the standard value for $30^\\circ$.",
+          "Result: $\\frac{\\sqrt{3}}{2}$.",
+          "Check the result by substituting it back into the original statement."
+        ]
+      },
+      "hint": {
+        "formula": "cos\\, 30^\\circ",
+        "clue": {
+          "sr": "Nauči tablicu za 0°, 30°, 45°, 60° i 90°.",
+          "en": "Learn the table for 0°, 30°, 45°, 60° and 90°."
+        }
+      }
+    },
+    {
+      "key": "tri-04",
+      "subtopic_id": 9,
+      "difficulty": 1,
+      "text": {
+        "sr": "Koliko je $\\sin 45^\\circ$?",
+        "en": "What is $\\sin 45^\\circ$?"
+      },
+      "answer_expr": "math.sqrt(2)/2",
+      "check_expr": null,
+      "check_x": null,
+      "options": [
+        {
+          "text": "$1$",
+          "value_expr": "1",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$\\frac{\\sqrt{3}}{2}$",
+          "value_expr": "math.sqrt(3)/2",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$\\frac{\\sqrt{2}}{2}$",
+          "value_expr": "math.sqrt(2)/2",
+          "correct": true,
+          "rel": "="
+        },
+        {
+          "text": "$\\frac{1}{2}$",
+          "value_expr": "0.5",
+          "correct": false,
+          "rel": "="
+        }
+      ],
+      "explanation": {
+        "sr": "Vrednost $\\sin 45^\\circ$ je $\\frac{\\sqrt{2}}{2}$ (tablična vrednost).",
+        "en": "The value of $\\sin 45^\\circ$ is $\\frac{\\sqrt{2}}{2}$ (standard table value)."
+      },
+      "steps": {
+        "sr": [
+          "Seti se tablične vrednosti za $45^\\circ$.",
+          "Rezultat: $\\frac{\\sqrt{2}}{2}$.",
+          "Proveri rezultat zamenom u početnu jednačinu ili uslov."
+        ],
+        "en": [
+          "Recall the standard value for $45^\\circ$.",
+          "Result: $\\frac{\\sqrt{2}}{2}$.",
+          "Check the result by substituting it back into the original statement."
+        ]
+      },
+      "hint": {
+        "formula": "sin\\, 45^\\circ",
+        "clue": {
+          "sr": "Nauči tablicu za 0°, 30°, 45°, 60° i 90°.",
+          "en": "Learn the table for 0°, 30°, 45°, 60° and 90°."
+        }
+      }
+    },
+    {
+      "key": "tri-05",
+      "subtopic_id": 9,
+      "difficulty": 2,
+      "text": {
+        "sr": "Koliko je $\\cos 0^\\circ$?",
+        "en": "What is $\\cos 0^\\circ$?"
+      },
+      "answer_expr": "1",
+      "check_expr": null,
+      "check_x": null,
+      "options": [
+        {
+          "text": "$\\frac{1}{2}$",
+          "value_expr": "0.5",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$-1$",
+          "value_expr": "-1",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$0$",
+          "value_expr": "0",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$1$",
+          "value_expr": "1",
+          "correct": true,
+          "rel": "="
+        }
+      ],
+      "explanation": {
+        "sr": "Vrednost $\\cos 0^\\circ$ je $1$ (tablična vrednost).",
+        "en": "The value of $\\cos 0^\\circ$ is $1$ (standard table value)."
+      },
+      "steps": {
+        "sr": [
+          "Seti se tablične vrednosti za $0^\\circ$.",
+          "Rezultat: $1$.",
+          "Proveri rezultat zamenom u početnu jednačinu ili uslov."
+        ],
+        "en": [
+          "Recall the standard value for $0^\\circ$.",
+          "Result: $1$.",
+          "Check the result by substituting it back into the original statement."
+        ]
+      },
+      "hint": {
+        "formula": "cos\\, 0^\\circ",
+        "clue": {
+          "sr": "Nauči tablicu za 0°, 30°, 45°, 60° i 90°.",
+          "en": "Learn the table for 0°, 30°, 45°, 60° and 90°."
+        }
+      }
+    },
+    {
+      "key": "tri-06",
+      "subtopic_id": 9,
+      "difficulty": 2,
+      "text": {
+        "sr": "Koliko je $\\sin 90^\\circ$?",
+        "en": "What is $\\sin 90^\\circ$?"
+      },
+      "answer_expr": "1",
+      "check_expr": null,
+      "check_x": null,
+      "options": [
+        {
+          "text": "$\\frac{1}{2}$",
+          "value_expr": "0.5",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$\\frac{\\sqrt{2}}{2}$",
+          "value_expr": "math.sqrt(2)/2",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$1$",
+          "value_expr": "1",
+          "correct": true,
+          "rel": "="
+        },
+        {
+          "text": "$0$",
+          "value_expr": "0",
+          "correct": false,
+          "rel": "="
+        }
+      ],
+      "explanation": {
+        "sr": "Vrednost $\\sin 90^\\circ$ je $1$ (tablična vrednost).",
+        "en": "The value of $\\sin 90^\\circ$ is $1$ (standard table value)."
+      },
+      "steps": {
+        "sr": [
+          "Seti se tablične vrednosti za $90^\\circ$.",
+          "Rezultat: $1$.",
+          "Proveri rezultat zamenom u početnu jednačinu ili uslov."
+        ],
+        "en": [
+          "Recall the standard value for $90^\\circ$.",
+          "Result: $1$.",
+          "Check the result by substituting it back into the original statement."
+        ]
+      },
+      "hint": {
+        "formula": "sin\\, 90^\\circ",
+        "clue": {
+          "sr": "Nauči tablicu za 0°, 30°, 45°, 60° i 90°.",
+          "en": "Learn the table for 0°, 30°, 45°, 60° and 90°."
+        }
+      }
+    },
+    {
+      "key": "tri-07",
+      "subtopic_id": 9,
+      "difficulty": 2,
+      "text": {
+        "sr": "Koliko je $\\sin 0^\\circ$?",
+        "en": "What is $\\sin 0^\\circ$?"
+      },
+      "answer_expr": "0",
+      "check_expr": null,
+      "check_x": null,
+      "options": [
+        {
+          "text": "$0$",
+          "value_expr": "0",
+          "correct": true,
+          "rel": "="
+        },
+        {
+          "text": "$\\frac{1}{2}$",
+          "value_expr": "0.5",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$1$",
+          "value_expr": "1",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$-1$",
+          "value_expr": "-1",
+          "correct": false,
+          "rel": "="
+        }
+      ],
+      "explanation": {
+        "sr": "Vrednost $\\sin 0^\\circ$ je $0$ (tablična vrednost).",
+        "en": "The value of $\\sin 0^\\circ$ is $0$ (standard table value)."
+      },
+      "steps": {
+        "sr": [
+          "Seti se tablične vrednosti za $0^\\circ$.",
+          "Rezultat: $0$.",
+          "Proveri rezultat zamenom u početnu jednačinu ili uslov."
+        ],
+        "en": [
+          "Recall the standard value for $0^\\circ$.",
+          "Result: $0$.",
+          "Check the result by substituting it back into the original statement."
+        ]
+      },
+      "hint": {
+        "formula": "sin\\, 0^\\circ",
+        "clue": {
+          "sr": "Nauči tablicu za 0°, 30°, 45°, 60° i 90°.",
+          "en": "Learn the table for 0°, 30°, 45°, 60° and 90°."
+        }
+      }
+    },
+    {
+      "key": "tri-08",
+      "subtopic_id": 9,
+      "difficulty": 2,
+      "text": {
+        "sr": "Koliko je $\\cos 90^\\circ$?",
+        "en": "What is $\\cos 90^\\circ$?"
+      },
+      "answer_expr": "0",
+      "check_expr": null,
+      "check_x": null,
+      "options": [
+        {
+          "text": "$1$",
+          "value_expr": "1",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$\\frac{1}{2}$",
+          "value_expr": "0.5",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$-1$",
+          "value_expr": "-1",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$0$",
+          "value_expr": "0",
+          "correct": true,
+          "rel": "="
+        }
+      ],
+      "explanation": {
+        "sr": "Vrednost $\\cos 90^\\circ$ je $0$ (tablična vrednost).",
+        "en": "The value of $\\cos 90^\\circ$ is $0$ (standard table value)."
+      },
+      "steps": {
+        "sr": [
+          "Seti se tablične vrednosti za $90^\\circ$.",
+          "Rezultat: $0$.",
+          "Proveri rezultat zamenom u početnu jednačinu ili uslov."
+        ],
+        "en": [
+          "Recall the standard value for $90^\\circ$.",
+          "Result: $0$.",
+          "Check the result by substituting it back into the original statement."
+        ]
+      },
+      "hint": {
+        "formula": "cos\\, 90^\\circ",
+        "clue": {
+          "sr": "Nauči tablicu za 0°, 30°, 45°, 60° i 90°.",
+          "en": "Learn the table for 0°, 30°, 45°, 60° and 90°."
+        }
+      }
+    },
+    {
+      "key": "tri-09",
+      "subtopic_id": 9,
+      "difficulty": 2,
+      "text": {
+        "sr": "Koliko je $\\sin^2 40^\\circ + \\cos^2 40^\\circ$?",
+        "en": "What is $\\sin^2 40^\\circ + \\cos^2 40^\\circ$?"
+      },
+      "answer_expr": "1",
+      "check_expr": null,
+      "check_x": null,
+      "options": [
+        {
+          "text": "$\\sin 80^\\circ$",
+          "value_expr": "0.984807753012208",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$2$",
+          "value_expr": "2",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$1$",
+          "value_expr": "1",
+          "correct": true,
+          "rel": "="
+        },
+        {
+          "text": "$0$",
+          "value_expr": "0",
+          "correct": false,
+          "rel": "="
+        }
+      ],
+      "explanation": {
+        "sr": "Osnovni trigonometrijski identitet: $\\sin^2 x + \\cos^2 x = 1$.",
+        "en": "The basic identity: $\\sin^2 x + \\cos^2 x = 1$."
+      },
+      "steps": {
+        "sr": [
+          "Primeni $\\sin^2 x + \\cos^2 x = 1$.",
+          "Ugao nije bitan.",
+          "Proveri rezultat zamenom u početnu jednačinu ili uslov."
+        ],
+        "en": [
+          "Apply $\\sin^2 x + \\cos^2 x = 1$.",
+          "The angle does not matter.",
+          "Check the result by substituting it back into the original statement."
+        ]
+      },
+      "hint": {
+        "formula": "\\sin^2 x + \\cos^2 x = 1",
+        "clue": {
+          "sr": "To važi za svaki ugao.",
+          "en": "This holds for every angle."
+        }
+      }
+    },
+    {
+      "key": "tri-10",
+      "subtopic_id": 9,
+      "difficulty": 2,
+      "text": {
+        "sr": "U pravouglom trouglu katete su $3$ i $4$, hipotenuza $5$. Koliko je $\\sin\\alpha$, ako je $\\alpha$ ugao naspram katete $3$?",
+        "en": "In a right triangle the legs are $3$ and $4$, the hypotenuse is $5$. What is $\\sin\\alpha$, where $\\alpha$ is opposite the leg $3$?"
+      },
+      "answer_expr": "0.6",
+      "check_expr": null,
+      "check_x": null,
+      "options": [
+        {
+          "text": "$\\frac{5}{3}$",
+          "value_expr": "1.6666666666666667",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$\\frac{3}{4}$",
+          "value_expr": "0.75",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$\\frac{3}{5}$",
+          "value_expr": "0.6",
+          "correct": true,
+          "rel": "="
+        },
+        {
+          "text": "$\\frac{4}{5}$",
+          "value_expr": "0.8",
+          "correct": false,
+          "rel": "="
+        }
+      ],
+      "explanation": {
+        "sr": "$\\sin\\alpha = \\frac{\\text{naspramna kateta}}{\\text{hipotenuza}} = \\frac{3}{5}$.",
+        "en": "$\\sin\\alpha = \\frac{\\text{opposite}}{\\text{hypotenuse}} = \\frac{3}{5}$."
+      },
+      "steps": {
+        "sr": [
+          "Naspramna kateta je $3$, hipotenuza $5$.",
+          "$\\sin\\alpha = \\frac{3}{5}$.",
+          "Proveri rezultat zamenom u početnu jednačinu ili uslov."
+        ],
+        "en": [
+          "The opposite leg is $3$, the hypotenuse is $5$.",
+          "$\\sin\\alpha = \\frac{3}{5}$.",
+          "Check the result by substituting it back into the original statement."
+        ]
+      },
+      "hint": {
+        "formula": "\\sin\\alpha = \\frac{a}{c}",
+        "clue": {
+          "sr": "Sinus je naspramna kateta kroz hipotenuzu.",
+          "en": "Sine is opposite leg over hypotenuse."
+        }
+      }
+    },
+    {
+      "key": "tri-11",
+      "subtopic_id": 9,
+      "difficulty": 2,
+      "text": {
+        "sr": "U pravouglom trouglu je priležeća kateta $4$, hipotenuza $5$. Koliko je $\\cos\\alpha$?",
+        "en": "In a right triangle the adjacent leg is $4$ and the hypotenuse is $5$. What is $\\cos\\alpha$?"
+      },
+      "answer_expr": "0.8",
+      "check_expr": null,
+      "check_x": null,
+      "options": [
+        {
+          "text": "$\\frac{4}{5}$",
+          "value_expr": "0.8",
+          "correct": true,
+          "rel": "="
+        },
+        {
+          "text": "$\\frac{4}{3}$",
+          "value_expr": "1.3333333333333333",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$\\frac{5}{4}$",
+          "value_expr": "1.25",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$\\frac{3}{5}$",
+          "value_expr": "0.6",
+          "correct": false,
+          "rel": "="
+        }
+      ],
+      "explanation": {
+        "sr": "$\\cos\\alpha = \\frac{\\text{priležeća kateta}}{\\text{hipotenuza}} = \\frac{4}{5}$.",
+        "en": "$\\cos\\alpha = \\frac{\\text{adjacent}}{\\text{hypotenuse}} = \\frac{4}{5}$."
+      },
+      "steps": {
+        "sr": [
+          "Priležeća kateta je $4$, hipotenuza $5$.",
+          "$\\cos\\alpha = \\frac{4}{5}$.",
+          "Proveri rezultat zamenom u početnu jednačinu ili uslov."
+        ],
+        "en": [
+          "The adjacent leg is $4$, the hypotenuse is $5$.",
+          "$\\cos\\alpha = \\frac{4}{5}$.",
+          "Check the result by substituting it back into the original statement."
+        ]
+      },
+      "hint": {
+        "formula": "\\cos\\alpha = \\frac{b}{c}",
+        "clue": {
+          "sr": "Kosinus je priležeća kateta kroz hipotenuzu.",
+          "en": "Cosine is adjacent leg over hypotenuse."
+        }
+      }
+    }
+  ],
+  "proposals": [
+    {
+      "existing_question_id": 29,
+      "text": {
+        "sr": "Koliko je $\\sin 30^\\circ$?",
+        "en": "What is $\\sin 30^\\circ$?"
+      },
+      "options": [
+        {
+          "text": "$\\frac{1}{2}$",
+          "value_expr": "0.5",
+          "correct": true,
+          "rel": "="
+        },
+        {
+          "text": "$\\frac{\\sqrt{3}}{2}$",
+          "value_expr": "math.sqrt(3)/2",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$\\frac{\\sqrt{2}}{2}$",
+          "value_expr": "math.sqrt(2)/2",
+          "correct": false,
+          "rel": "="
+        },
+        {
+          "text": "$1$",
+          "value_expr": "1",
+          "correct": false,
+          "rel": "="
+        }
+      ],
+      "answer_expr": "0.5"
+    }
+  ]
+}
