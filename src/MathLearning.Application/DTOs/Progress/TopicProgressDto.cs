@@ -6,5 +6,8 @@ public record TopicProgressDto(
     double Accuracy,
     bool Unlocked,
     int PlayableQuestionCount,
-    bool CanStartQuiz
+    bool CanStartQuiz,
+    // Set only when the topic is locked by progress: the previous playable topic and the accuracy that opens it.
+    string? UnlockAfterTopicName = null,
+    double? UnlockAccuracy = null
 );

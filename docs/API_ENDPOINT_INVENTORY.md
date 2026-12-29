@@ -159,7 +159,7 @@ Owner: `ProgressEndpoints.cs`
 |---|---|---|---|---|
 | GET | `/api/progress/overview` | Auth | Canonical mobile | Attempts, accuracy, streak and freezes. |
 | GET | `/api/progress/weak-areas` | Auth | Canonical | Lowest-accuracy subtopics. |
-| GET | `/api/progress/topics` | Auth | Canonical | Topic progress with `playableQuestionCount` and `canStartQuiz`. Unlock follows the nearest previous topic that has playable content (>=60% accuracy). |
+| GET | `/api/progress/topics` | Auth | Canonical | Topic progress with `playableQuestionCount` and `canStartQuiz`. Order follows `Progress:TopicOrder` (unlisted topics by id). Unlock follows the previous playable topic in that order (>=60% accuracy); a topic with any answer stays open; locked topics carry `unlockAfterTopicName` and `unlockAccuracy`. |
 | GET | `/api/progress/topics/{topicId}/subtopics` | Auth | Canonical | Subtopic ids/counts, `unlocked`, and `canStartQuiz` for classic quiz start (`subtopicId`). |
 | GET | `/api/topics/progress` | Auth | Legacy alias | Topic-progress alias. |
 | GET | `/api/topics/{topicId}/subtopics` | Auth | Legacy alias | Subtopic-progress alias. |

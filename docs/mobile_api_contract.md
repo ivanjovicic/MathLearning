@@ -281,6 +281,9 @@ Quiz start and question payloads never carry it.
 Topic progress now includes:
 - `playableQuestionCount`
 - `canStartQuiz` (`unlocked && playableQuestionCount > 0`)
+- `unlockAfterTopicName` and `unlockAccuracy` (`60`), set only when the topic is locked by progress. They name the previous playable topic whose accuracy must reach the threshold.
+
+Unlock order follows `Progress:TopicOrder` in `appsettings.json` (production: `[3, 1, 2, 4]`, that is Sabiranje i oduzimanje first). Topics not listed follow by id. The first topic in the order is open. Each next topic opens at 60% accuracy on the previous playable topic. A topic in which the pupil already has any answer stays open.
 
 Subtopic progress now includes:
 - `unlocked` (topic gate)

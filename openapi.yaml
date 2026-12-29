@@ -1224,6 +1224,8 @@ components:
         name: { type: string }
         accuracy: { type: number }
         unlocked: { type: boolean }
+        unlockAfterTopicName: { type: string, nullable: true, description: Set only when locked by progress; the previous playable topic in the configured order. }
+        unlockAccuracy: { type: number, nullable: true, description: Set only when locked by progress; accuracy percent that opens the topic (60). }
 
     # Question authoring (selected)
     QuestionAuthoringOptionDto:

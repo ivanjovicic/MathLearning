@@ -113,6 +113,7 @@ public static class ServiceRegistrationExtensions
         builder.Services.AddSingleton<PerformanceDbCommandInterceptor>();
         builder.Services.AddSingleton<DatabaseSchemaState>();
         builder.Services.AddSingleton<DatabaseSchemaVersionGuard>();
+        builder.Services.AddSingleton<ITopicProgressOrder, ConfiguredTopicProgressOrder>();
 
         builder.Services.AddDbContext<ApiDbContext>((sp, options) =>
         {

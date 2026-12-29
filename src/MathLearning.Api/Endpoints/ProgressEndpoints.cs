@@ -1,3 +1,4 @@
+using MathLearning.Api.Services;
 using MathLearning.Application.DTOs.Progress;
 using MathLearning.Application.Services;
 using MathLearning.Domain.Entities;
@@ -401,10 +402,10 @@ public static class ProgressEndpoints
     {
         string userId = ctx.User.FindFirst("userId")!.Value;
 
-        var orderedTopics = await db.Topics
-            .AsNoTracking()
-            .OrderBy(t => t.Id)
-            .ToListAsync();
+        var orderedTopics = TopicProgressRules.Order(
+            await db.Topics.AsNoTracking().ToListAsync(),
+            t => t.Id,
+            ctx.RequestServices.GetRequiredService<ITopicProgressOrder>().PreferredTopicIds);
 
         var playableCountsByTopic = await (
             from q in db.Questions.AsNoTracking().WherePlayable()
@@ -430,14 +431,15 @@ public static class ProgressEndpoints
                 .Take(i)
                 .LastOrDefault(t => playableCountsByTopic.GetValueOrDefault(t.Id) > 0);
 
-            bool unlocked = gateTopic is null;
+            // A topic the pupil has already answered in stays open, even when its gate is not passed.
+            bool unlocked = gateTopic is null || attempts > 0;
             if (!unlocked)
             {
                 var gateStats = await GetTopicAttemptStatsAsync(db, userId, gateTopic!.Id);
                 double gateAccuracy = gateStats.Attempts == 0
                     ? 0
                     : (double)gateStats.CorrectAttempts / gateStats.Attempts * 100;
-                unlocked = gateAccuracy >= 60.0;
+                unlocked = gateAccuracy >= TopicProgressRules.UnlockAccuracy;
             }
 
             result.Add(new TopicProgressDto(
@@ -446,7 +448,9 @@ public static class ProgressEndpoints
                 Math.Round(accuracy, 2),
                 unlocked,
                 playableQuestionCount,
-                unlocked && playableQuestionCount > 0
+                unlocked && playableQuestionCount > 0,
+                UnlockAfterTopicName: unlocked ? null : gateTopic?.Name,
+                UnlockAccuracy: unlocked ? null : TopicProgressRules.UnlockAccuracy
             ));
         }
 
@@ -463,7 +467,10 @@ public static class ProgressEndpoints
             return Results.NotFound(new { errorCode = "UNKNOWN_TOPIC", message = "Topic was not found." });
 
         string userId = ctx.User.FindFirst("userId")!.Value;
-        var orderedTopics = await db.Topics.AsNoTracking().OrderBy(t => t.Id).ToListAsync();
+        var orderedTopics = TopicProgressRules.Order(
+            await db.Topics.AsNoTracking().ToListAsync(),
+            t => t.Id,
+            ctx.RequestServices.GetRequiredService<ITopicProgressOrder>().PreferredTopicIds);
         var topicIndex = orderedTopics.FindIndex(t => t.Id == topicId);
         if (topicIndex < 0)
             return Results.NotFound(new { errorCode = "UNKNOWN_TOPIC", message = "Topic was not found." });
@@ -480,14 +487,15 @@ public static class ProgressEndpoints
             .Take(topicIndex)
             .LastOrDefault(t => playableCountsByTopic.GetValueOrDefault(t.Id) > 0);
 
-        bool topicUnlocked = gateTopic is null;
+        var ownStats = await GetTopicAttemptStatsAsync(db, userId, topicId);
+        bool topicUnlocked = gateTopic is null || ownStats.Attempts > 0;
         if (!topicUnlocked)
         {
             var gateStats = await GetTopicAttemptStatsAsync(db, userId, gateTopic!.Id);
             double gateAccuracy = gateStats.Attempts == 0
                 ? 0
                 : (double)gateStats.CorrectAttempts / gateStats.Attempts * 100;
-            topicUnlocked = gateAccuracy >= 60.0;
+            topicUnlocked = gateAccuracy >= TopicProgressRules.UnlockAccuracy;
         }
 
         var playableCountsBySubtopic = await (
