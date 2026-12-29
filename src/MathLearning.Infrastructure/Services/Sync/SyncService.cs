@@ -994,6 +994,7 @@ public sealed class SyncService : ISyncService, ISyncAdminService
         db.QuizAttempts.Add(new QuizAttempt
         {
             Id = Guid.NewGuid(),
+            AttemptKey = QuizAttemptKey.Build("sync", userId, quizId, questionId, answeredAtUtc),
             UserId = analyticsUserId,
             QuizId = quizId,
             QuestionId = questionId,

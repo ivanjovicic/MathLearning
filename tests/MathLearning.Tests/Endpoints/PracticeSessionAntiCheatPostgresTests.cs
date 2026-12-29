@@ -11,39 +11,36 @@ using Microsoft.Extensions.DependencyInjection;
 namespace MathLearning.Tests.Endpoints;
 
 // P0 regression: on PostgreSQL the real anti-cheat history loader ran three queries on one
-// ApiDbContext concurrently, so every practice answer failed and was reported as 409.
-// These run the full HTTP stack on PostgreSQL. The factory keeps the real anti-cheat service.
+// ApiDbContext concurrently, so practice answers failed and were reported as 409. A later fix
+// also needed a unique quiz_attempt key per settled answer. These run the full HTTP stack on
+// PostgreSQL with the real anti-cheat service (the factory does not replace it).
 public sealed class PracticeSessionAntiCheatPostgresTests
 {
-    private const string LearnerId = "pg-practice-learner";
+    private const string FirstLearnerId = "pg-practice-learner";
+    private const string SecondLearnerId = "pg-practice-second-learner";
 
     [Fact]
-    public async Task StartAnswerNextComplete_OnPostgresWithRealAntiCheat_Succeeds()
+    public async Task ThreeAnswersThenComplete_OnPostgresWithRealAntiCheat_Succeeds()
     {
         await using var database = await PostgresTestDatabase.CreateAsync();
         await using var factory = new PostgresWebApplicationFactory<Program>(database);
-        var client = CreateClient(factory);
+        var client = CreateClient(factory, FirstLearnerId);
 
-        var start = await SendAsync(client, HttpMethod.Post, "/api/practice/session/start",
-            new StartPracticeSessionRequest(null, "fractions_basics", 1, 1, 2, "medium"));
-        Assert.Equal(HttpStatusCode.OK, start.StatusCode);
-        var sessionId = start.Data.GetProperty("sessionId").GetGuid();
-        var firstQuestionId = start.Data.GetProperty("question").GetProperty("id").GetInt32();
+        var (sessionId, questionId) = await StartAsync(client, targetQuestions: 3);
+        var answeredQuestionIds = new List<int>();
 
-        var first = await SendAsync(client, HttpMethod.Post, $"/api/practice/session/{sessionId}/answer",
-            new SubmitPracticeAnswerRequest(firstQuestionId, await OptionIdAsync(factory, firstQuestionId, correct: true), 12000));
-        Assert.Equal(HttpStatusCode.OK, first.StatusCode);
-        Assert.True(first.Data.GetProperty("isCorrect").GetBoolean());
+        for (var step = 0; step < 3; step++)
+        {
+            var answer = await AnswerCorrectlyAsync(factory, client, sessionId, questionId);
+            Assert.Equal(HttpStatusCode.OK, answer.StatusCode);
+            Assert.True(answer.Data.GetProperty("isCorrect").GetBoolean());
+            answeredQuestionIds.Add(questionId);
 
-        var nextQuestion = first.Data.GetProperty("nextQuestion");
-        Assert.Equal(JsonValueKind.Object, nextQuestion.ValueKind);
-        var secondQuestionId = nextQuestion.GetProperty("id").GetInt32();
-        Assert.NotEqual(firstQuestionId, secondQuestionId);
+            if (step < 2)
+                questionId = NextQuestionId(answer);
+        }
 
-        var second = await SendAsync(client, HttpMethod.Post, $"/api/practice/session/{sessionId}/answer",
-            new SubmitPracticeAnswerRequest(secondQuestionId, await OptionIdAsync(factory, secondQuestionId, correct: true), 12000));
-        Assert.Equal(HttpStatusCode.OK, second.StatusCode);
-        Assert.True(second.Data.GetProperty("isCorrect").GetBoolean());
+        Assert.Equal(3, answeredQuestionIds.Distinct().Count());
 
         var complete = await SendAsync(client, HttpMethod.Post, $"/api/practice/session/{sessionId}/complete");
         Assert.Equal(HttpStatusCode.OK, complete.StatusCode);
@@ -51,26 +48,65 @@ public sealed class PracticeSessionAntiCheatPostgresTests
     }
 
     [Fact]
-    public async Task ReplayOfSameAnswer_OnPostgres_ReturnsSettledResultWithoutSettlingTwice()
+    public async Task TwoLearners_InterleavedOnSharedPostgresDatabase_SettleIndependently()
     {
         await using var database = await PostgresTestDatabase.CreateAsync();
         await using var factory = new PostgresWebApplicationFactory<Program>(database);
-        var client = CreateClient(factory);
+        var first = CreateClient(factory, FirstLearnerId);
+        var second = CreateClient(factory, SecondLearnerId);
 
-        var start = await SendAsync(client, HttpMethod.Post, "/api/practice/session/start",
-            new StartPracticeSessionRequest(null, "fractions_basics", 1, 1, 2, "medium"));
-        Assert.Equal(HttpStatusCode.OK, start.StatusCode);
-        var sessionId = start.Data.GetProperty("sessionId").GetGuid();
-        var questionId = start.Data.GetProperty("question").GetProperty("id").GetInt32();
+        var (firstSession, firstQuestion) = await StartAsync(first, targetQuestions: 2);
+        var firstAnswer = await AnswerCorrectlyAsync(factory, first, firstSession, firstQuestion);
+        Assert.Equal(HttpStatusCode.OK, firstAnswer.StatusCode);
+
+        var (secondSession, secondQuestion) = await StartAsync(second, targetQuestions: 2);
+        var secondAnswer = await AnswerCorrectlyAsync(factory, second, secondSession, secondQuestion);
+        Assert.Equal(HttpStatusCode.OK, secondAnswer.StatusCode);
+
+        var firstFollowUp = await AnswerCorrectlyAsync(factory, first, firstSession, NextQuestionId(firstAnswer));
+        Assert.Equal(HttpStatusCode.OK, firstFollowUp.StatusCode);
+
+        var secondFollowUp = await AnswerCorrectlyAsync(factory, second, secondSession, NextQuestionId(secondAnswer));
+        Assert.Equal(HttpStatusCode.OK, secondFollowUp.StatusCode);
+
+        var secondComplete = await SendAsync(second, HttpMethod.Post, $"/api/practice/session/{secondSession}/complete");
+        Assert.Equal(HttpStatusCode.OK, secondComplete.StatusCode);
+
+        var firstComplete = await SendAsync(first, HttpMethod.Post, $"/api/practice/session/{firstSession}/complete");
+        Assert.Equal(HttpStatusCode.OK, firstComplete.StatusCode);
+
+        using var scope = factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<ApiDbContext>();
+        var keys = await db.QuizAttempts
+            .Where(x => x.QuizId == firstSession || x.QuizId == secondSession)
+            .Select(x => x.AttemptKey)
+            .ToListAsync();
+
+        Assert.Equal(4, keys.Count);
+        Assert.All(keys, key => Assert.False(string.IsNullOrWhiteSpace(key)));
+        Assert.All(keys, key => Assert.True(key.Length <= 160));
+        Assert.Equal(4, keys.Distinct().Count());
+    }
+
+    [Fact]
+    public async Task ReplayOfSameAnswer_OnPostgres_ReturnsSameResultAndNoExtraXp()
+    {
+        await using var database = await PostgresTestDatabase.CreateAsync();
+        await using var factory = new PostgresWebApplicationFactory<Program>(database);
+        var client = CreateClient(factory, FirstLearnerId);
+
+        var (sessionId, questionId) = await StartAsync(client, targetQuestions: 2);
         var answer = new SubmitPracticeAnswerRequest(questionId, await OptionIdAsync(factory, questionId, correct: true), 12000);
 
         var first = await SendAsync(client, HttpMethod.Post, $"/api/practice/session/{sessionId}/answer", answer);
         Assert.Equal(HttpStatusCode.OK, first.StatusCode);
+        var xpAfterFirst = await SessionXpAsync(factory, sessionId);
 
         var replay = await SendAsync(client, HttpMethod.Post, $"/api/practice/session/{sessionId}/answer", answer);
         Assert.Equal(HttpStatusCode.OK, replay.StatusCode);
         Assert.Equal(first.Data.GetProperty("isCorrect").GetBoolean(), replay.Data.GetProperty("isCorrect").GetBoolean());
         Assert.Equal(first.Data.GetProperty("xpEarned").GetInt32(), replay.Data.GetProperty("xpEarned").GetInt32());
+        Assert.Equal(xpAfterFirst, await SessionXpAsync(factory, sessionId));
 
         using var scope = factory.Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<ApiDbContext>();
@@ -82,13 +118,9 @@ public sealed class PracticeSessionAntiCheatPostgresTests
     {
         await using var database = await PostgresTestDatabase.CreateAsync();
         await using var factory = new PostgresWebApplicationFactory<Program>(database);
-        var client = CreateClient(factory);
+        var client = CreateClient(factory, FirstLearnerId);
 
-        var start = await SendAsync(client, HttpMethod.Post, "/api/practice/session/start",
-            new StartPracticeSessionRequest(null, "fractions_basics", 1, 1, 2, "medium"));
-        Assert.Equal(HttpStatusCode.OK, start.StatusCode);
-        var sessionId = start.Data.GetProperty("sessionId").GetGuid();
-        var questionId = start.Data.GetProperty("question").GetProperty("id").GetInt32();
+        var (sessionId, questionId) = await StartAsync(client, targetQuestions: 2);
 
         var first = await SendAsync(client, HttpMethod.Post, $"/api/practice/session/{sessionId}/answer",
             new SubmitPracticeAnswerRequest(questionId, await OptionIdAsync(factory, questionId, correct: true), 12000));
@@ -100,11 +132,48 @@ public sealed class PracticeSessionAntiCheatPostgresTests
         Assert.Equal("CONFLICT", conflict.ErrorCode);
     }
 
-    private static HttpClient CreateClient(PostgresWebApplicationFactory<Program> factory)
+    private static HttpClient CreateClient(PostgresWebApplicationFactory<Program> factory, string learnerId)
     {
         var client = factory.CreateClient();
-        client.DefaultRequestHeaders.Add("X-Test-UserId", LearnerId);
+        client.DefaultRequestHeaders.Add("X-Test-UserId", learnerId);
         return client;
+    }
+
+    private static async Task<(Guid SessionId, int QuestionId)> StartAsync(HttpClient client, int targetQuestions)
+    {
+        var start = await SendAsync(client, HttpMethod.Post, "/api/practice/session/start",
+            new StartPracticeSessionRequest(null, "fractions_basics", 1, 1, targetQuestions, "medium"));
+        Assert.Equal(HttpStatusCode.OK, start.StatusCode);
+        return (
+            start.Data.GetProperty("sessionId").GetGuid(),
+            start.Data.GetProperty("question").GetProperty("id").GetInt32());
+    }
+
+    private static async Task<ApiCall> AnswerCorrectlyAsync(
+        PostgresWebApplicationFactory<Program> factory,
+        HttpClient client,
+        Guid sessionId,
+        int questionId)
+    {
+        return await SendAsync(client, HttpMethod.Post, $"/api/practice/session/{sessionId}/answer",
+            new SubmitPracticeAnswerRequest(questionId, await OptionIdAsync(factory, questionId, correct: true), 12000));
+    }
+
+    private static int NextQuestionId(ApiCall answer)
+    {
+        var next = answer.Data.GetProperty("nextQuestion");
+        Assert.Equal(JsonValueKind.Object, next.ValueKind);
+        return next.GetProperty("id").GetInt32();
+    }
+
+    private static async Task<int> SessionXpAsync(PostgresWebApplicationFactory<Program> factory, Guid sessionId)
+    {
+        using var scope = factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<ApiDbContext>();
+        return await db.PracticeSessions
+            .Where(x => x.Id == sessionId)
+            .Select(x => x.XpEarned)
+            .SingleAsync();
     }
 
     private static async Task<string> OptionIdAsync(

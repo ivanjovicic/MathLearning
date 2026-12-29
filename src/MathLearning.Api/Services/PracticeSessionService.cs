@@ -310,7 +310,7 @@ public sealed class PracticeSessionService : IPracticeSessionService
                 IsCorrect: isCorrect,
                 TimeSpentMs: normalizedTimeSpentMs,
                 AttemptedAtUtc: nowUtc,
-                AttemptKey: $"practice:{sessionId:N}:{settledItem.Id}"),
+                AttemptKey: QuizAttemptKey.Build("practice", userId, sessionId, request.QuestionId, nowUtc)),
             ct);
 
         await _antiCheatService.EvaluateAndTrackAsync(
