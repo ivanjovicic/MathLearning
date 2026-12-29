@@ -276,6 +276,23 @@ returns the same value. The field is omitted (not `null`) for open-answer
 questions and for multiple-choice questions without exactly one correct option.
 Quiz start and question payloads never carry it.
 
+#### Daily quiz reward
+
+The answer that completes a classic quiz session earns the daily quiz reward: 10
+coins and no XP, once per user per UTC day, whatever the score. A session is
+complete when every question it issued has an answer. The grant is made in the
+answer transaction, so an offline last answer counts too. The client never claims
+it. It is separate from the `daily:<yyyy-MM-dd>` chest (20 coins, 15 XP).
+
+- `POST /api/quiz/answer` returns `sessionReward: { coins, coinsBalance }` only on
+  the answer that completes a session and earns the reward. The field is omitted
+  otherwise, including on earlier answers and on a second session the same UTC
+  day. A replay of that answer returns the same `sessionReward` and grants nothing.
+- `POST /api/quiz/offline-submit` and `POST /api/quiz/batch-submit` grant the
+  reward but do not echo `sessionReward`. Read `GET /api/user/coins` instead.
+- `GET /api/user/coins` returns `dailyQuizReward: { coins: 10, earnedToday }`,
+  where `earnedToday` is true once the reward for the current UTC day exists.
+
 ### `GET /api/progress/topics` and `GET /api/progress/topics/{topicId}/subtopics`
 
 Topic progress now includes:

@@ -280,6 +280,16 @@ components:
           allOf:
             - $ref: '#/components/schemas/IssuedMathVisual'
           nullable: true
+        sessionReward:
+          type: object
+          description: >-
+            Daily quiz reward. Present only on the answer that completes a classic
+            quiz session and earns the reward (10 coins, once per UTC day). A replay
+            of that answer returns the same value. Omitted otherwise.
+          required: [coins, coinsBalance]
+          properties:
+            coins: { type: integer }
+            coinsBalance: { type: integer }
 
     IssuedMathVisual:
       type: object

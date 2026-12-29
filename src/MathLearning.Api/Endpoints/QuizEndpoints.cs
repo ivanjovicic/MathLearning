@@ -586,7 +586,8 @@ public static class QuizEndpoints
                 mathVisual.ExplanationSteps.Select(x => new IssuedMathVisualStepDto(x.Order, x.Text)).ToArray(),
                 mathVisual.RevealStage,
                 mathVisual.AnswerSettlement),
-            ResolveGradedCorrectOptionId(questionForFeedback));
+            ResolveGradedCorrectOptionId(questionForFeedback),
+            attemptResult.SessionReward);
     }
 
     // Mirrors EvaluateAnswerCorrectness: only a multiple-choice question with exactly one correct
@@ -1107,7 +1108,8 @@ public static class QuizEndpoints
                 IsFirstTimeCorrect: existingAudit?.IsFirstTimeCorrect ?? false,
                 AwardedXp: existingAudit?.AwardedXp ?? 0,
                 TotalXpAfterAward: existingProfileXp,
-                IngestItem: null);
+                IngestItem: null,
+                SessionReward: await LoadReplayedDailyQuizRewardAsync(db, userId, input, cancellationToken));
         }
 
         var isCorrect = EvaluateAnswerCorrectness(input.Question, input.AnswerText);
@@ -1164,6 +1166,8 @@ public static class QuizEndpoints
         {
             xpAwardResult = new XpAwardResult(0, profile.Xp, reason, 0);
         }
+
+        var sessionReward = await TryGrantDailyQuizRewardAsync(db, userId, input, profile, cancellationToken);
 
         db.UserAnswers.Add(new UserAnswer
         {
@@ -1225,7 +1229,144 @@ public static class QuizEndpoints
             IsFirstTimeCorrect: isFirstTimeCorrect,
             AwardedXp: xpAwardResult.AwardedXp,
             TotalXpAfterAward: xpAwardResult.TotalXpAfterAward,
-            IngestItem: ingestItem);
+            IngestItem: ingestItem,
+            SessionReward: sessionReward);
+    }
+
+    // Daily quiz reward: the answer that completes a classic quiz session earns 10 coins, once per user per UTC day.
+    // It is granted in the shared settlement path, so live, batch and offline completions all count. Concurrent
+    // completions are serialised by the answer transaction (SERIALIZABLE with retry): the loser retries, sees the
+    // winner's answer, and grants only if its own answer is the completing one and no reward exists for the day.
+    private static async Task<QuizSessionRewardDto?> TryGrantDailyQuizRewardAsync(
+        ApiDbContext db,
+        string userId,
+        AnswerAttemptInput input,
+        UserProfile profile,
+        CancellationToken cancellationToken)
+    {
+        var session = await db.QuizSessions
+            .AsNoTracking()
+            .FirstOrDefaultAsync(s => s.Id == input.QuizSessionId && s.UserId == userId, cancellationToken);
+        if (session is null)
+            return null;
+
+        var issued = session.GetIssuedQuestionIds().ToHashSet();
+        if (issued.Count == 0 || !issued.Contains(input.QuestionId))
+            return null;
+
+        var answered = (await db.UserAnswers
+                .AsNoTracking()
+                .Where(a => a.UserId == userId && a.QuizSessionId == input.QuizSessionId)
+                .Select(a => a.QuestionId)
+                .Distinct()
+                .ToListAsync(cancellationToken))
+            .ToHashSet();
+        answered.UnionWith(db.UserAnswers.Local
+            .Where(a => a.UserId == userId && a.QuizSessionId == input.QuizSessionId)
+            .Select(a => a.QuestionId));
+
+        // Only the first answer to a question counts toward completion.
+        if (answered.Contains(input.QuestionId))
+            return null;
+        answered.Add(input.QuestionId);
+        if (!issued.IsSubsetOf(answered))
+            return null;
+
+        var now = DateTime.UtcNow;
+        var dayKey = DailyQuizReward.IdempotencyKeyFor(DateOnly.FromDateTime(now));
+        var operationId = DailyQuizReward.OperationIdFor(input.QuizSessionId);
+        var answerKey = DailyQuizReward.AnswerKeyFor(input.QuestionId, input.AnsweredAtUtc);
+        var balanceAfter = profile.Coins + DailyQuizReward.Coins;
+        var resultJson = JsonSerializer.Serialize(new
+        {
+            coins = DailyQuizReward.Coins,
+            coinsBalance = balanceAfter,
+            answerKey
+        });
+        var requestJson = JsonSerializer.Serialize(new
+        {
+            quizSessionId = input.QuizSessionId,
+            questionId = input.QuestionId
+        });
+        var requestHash = Convert.ToHexString(
+            System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(answerKey)));
+
+        if (db.Database.IsNpgsql())
+        {
+            // Postgres-only SQL (jsonb casts, ON CONFLICT). Other providers, including the SQLite and InMemory
+            // test providers, take the EF path below.
+            // ON CONFLICT DO NOTHING: a duplicate day or session key must not fail the answer. A failed INSERT
+            // would abort the Postgres transaction, so zero rows inserted means the reward was already granted.
+            var inserted = await db.Database.ExecuteSqlInterpolatedAsync($"""
+                INSERT INTO economy_transactions
+                    ("Id", "UserId", "IdempotencyKey", "OperationId", "TransactionType", "Status", "RequestHash",
+                     "RequestJson", "ResultJson", "CreatedAtUtc", "CompletedAtUtc", "UpdatedAtUtc", "AttemptCount")
+                VALUES
+                    ({Guid.NewGuid()}, {userId}, {dayKey}, {operationId}, {DailyQuizReward.TransactionType},
+                     'Completed', {requestHash}, {requestJson}::jsonb, {resultJson}::jsonb, {now}, {now}, {now}, 0)
+                ON CONFLICT DO NOTHING
+                """, cancellationToken);
+            if (inserted == 0)
+                return null;
+        }
+        else
+        {
+            var alreadyGranted = await db.EconomyTransactions.AnyAsync(e =>
+                e.UserId == userId &&
+                e.TransactionType == DailyQuizReward.TransactionType &&
+                (e.IdempotencyKey == dayKey || e.OperationId == operationId), cancellationToken);
+            if (alreadyGranted)
+                return null;
+
+            db.EconomyTransactions.Add(new EconomyTransaction
+            {
+                UserId = userId,
+                IdempotencyKey = dayKey,
+                OperationId = operationId,
+                TransactionType = DailyQuizReward.TransactionType,
+                Status = EconomyTransactionStatus.Completed,
+                RequestHash = requestHash,
+                RequestJson = requestJson,
+                ResultJson = resultJson,
+                CreatedAtUtc = now,
+                CompletedAtUtc = now,
+                UpdatedAtUtc = now
+            });
+        }
+
+        profile.Coins = balanceAfter;
+        profile.TotalCoinsEarned += DailyQuizReward.Coins;
+        return new QuizSessionRewardDto(DailyQuizReward.Coins, balanceAfter);
+    }
+
+    // A replay of the completing answer returns the reward stored when it was granted, and grants nothing.
+    // Any other answer in the session returns null.
+    private static async Task<QuizSessionRewardDto?> LoadReplayedDailyQuizRewardAsync(
+        ApiDbContext db,
+        string userId,
+        AnswerAttemptInput input,
+        CancellationToken cancellationToken)
+    {
+        var operationId = DailyQuizReward.OperationIdFor(input.QuizSessionId);
+        var resultJson = await db.EconomyTransactions
+            .AsNoTracking()
+            .Where(e => e.UserId == userId &&
+                        e.TransactionType == DailyQuizReward.TransactionType &&
+                        e.OperationId == operationId)
+            .Select(e => e.ResultJson)
+            .FirstOrDefaultAsync(cancellationToken);
+        if (string.IsNullOrWhiteSpace(resultJson))
+            return null;
+
+        using var document = JsonDocument.Parse(resultJson);
+        var root = document.RootElement;
+        var answerKey = DailyQuizReward.AnswerKeyFor(input.QuestionId, input.AnsweredAtUtc);
+        if (!root.TryGetProperty("answerKey", out var storedKey) || storedKey.GetString() != answerKey)
+            return null;
+
+        return new QuizSessionRewardDto(
+            root.GetProperty("coins").GetInt32(),
+            root.GetProperty("coinsBalance").GetInt32());
     }
 
     private static async Task<UserQuestionStat> GetOrCreateUserQuestionStatForUpdateAsync(
@@ -1536,7 +1677,8 @@ public static class QuizEndpoints
         bool IsFirstTimeCorrect,
         int AwardedXp,
         int TotalXpAfterAward,
-        QuizAttemptIngestItem? IngestItem);
+        QuizAttemptIngestItem? IngestItem,
+        QuizSessionRewardDto? SessionReward = null);
 
     private sealed record SingleAnswerTransactionResult(
         AnswerAttemptResult? AttemptResult,

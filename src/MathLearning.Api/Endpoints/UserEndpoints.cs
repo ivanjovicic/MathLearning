@@ -53,6 +53,13 @@ public static class UserEndpoints
         {
             string userId = ctx.User.FindFirst("userId")!.Value;
 
+            var todayKey = DailyQuizReward.IdempotencyKeyFor(DateOnly.FromDateTime(DateTime.UtcNow));
+            var dailyQuizRewardEarnedToday = await db.EconomyTransactions
+                .AsNoTracking()
+                .AnyAsync(e => e.UserId == userId &&
+                               e.TransactionType == DailyQuizReward.TransactionType &&
+                               e.IdempotencyKey == todayKey);
+
             var profile = await db.UserProfiles
                 .AsNoTracking()
                 .FirstOrDefaultAsync(p => p.UserId == userId);
@@ -65,7 +72,8 @@ public static class UserEndpoints
                     totalSpent = 0,
                     level = 1,
                     xp = 0,
-                    streak = 0
+                    streak = 0,
+                    dailyQuizReward = new { coins = DailyQuizReward.Coins, earnedToday = dailyQuizRewardEarnedToday }
                 });
 
             }
@@ -77,7 +85,8 @@ public static class UserEndpoints
                 totalSpent = profile.TotalCoinsSpent,
                 level = profile.Level,
                 xp = profile.Xp,
-                streak = profile.Streak
+                streak = profile.Streak,
+                dailyQuizReward = new { coins = DailyQuizReward.Coins, earnedToday = dailyQuizRewardEarnedToday }
             });
         });
         legacyGroup.MapGet("/daily-hints", GetDailyHints);

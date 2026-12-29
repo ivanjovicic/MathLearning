@@ -97,7 +97,7 @@ Owner: `UserEndpoints.cs`
 | GET | `/api/users/search` | Auth | Canonical | Bounded search on nickname only; opted-out pupils excluded; public identity allowlist tested. |
 | GET | `/api/user/profile/{userId}` | Auth | Public-profile read | Privacy allowlist tested. |
 | GET | `/api/users/{userId}/profile` | Auth | Compatibility alias | Profile-by-id alias. |
-| GET | `/api/user/coins` | Auth | Legacy read | Current coin/progress summary. |
+| GET | `/api/user/coins` | Auth | Legacy read | Current coin/progress summary, plus `dailyQuizReward { coins, earnedToday }`. |
 | GET | `/api/user/daily-hints` | Auth | Legacy read | Daily hints alias. |
 | GET | `/api/user/hints/daily` | Auth | Legacy read | Daily hints alias. |
 | GET | `/users/{userId}/settings` | Auth | Canonical settings | Route user must equal auth user. |

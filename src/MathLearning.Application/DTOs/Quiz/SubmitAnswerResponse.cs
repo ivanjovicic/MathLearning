@@ -17,8 +17,16 @@ public record SubmitAnswerResponse(
     /// answers carry it; quiz start and question payloads never do.
     /// </summary>
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    int? CorrectOptionId = null
+    int? CorrectOptionId = null,
+    /// <summary>
+    /// Daily quiz reward. Present only on the answer that completes a classic quiz session and earns that day's
+    /// reward (10 coins, once per UTC day). A replay of that answer returns the same value. Omitted otherwise.
+    /// </summary>
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    QuizSessionRewardDto? SessionReward = null
 );
+
+public record QuizSessionRewardDto(int Coins, int CoinsBalance);
 
 public record IssuedMathVisualDto(
     int SchemaVersion,
