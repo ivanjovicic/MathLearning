@@ -8,7 +8,9 @@ public sealed record PracticeAttemptAnalyticsInput(
     int SubtopicId,
     bool IsCorrect,
     int TimeSpentMs,
-    DateTime AttemptedAtUtc);
+    DateTime AttemptedAtUtc,
+    // Unique per settled practice answer (quiz_attempt.attempt_key has a unique index).
+    string AttemptKey);
 
 public interface IPracticeAnalyticsUpdater
 {

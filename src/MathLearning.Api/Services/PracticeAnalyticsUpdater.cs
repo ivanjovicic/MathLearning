@@ -30,6 +30,7 @@ public sealed class PracticeAnalyticsUpdater : IPracticeAnalyticsUpdater
         _db.QuizAttempts.Add(new QuizAttempt
         {
             Id = Guid.NewGuid(),
+            AttemptKey = attempt.AttemptKey,
             UserId = analyticsUserId,
             QuizId = attempt.SessionId,
             QuestionId = attempt.QuestionId,

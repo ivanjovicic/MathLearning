@@ -9,12 +9,14 @@ using MathLearning.Application.Services;
 using MathLearning.Domain.Entities;
 using MathLearning.Domain.Events;
 using MathLearning.Infrastructure.Persistance;
+using MathLearning.Infrastructure.Services.AntiCheat;
 using MathLearning.Infrastructure.Services.Idempotency;
 using MathLearning.Tests.Helpers;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.Caching.Memory;
+using Microsoft.Extensions.Options;
 using Microsoft.Extensions.Logging.Abstractions;
 
 namespace MathLearning.Tests.Idempotency;
@@ -148,7 +150,7 @@ public sealed class PracticeSessionIdempotencyTests
         var replaySut = BuildService(replayDb, scheduler);
         var wrongOption = await GetWrongOptionIdAsync(replayDb, questionId);
 
-        var conflict = await Assert.ThrowsAsync<InvalidOperationException>(() =>
+        var conflict = await Assert.ThrowsAsync<PracticeSessionConflictException>(() =>
             replaySut.SubmitAnswerAsync(
                 "1",
                 sessionId,
@@ -491,6 +493,51 @@ public sealed class PracticeSessionIdempotencyTests
     }
 
     [Fact]
+    public async Task SubmitAnswerAsync_RealAntiCheatOnPostgres_SecondAnswerAfterNextQuestionSettles()
+    {
+        await using var database = await PostgresTestDatabase.CreateAsync();
+        await database.MigrateApiAsync();
+        await database.SeedApiAsync();
+
+        var scheduler = new FakeWeaknessScheduler();
+        Guid sessionId;
+        SubmitPracticeAnswerResponse first;
+
+        await using (var db = new ApiDbContext(database.CreateApiOptions()))
+        {
+            var sut = BuildService(db, scheduler, CreateRealAntiCheat(db));
+            var start = await sut.StartSessionAsync(
+                "1",
+                new StartPracticeSessionRequest(null, "fractions_basics", 1, 1, 2, "medium"),
+                CancellationToken.None);
+
+            Assert.NotNull(start.Question);
+            sessionId = start.SessionId;
+            var questionId = start.Question!.Id;
+            var correctOption = await GetCorrectOptionIdAsync(db, questionId);
+            first = await sut.SubmitAnswerAsync(
+                "1",
+                sessionId,
+                new SubmitPracticeAnswerRequest(questionId, correctOption.ToString(), 12000),
+                CancellationToken.None);
+        }
+
+        Assert.NotNull(first.NextQuestion);
+        var nextQuestionId = first.NextQuestion!.Id;
+
+        await using var secondDb = new ApiDbContext(database.CreateApiOptions());
+        var secondSut = BuildService(secondDb, scheduler, CreateRealAntiCheat(secondDb));
+        var nextCorrectOption = await GetCorrectOptionIdAsync(secondDb, nextQuestionId);
+        var second = await secondSut.SubmitAnswerAsync(
+            "1",
+            sessionId,
+            new SubmitPracticeAnswerRequest(nextQuestionId, nextCorrectOption.ToString(), 12000),
+            CancellationToken.None);
+
+        Assert.True(second.IsCorrect);
+    }
+
+    [Fact]
     public async Task SubmitAnswerAsync_CancellationBeforeCommit_RollsBackAllMutations()
     {
         await using var database = await SqliteFileTestDatabase.CreateAsync();
@@ -541,7 +588,8 @@ public sealed class PracticeSessionIdempotencyTests
 
     private static PracticeSessionService BuildService(
         ApiDbContext db,
-        IWeaknessAnalysisScheduler scheduler)
+        IWeaknessAnalysisScheduler scheduler,
+        IAnswerPatternAntiCheatService? antiCheat = null)
     {
         var bkt = new BktService(new MemoryCache(new MemoryCacheOptions()));
         var selector = new DeterministicQuestionSelector(db);
@@ -556,8 +604,18 @@ public sealed class PracticeSessionIdempotencyTests
             bkt,
             analyticsUpdater,
             adaptiveAnalytics,
-            new NoOpAnswerPatternAntiCheatService(),
+            antiCheat ?? new NoOpAnswerPatternAntiCheatService(),
             NullLogger<PracticeSessionService>.Instance);
+    }
+
+    // The real anti-cheat service, as registered in production (the NoOp above hid the P0 bug).
+    private static AnswerPatternAntiCheatService CreateRealAntiCheat(ApiDbContext db)
+    {
+        return new AnswerPatternAntiCheatService(
+            db,
+            Options.Create(new AntiCheatOptions()),
+            new AntiCheatMlPromptBuilder(),
+            NullLogger<AnswerPatternAntiCheatService>.Instance);
     }
 
     private static PracticeBackgroundJobs CreatePracticeBackgroundJobs(

@@ -194,7 +194,7 @@ public sealed class PracticeSessionService : IPracticeSessionService
             throw new KeyNotFoundException("Practice session was not found.");
 
         if (!string.Equals(session.Status, PracticeSessionStatuses.Active, StringComparison.Ordinal))
-            throw new InvalidOperationException("Practice session is not active.");
+            throw new PracticeSessionConflictException("Practice session is not active.");
 
         var latestMatchingItem = await _db.PracticeSessionItems
             .AsNoTracking()
@@ -203,7 +203,7 @@ public sealed class PracticeSessionService : IPracticeSessionService
             .FirstOrDefaultAsync(ct);
 
         if (latestMatchingItem is null)
-            throw new InvalidOperationException("Question does not belong to the current session state.");
+            throw new PracticeSessionConflictException("Question does not belong to the current session state.");
 
         if (latestMatchingItem.AnsweredAt is not null)
             return BuildAnswerReplayResult(latestMatchingItem, replayFingerprint);
@@ -309,7 +309,8 @@ public sealed class PracticeSessionService : IPracticeSessionService
                 SubtopicId: settledItem.SubtopicId,
                 IsCorrect: isCorrect,
                 TimeSpentMs: normalizedTimeSpentMs,
-                AttemptedAtUtc: nowUtc),
+                AttemptedAtUtc: nowUtc,
+                AttemptKey: $"practice:{sessionId:N}:{settledItem.Id}"),
             ct);
 
         await _antiCheatService.EvaluateAndTrackAsync(
@@ -350,7 +351,7 @@ public sealed class PracticeSessionService : IPracticeSessionService
         catch (DbUpdateConcurrencyException ex)
         {
             var entityTypes = string.Join(", ", ex.Entries.Select(x => x.Metadata.ClrType.Name));
-            throw new InvalidOperationException(
+            throw new PracticeSessionConflictException(
                 $"Practice session persistence conflict. Entities: {entityTypes}",
                 ex);
         }
@@ -429,7 +430,7 @@ public sealed class PracticeSessionService : IPracticeSessionService
             if (!string.Equals(replaySession.Status, PracticeSessionStatuses.Completed, StringComparison.Ordinal) ||
                 string.IsNullOrWhiteSpace(replaySession.CompletionResponseJson))
             {
-                throw new InvalidOperationException("Practice session is not active.");
+                throw new PracticeSessionConflictException("Practice session is not active.");
             }
 
             return DeserializeCompletePracticeSessionResponse(replaySession.CompletionResponseJson);
@@ -521,7 +522,7 @@ public sealed class PracticeSessionService : IPracticeSessionService
         string replayFingerprint)
     {
         if (!string.Equals(item.SubmissionFingerprintJson, replayFingerprint, StringComparison.Ordinal))
-            throw new InvalidOperationException("Practice session item was already answered with a different payload.");
+            throw new PracticeSessionConflictException("Practice session item was already answered with a different payload.");
 
         if (string.IsNullOrWhiteSpace(item.SettledResponseJson))
             throw new InvalidOperationException("Practice session replay payload is missing.");
