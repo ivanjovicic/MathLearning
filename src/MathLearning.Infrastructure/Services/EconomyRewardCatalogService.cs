@@ -384,7 +384,8 @@ public sealed class EconomyRewardCatalogService : IEconomyRewardCatalogService
         return obj[propertyName] is JsonValue node && node.TryGetValue<int>(out value);
     }
 
-    // A daily reward id must name a real UTC day that is today or yesterday. Future days and older days are refused.
+    // A daily reward id must name a real date from yesterday to tomorrow (UTC). The app sends the phone's local
+    // date, which can be one day ahead of UTC just after midnight. Older and later dates are refused.
     private static bool IsAllowedDailyRewardId(string rewardId, DateOnly utcToday)
     {
         var match = DailyRewardIdFormat.Match(rewardId);
@@ -399,7 +400,7 @@ public sealed class EconomyRewardCatalogService : IEconomyRewardCatalogService
             return false;
         }
 
-        return day == utcToday || day == utcToday.AddDays(-1);
+        return day >= utcToday.AddDays(-1) && day <= utcToday.AddDays(1);
     }
 
     private static string InferRewardType(string rewardId)

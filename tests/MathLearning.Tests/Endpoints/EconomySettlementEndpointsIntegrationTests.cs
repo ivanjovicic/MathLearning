@@ -264,8 +264,8 @@ public sealed class EconomySettlementEndpointsIntegrationTests : IClassFixture<C
 
     [Theory]
     [InlineData(-2)]
-    [InlineData(1)]
-    public async Task RewardClaim_DailyDateOutsideTodayAndYesterday_IsRejectedWithoutMutation(int dayOffset)
+    [InlineData(2)]
+    public async Task RewardClaim_DailyDateOutsideYesterdayTodayTomorrow_IsRejectedWithoutMutation(int dayOffset)
     {
         var userId = $"user-reward-daily-window-{Guid.NewGuid():N}";
         await EnsureUserAsync(userId, coins: 30, xp: 5);
@@ -291,8 +291,8 @@ public sealed class EconomySettlementEndpointsIntegrationTests : IClassFixture<C
 
     [Theory]
     [InlineData(-2)]
-    [InlineData(1)]
-    public async Task RewardPreview_DailyDateOutsideTodayAndYesterday_IsNotEligible(int dayOffset)
+    [InlineData(2)]
+    public async Task RewardPreview_DailyDateOutsideYesterdayTodayTomorrow_IsNotEligible(int dayOffset)
     {
         var userId = $"user-reward-daily-window-preview-{Guid.NewGuid():N}";
         await EnsureUserAsync(userId, coins: 30, xp: 5);
@@ -319,6 +319,26 @@ public sealed class EconomySettlementEndpointsIntegrationTests : IClassFixture<C
         {
             idempotencyKey = "reward-daily-yesterday-1",
             rewardId = $"daily:{DailyRewardDates.KeyOffsetFromToday(-1)}",
+            rewardType = "daily"
+        });
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+
+        var payload = await response.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.False(payload.GetProperty("alreadyClaimed").GetBoolean());
+    }
+
+    [Fact]
+    public async Task RewardClaim_DailyTomorrow_IsAccepted()
+    {
+        // The app sends the phone's local date, which is one day ahead of UTC just after midnight in Serbia.
+        var userId = $"user-reward-daily-tomorrow-{Guid.NewGuid():N}";
+        await EnsureUserAsync(userId, coins: 30, xp: 5);
+        await EnsureRewardCatalogSeededAsync();
+
+        var response = await PostAsUserAsync(userId, "/api/economy/rewards/claim", new
+        {
+            idempotencyKey = "reward-daily-tomorrow-1",
+            rewardId = $"daily:{DailyRewardDates.KeyOffsetFromToday(1)}",
             rewardType = "daily"
         });
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);

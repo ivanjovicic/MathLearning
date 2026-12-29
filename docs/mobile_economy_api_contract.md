@@ -121,7 +121,7 @@ Success responses include authoritative `success`, `alreadyClaimed`, `coins`, `x
 
 Initial server-side reward catalog:
 - `daily:<dayKey>` -> fixed daily reward of `20` coins and `15` xp (e.g., `daily:2026-05-20`).
-  `dayKey` must be a real calendar date in `yyyy-MM-dd` form (lowercase `daily:` prefix, ASCII digits) naming today or yesterday in UTC. Any other `daily:` id (a non-date slug, another day, a future day, a different case) is `unknown_reward` (`409`) on claim and `isEligible = false` on preview. One UTC day maps to one reward key, so one claim per day.
+  `dayKey` must be a real calendar date in `yyyy-MM-dd` form (lowercase `daily:` prefix, ASCII digits) from yesterday through tomorrow in UTC. The app sends the phone's local date, which can be one day ahead of UTC just after midnight. Any other `daily:` id (a non-date slug, an older or later day, a different case) is `unknown_reward` (`409`) on claim and `isEligible = false` on preview. One UTC day maps to one reward key, so one claim per day.
 - `level:{n}` -> eligible only when server-side `profile.Level >= n`; grants `n * 10` coins, minimum `10`, and `0` xp.
 - `streak:{n}` -> eligible only when server-side `profile.Streak >= n`; grants `n * 5` coins, clamped to `10..500`, and `0` xp.
 - `generic:onboarding_bonus` -> `50` coins, `0` xp.

@@ -2,7 +2,7 @@ using System.Globalization;
 
 namespace MathLearning.Tests.Helpers;
 
-// Daily reward ids name one UTC day ("daily:<yyyy-MM-dd>"). The server accepts only today and yesterday (UTC).
+// Daily reward ids name one date ("daily:<yyyy-MM-dd>"). The server accepts yesterday, today and tomorrow (UTC).
 public static class DailyRewardDates
 {
     public static string Today => KeyOffsetFromToday(0);
