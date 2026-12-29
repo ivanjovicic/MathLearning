@@ -138,7 +138,7 @@ public sealed class EconomyOperationIdIdempotencyTests : IClassFixture<CustomWeb
         {
             operationId,
             idempotencyKey,
-            rewardId = "daily:op-id-test",
+            rewardId = $"daily:{DailyRewardDates.Today}",
             rewardType = "daily",
             coins = 1,
             xp = 1
@@ -152,7 +152,7 @@ public sealed class EconomyOperationIdIdempotencyTests : IClassFixture<CustomWeb
         {
             operationId,
             idempotencyKey,
-            rewardId = "daily:op-id-test",
+            rewardId = $"daily:{DailyRewardDates.Today}",
             rewardType = "daily",
             coins = 1,
             xp = 1
@@ -165,7 +165,7 @@ public sealed class EconomyOperationIdIdempotencyTests : IClassFixture<CustomWeb
         {
             operationId,
             idempotencyKey,
-            rewardId = "daily:op-id-test",
+            rewardId = $"daily:{DailyRewardDates.Today}",
             rewardType = "daily",
             coins = 99,
             xp = 1

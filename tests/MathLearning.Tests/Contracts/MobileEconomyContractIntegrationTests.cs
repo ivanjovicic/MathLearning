@@ -58,7 +58,7 @@ public sealed class MobileEconomyContractIntegrationTests : IClassFixture<Custom
         await EnsureUserAsync(userId, coins: 20, xp: 0);
         await EnsureRewardCatalogSeededAsync();
 
-        const string dayKey = "2026-05-20";
+        var dayKey = DailyRewardDates.Today;
         var idempotencyKey = $"reward:daily:{userId}:{dayKey}";
 
         var first = await PostAsUserAsync(

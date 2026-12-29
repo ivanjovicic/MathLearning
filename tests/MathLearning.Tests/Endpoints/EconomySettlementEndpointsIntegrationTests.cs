@@ -158,7 +158,7 @@ public sealed class EconomySettlementEndpointsIntegrationTests : IClassFixture<C
         var first = await PostAsUserAsync(userId, "/api/economy/rewards/claim", new
         {
             idempotencyKey = "reward-key-1",
-            rewardId = "daily:lesson-complete",
+            rewardId = $"daily:{DailyRewardDates.Today}",
             rewardType = "daily",
             coins = 999999,
             xp = 999999
@@ -209,7 +209,7 @@ public sealed class EconomySettlementEndpointsIntegrationTests : IClassFixture<C
         var response = await PostAsUserAsync(userId, "/api/economy/rewards/claim", new
         {
             idempotencyKey = "reward-daily-date-1",
-            rewardId = "daily:2026-05-20",
+            rewardId = $"daily:{DailyRewardDates.Today}",
             rewardType = "daily",
             coins = 999999,
             xp = 999999
@@ -237,7 +237,7 @@ public sealed class EconomySettlementEndpointsIntegrationTests : IClassFixture<C
         var first = await PostAsUserAsync(userId, "/api/economy/rewards/claim", new
         {
             idempotencyKey = "reward-daily-date-dup-1",
-            rewardId = "daily:2026-05-21",
+            rewardId = $"daily:{DailyRewardDates.Today}",
             rewardType = "daily",
             coins = 1,
             xp = 1
@@ -247,7 +247,7 @@ public sealed class EconomySettlementEndpointsIntegrationTests : IClassFixture<C
         var duplicate = await PostAsUserAsync(userId, "/api/economy/rewards/claim", new
         {
             idempotencyKey = "reward-daily-date-dup-2",
-            rewardId = "daily:2026-05-21",
+            rewardId = $"daily:{DailyRewardDates.Today}",
             rewardType = "daily",
             coins = 999999,
             xp = 999999
@@ -260,6 +260,109 @@ public sealed class EconomySettlementEndpointsIntegrationTests : IClassFixture<C
         var economy = await GetEconomyAsync(userId);
         Assert.Equal(50, economy.Coins);
         Assert.Equal(20, economy.Xp);
+    }
+
+    [Theory]
+    [InlineData(-2)]
+    [InlineData(1)]
+    public async Task RewardClaim_DailyDateOutsideTodayAndYesterday_IsRejectedWithoutMutation(int dayOffset)
+    {
+        var userId = $"user-reward-daily-window-{Guid.NewGuid():N}";
+        await EnsureUserAsync(userId, coins: 30, xp: 5);
+        await EnsureRewardCatalogSeededAsync();
+
+        var response = await PostAsUserAsync(userId, "/api/economy/rewards/claim", new
+        {
+            idempotencyKey = $"reward-daily-window-{dayOffset}",
+            rewardId = $"daily:{DailyRewardDates.KeyOffsetFromToday(dayOffset)}",
+            rewardType = "daily",
+            coins = 999999,
+            xp = 999999
+        });
+        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+
+        var payload = await response.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Equal("unknown_reward", payload.GetProperty("errorCode").GetString());
+
+        var economy = await GetEconomyAsync(userId);
+        Assert.Equal(30, economy.Coins);
+        Assert.Equal(5, economy.Xp);
+    }
+
+    [Theory]
+    [InlineData(-2)]
+    [InlineData(1)]
+    public async Task RewardPreview_DailyDateOutsideTodayAndYesterday_IsNotEligible(int dayOffset)
+    {
+        var userId = $"user-reward-daily-window-preview-{Guid.NewGuid():N}";
+        await EnsureUserAsync(userId, coins: 30, xp: 5);
+        await EnsureRewardCatalogSeededAsync();
+
+        var response = await GetAsUserAsync(
+            userId,
+            $"/api/economy/rewards/preview?rewardId=daily:{DailyRewardDates.KeyOffsetFromToday(dayOffset)}&rewardType=daily");
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+
+        var preview = (await response.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("preview");
+        Assert.False(preview.GetProperty("isEligible").GetBoolean());
+        Assert.Equal(0, preview.GetProperty("displayCoins").GetInt32());
+    }
+
+    [Fact]
+    public async Task RewardClaim_DailyYesterday_IsAccepted()
+    {
+        var userId = $"user-reward-daily-yesterday-{Guid.NewGuid():N}";
+        await EnsureUserAsync(userId, coins: 30, xp: 5);
+        await EnsureRewardCatalogSeededAsync();
+
+        var response = await PostAsUserAsync(userId, "/api/economy/rewards/claim", new
+        {
+            idempotencyKey = "reward-daily-yesterday-1",
+            rewardId = $"daily:{DailyRewardDates.KeyOffsetFromToday(-1)}",
+            rewardType = "daily"
+        });
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+
+        var payload = await response.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.False(payload.GetProperty("alreadyClaimed").GetBoolean());
+    }
+
+    [Fact]
+    public async Task RewardClaim_DailyIdNotInStrictDateFormat_IsRejectedWithoutMutation()
+    {
+        var userId = $"user-reward-daily-format-{Guid.NewGuid():N}";
+        await EnsureUserAsync(userId, coins: 30, xp: 5);
+        await EnsureRewardCatalogSeededAsync();
+
+        var today = DailyRewardDates.Today;
+        var candidates = new[]
+        {
+            "daily:lesson-complete",
+            $"DAILY:{today}",
+            $"Daily:{today}",
+            $"daily:{today}-extra",
+            $"daily:{today.Replace('-', '/')}",
+            $"daily:{today[..7]}"
+        };
+
+        for (var index = 0; index < candidates.Length; index++)
+        {
+            var response = await PostAsUserAsync(userId, "/api/economy/rewards/claim", new
+            {
+                idempotencyKey = $"reward-daily-format-{index}",
+                rewardId = candidates[index],
+                rewardType = "daily",
+                coins = 999999,
+                xp = 999999
+            });
+            Assert.True(
+                response.StatusCode is HttpStatusCode.Conflict or HttpStatusCode.BadRequest,
+                $"'{candidates[index]}' was not rejected: {response.StatusCode}");
+        }
+
+        var economy = await GetEconomyAsync(userId);
+        Assert.Equal(30, economy.Coins);
+        Assert.Equal(5, economy.Xp);
     }
 
     [Fact]
@@ -298,7 +401,7 @@ public sealed class EconomySettlementEndpointsIntegrationTests : IClassFixture<C
         var first = await PostAsUserAsync(userId, "/api/economy/rewards/claim", new
         {
             idempotencyKey = "reward-retry-1",
-            rewardId = "daily:retryable",
+            rewardId = $"daily:{DailyRewardDates.Today}",
             rewardType = "daily",
             coins = 500,
             xp = 500
@@ -308,7 +411,7 @@ public sealed class EconomySettlementEndpointsIntegrationTests : IClassFixture<C
         var retry = await PostAsUserAsync(userId, "/api/economy/rewards/claim", new
         {
             idempotencyKey = "reward-retry-1",
-            rewardId = "daily:retryable",
+            rewardId = $"daily:{DailyRewardDates.Today}",
             rewardType = "daily",
             coins = 500,
             xp = 500
@@ -333,7 +436,7 @@ public sealed class EconomySettlementEndpointsIntegrationTests : IClassFixture<C
         var first = await PostAsUserAsync(userId, "/api/economy/rewards/claim", new
         {
             idempotencyKey = "reward-conflict-1",
-            rewardId = "daily:conflict",
+            rewardId = $"daily:{DailyRewardDates.Today}",
             rewardType = "daily",
             coins = 10,
             xp = 10
@@ -343,7 +446,7 @@ public sealed class EconomySettlementEndpointsIntegrationTests : IClassFixture<C
         var conflict = await PostAsUserAsync(userId, "/api/economy/rewards/claim", new
         {
             idempotencyKey = "reward-conflict-1",
-            rewardId = "daily:conflict",
+            rewardId = $"daily:{DailyRewardDates.Today}",
             rewardType = "daily",
             coins = 20,
             xp = 10
@@ -403,7 +506,7 @@ public sealed class EconomySettlementEndpointsIntegrationTests : IClassFixture<C
         var first = await PostAsUserAsync(userId, "/api/economy/rewards/claim", new
         {
             idempotencyKey = "reward-dup-1",
-            rewardId = "daily:duplicate-guard",
+            rewardId = $"daily:{DailyRewardDates.Today}",
             rewardType = "daily",
             coins = 1,
             xp = 1
@@ -413,7 +516,7 @@ public sealed class EconomySettlementEndpointsIntegrationTests : IClassFixture<C
         var duplicateRewardId = await PostAsUserAsync(userId, "/api/economy/rewards/claim", new
         {
             idempotencyKey = "reward-dup-2",
-            rewardId = "daily:duplicate-guard",
+            rewardId = $"daily:{DailyRewardDates.Today}",
             rewardType = "daily",
             coins = 999999,
             xp = 999999

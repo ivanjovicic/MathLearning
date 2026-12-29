@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using MathLearning.Application.Services;
@@ -9,6 +10,11 @@ namespace MathLearning.Infrastructure.Services;
 
 public sealed class EconomyRewardCatalogService : IEconomyRewardCatalogService
 {
+    // Strict on purpose: lowercase prefix and ASCII digits only, so one UTC day maps to exactly one reward key.
+    private static readonly Regex DailyRewardIdFormat = new(
+        @"\Adaily:(?<day>[0-9]{4}-[0-9]{2}-[0-9]{2})\z",
+        RegexOptions.CultureInvariant);
+
     private readonly ApiDbContext db;
 
     public EconomyRewardCatalogService(ApiDbContext db)
@@ -39,6 +45,12 @@ public sealed class EconomyRewardCatalogService : IEconomyRewardCatalogService
 
         if (string.IsNullOrWhiteSpace(effectiveRewardType))
             return null;
+
+        if (string.Equals(effectiveRewardType, "daily", StringComparison.Ordinal) &&
+            !IsAllowedDailyRewardId(normalizedRewardId, DateOnly.FromDateTime(DateTime.UtcNow)))
+        {
+            return null;
+        }
 
         var definitions = await db.EconomyRewardDefinitions
             .AsNoTracking()
@@ -370,6 +382,24 @@ public sealed class EconomyRewardCatalogService : IEconomyRewardCatalogService
     {
         value = 0;
         return obj[propertyName] is JsonValue node && node.TryGetValue<int>(out value);
+    }
+
+    // A daily reward id must name a real UTC day that is today or yesterday. Future days and older days are refused.
+    private static bool IsAllowedDailyRewardId(string rewardId, DateOnly utcToday)
+    {
+        var match = DailyRewardIdFormat.Match(rewardId);
+        if (!match.Success ||
+            !DateOnly.TryParseExact(
+                match.Groups["day"].Value,
+                "yyyy-MM-dd",
+                CultureInfo.InvariantCulture,
+                DateTimeStyles.None,
+                out var day))
+        {
+            return false;
+        }
+
+        return day == utcToday || day == utcToday.AddDays(-1);
     }
 
     private static string InferRewardType(string rewardId)
