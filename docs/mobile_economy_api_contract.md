@@ -120,7 +120,7 @@ The initial catalog is persisted server-side in `economy_reward_definitions` as 
 Success responses include authoritative `success`, `alreadyClaimed`, `coins`, `xp`, `reward { coins, xp }`, `errorCode`, and `message`.
 
 Initial server-side reward catalog:
-- `daily:<dayKey>` -> fixed daily reward of `20` coins and `15` xp (e.g., `daily:2026-05-20`).
+- `daily:<dayKey>` -> fixed daily reward of `10` coins and `15` xp (e.g., `daily:2026-05-20`).
   `dayKey` must be a real calendar date in `yyyy-MM-dd` form (lowercase `daily:` prefix, ASCII digits) from yesterday through tomorrow in UTC. The app sends the phone's local date, which can be one day ahead of UTC just after midnight. Any other `daily:` id (a non-date slug, an older or later day, a different case) is `unknown_reward` (`409`) on claim and `isEligible = false` on preview. One UTC day maps to one reward key, so one claim per day.
 
 The daily quiz reward (10 coins for completing a classic quiz session, once per UTC day) is not a `daily:` id and is never claimed. It is granted by the quiz answer; see `docs/mobile_api_contract.md`, "Daily quiz reward".

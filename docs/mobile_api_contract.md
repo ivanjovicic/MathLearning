@@ -278,11 +278,13 @@ Quiz start and question payloads never carry it.
 
 #### Daily quiz reward
 
-The answer that completes a classic quiz session earns the daily quiz reward: 10
+The answer that completes a classic quiz session earns the daily quiz reward: 20
 coins and no XP, once per user per UTC day, whatever the score. A session is
-complete when every question it issued has an answer. The grant is made in the
-answer transaction, so an offline last answer counts too. The client never claims
-it. It is separate from the `daily:<yyyy-MM-dd>` chest (20 coins, 15 XP).
+complete when every question it issued has an answer. The session must have at
+least 5 questions; a shorter quiz earns nothing and leaves the day's reward for the
+next qualifying quiz. The grant is made in the answer transaction, so an offline
+last answer counts too. The client never claims it. It is separate from the
+`daily:<yyyy-MM-dd>` chest (10 coins, 15 XP).
 
 - `POST /api/quiz/answer` returns `sessionReward: { coins, coinsBalance }` only on
   the answer that completes a session and earns the reward. The field is omitted

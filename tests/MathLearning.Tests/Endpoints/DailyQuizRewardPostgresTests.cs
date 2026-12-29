@@ -11,11 +11,12 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace MathLearning.Tests.Endpoints;
 
-// The answer that completes a classic quiz session earns 10 coins, once per user per UTC day.
+// The answer that completes a classic quiz session of at least 5 questions earns 20 coins, once per user per UTC day.
 // The grant lives in the shared answer path, so live, offline and batch answers all count.
 public sealed class DailyQuizRewardPostgresTests
 {
-    private const int RewardCoins = 10;
+    private const int RewardCoins = 20;
+    private const int MinimumQuizQuestions = 5;
 
     // The profile default is 100 coins (ApiDbContext HasDefaultValue), and EF omits a zero on insert, so the
     // test uses a non-default starting balance and asserts deltas from it.
@@ -23,7 +24,7 @@ public sealed class DailyQuizRewardPostgresTests
 
     [PostgresProviderFact]
     [Trait("Category", "PostgresProvider")]
-    public async Task NinthAnswer_GrantsNothing_TenthAnswer_GrantsTen()
+    public async Task NinthAnswer_GrantsNothing_TenthAnswer_GrantsReward()
     {
         var userId = NewUserId();
         var database = await PostgresTestDatabase.CreateAsync();
@@ -53,7 +54,7 @@ public sealed class DailyQuizRewardPostgresTests
 
     [PostgresProviderFact]
     [Trait("Category", "PostgresProvider")]
-    public async Task AllWrongAnswers_StillGrantTen()
+    public async Task AllWrongAnswers_StillGrantReward()
     {
         var userId = NewUserId();
         var database = await PostgresTestDatabase.CreateAsync();
@@ -82,13 +83,15 @@ public sealed class DailyQuizRewardPostgresTests
         await using var factory = new PostgresWebApplicationFactory<Program>(database);
         using var client = factory.CreateClient();
         await EnsureUserAsync(factory, userId);
-        var firstSession = await CreateSessionAsync(factory, userId, [1]);
-        var secondSession = await CreateSessionAsync(factory, userId, [2]);
+        var firstQuestionIds = Enumerable.Range(1, MinimumQuizQuestions).ToArray();
+        var secondQuestionIds = Enumerable.Range(MinimumQuizQuestions + 1, MinimumQuizQuestions).ToArray();
+        var firstSession = await CreateSessionAsync(factory, userId, firstQuestionIds);
+        var secondSession = await CreateSessionAsync(factory, userId, secondQuestionIds);
 
-        var first = await AnswerCorrectlyAsync(factory, client, userId, firstSession, 1);
+        var first = await AnswerAllAsync(factory, client, userId, firstSession, firstQuestionIds);
         Assert.Equal(RewardCoins, first.GetProperty("sessionReward").GetProperty("coins").GetInt32());
 
-        var second = await AnswerCorrectlyAsync(factory, client, userId, secondSession, 2);
+        var second = await AnswerAllAsync(factory, client, userId, secondSession, secondQuestionIds);
         Assert.False(second.TryGetProperty("sessionReward", out _));
 
         Assert.Equal(StartingCoins + RewardCoins, (await ReadCoinsAsync(factory, userId)).Coins);
@@ -104,13 +107,15 @@ public sealed class DailyQuizRewardPostgresTests
         await using var factory = new PostgresWebApplicationFactory<Program>(database);
         using var client = factory.CreateClient();
         await EnsureUserAsync(factory, userId);
-        var sessionId = await CreateSessionAsync(factory, userId, [1]);
-        var correctOptionId = await ReadCorrectOptionIdAsync(factory, 1);
+        var questionIds = Enumerable.Range(1, MinimumQuizQuestions).ToArray();
+        var sessionId = await CreateSessionAsync(factory, userId, questionIds);
+        await AnswerAllAsync(factory, client, userId, sessionId, questionIds.Take(MinimumQuizQuestions - 1).ToArray());
+        var correctOptionId = await ReadCorrectOptionIdAsync(factory, MinimumQuizQuestions);
         var key = $"daily-quiz-reward-replay-{Guid.NewGuid():N}";
         var payload = new
         {
             sessionId = sessionId.ToString(),
-            questionId = 1,
+            questionId = MinimumQuizQuestions,
             answer = correctOptionId.ToString(),
             timeSpentSeconds = 5,
             operationId = key,
@@ -138,9 +143,11 @@ public sealed class DailyQuizRewardPostgresTests
         await using var factory = new PostgresWebApplicationFactory<Program>(database);
         using var client = factory.CreateClient();
         await EnsureUserAsync(factory, userId);
-        var sessionId = await CreateSessionAsync(factory, userId, [1]);
-        var correctOptionId = await ReadCorrectOptionIdAsync(factory, 1);
-        var payload = BuildOfflinePayload(sessionId, 1, correctOptionId.ToString(), DateTime.UtcNow.AddMinutes(-5));
+        var questionIds = Enumerable.Range(1, MinimumQuizQuestions).ToArray();
+        var sessionId = await CreateSessionAsync(factory, userId, questionIds);
+        await AnswerAllAsync(factory, client, userId, sessionId, questionIds.Take(MinimumQuizQuestions - 1).ToArray());
+        var correctOptionId = await ReadCorrectOptionIdAsync(factory, MinimumQuizQuestions);
+        var payload = BuildOfflinePayload(sessionId, MinimumQuizQuestions, correctOptionId.ToString(), DateTime.UtcNow.AddMinutes(-5));
 
         var first = await SendOfflineAsync(client, userId, payload);
         Assert.Equal(HttpStatusCode.OK, first.StatusCode);
@@ -187,12 +194,14 @@ public sealed class DailyQuizRewardPostgresTests
         await using var factory = new PostgresWebApplicationFactory<Program>(database);
         using var client = factory.CreateClient();
         await EnsureUserAsync(factory, userId);
-        var sessionId = await CreateSessionAsync(factory, userId, [1]);
-        var correctOptionId = await ReadCorrectOptionIdAsync(factory, 1);
+        var questionIds = Enumerable.Range(1, MinimumQuizQuestions).ToArray();
+        var sessionId = await CreateSessionAsync(factory, userId, questionIds);
+        await AnswerAllAsync(factory, client, userId, sessionId, questionIds.Take(MinimumQuizQuestions - 1).ToArray());
+        var correctOptionId = await ReadCorrectOptionIdAsync(factory, MinimumQuizQuestions);
         // Offline submits carry no ledger row, so this checks the reward rule itself. Identical keyed live
         // requests racing on the idempotency ledger return INTERNAL_ERROR on the current code; that is a
         // separate, pre-existing defect and is not covered here.
-        var payload = BuildOfflinePayload(sessionId, 1, correctOptionId.ToString(), DateTime.UtcNow.AddMinutes(-5));
+        var payload = BuildOfflinePayload(sessionId, MinimumQuizQuestions, correctOptionId.ToString(), DateTime.UtcNow.AddMinutes(-5));
 
         var responses = await Task.WhenAll(
                 SendOfflineAsync(client, userId, payload),
@@ -243,8 +252,9 @@ public sealed class DailyQuizRewardPostgresTests
         await EnsureUserAsync(factory, userId);
         await InsertYesterdayRewardRowAsync(factory, userId);
 
-        var sessionId = await CreateSessionAsync(factory, userId, [1]);
-        var body = await AnswerCorrectlyAsync(factory, client, userId, sessionId, 1);
+        var questionIds = Enumerable.Range(1, MinimumQuizQuestions).ToArray();
+        var sessionId = await CreateSessionAsync(factory, userId, questionIds);
+        var body = await AnswerAllAsync(factory, client, userId, sessionId, questionIds);
 
         Assert.Equal(RewardCoins, body.GetProperty("sessionReward").GetProperty("coins").GetInt32());
         Assert.Equal(1, await CountTodayRewardRowsAsync(factory, userId));
@@ -264,14 +274,57 @@ public sealed class DailyQuizRewardPostgresTests
         Assert.Equal(RewardCoins, before.GetProperty("dailyQuizReward").GetProperty("coins").GetInt32());
         Assert.False(before.GetProperty("dailyQuizReward").GetProperty("earnedToday").GetBoolean());
 
-        var sessionId = await CreateSessionAsync(factory, userId, [1]);
-        await AnswerCorrectlyAsync(factory, client, userId, sessionId, 1);
+        var questionIds = Enumerable.Range(1, MinimumQuizQuestions).ToArray();
+        var sessionId = await CreateSessionAsync(factory, userId, questionIds);
+        await AnswerAllAsync(factory, client, userId, sessionId, questionIds);
 
         var after = await ReadCoinsEndpointAsync(client, userId);
         Assert.True(after.GetProperty("dailyQuizReward").GetProperty("earnedToday").GetBoolean());
     }
 
+    [PostgresProviderFact]
+    [Trait("Category", "PostgresProvider")]
+    public async Task QuizOfFewerThanFiveAnswers_GrantsNothing_AndLeavesTheDayOpen()
+    {
+        var userId = NewUserId();
+        var database = await PostgresTestDatabase.CreateAsync();
+        await using var factory = new PostgresWebApplicationFactory<Program>(database);
+        using var client = factory.CreateClient();
+        await EnsureUserAsync(factory, userId);
+
+        var shortQuestionIds = Enumerable.Range(1, MinimumQuizQuestions - 1).ToArray();
+        var shortSession = await CreateSessionAsync(factory, userId, shortQuestionIds);
+        var shortLast = await AnswerAllAsync(factory, client, userId, shortSession, shortQuestionIds);
+        Assert.False(shortLast.TryGetProperty("sessionReward", out _));
+        Assert.Equal(0, await CountTodayRewardRowsAsync(factory, userId));
+        Assert.Equal(StartingCoins, (await ReadCoinsAsync(factory, userId)).Coins);
+
+        var fullQuestionIds = Enumerable.Range(MinimumQuizQuestions, MinimumQuizQuestions).ToArray();
+        var fullSession = await CreateSessionAsync(factory, userId, fullQuestionIds);
+        var fullLast = await AnswerAllAsync(factory, client, userId, fullSession, fullQuestionIds);
+        Assert.Equal(RewardCoins, fullLast.GetProperty("sessionReward").GetProperty("coins").GetInt32());
+        Assert.Equal(StartingCoins + RewardCoins, (await ReadCoinsAsync(factory, userId)).Coins);
+        Assert.Equal(1, await CountTodayRewardRowsAsync(factory, userId));
+    }
+
     private static string NewUserId() => $"daily-quiz-reward-{Guid.NewGuid():N}";
+
+    // Answers every question in order, each correctly, and returns the body of the last answer.
+    private static async Task<JsonElement> AnswerAllAsync(
+        PostgresWebApplicationFactory<Program> factory,
+        HttpClient client,
+        string userId,
+        Guid sessionId,
+        int[] questionIds)
+    {
+        JsonElement last = default;
+        foreach (var questionId in questionIds)
+        {
+            last = await AnswerCorrectlyAsync(factory, client, userId, sessionId, questionId);
+        }
+
+        return last;
+    }
 
     private static async Task<JsonElement> AnswerCorrectlyAsync(
         PostgresWebApplicationFactory<Program> factory,

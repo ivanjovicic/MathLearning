@@ -2,11 +2,14 @@ using System.Globalization;
 
 namespace MathLearning.Application.Helpers;
 
-// Daily quiz reward: 10 coins, granted on the answer that completes a classic quiz session.
-// Once per user per UTC day. No XP. No client claim.
+// Daily quiz reward: 20 coins, granted on the answer that completes a classic quiz session of at least
+// MinimumQuestions questions. Once per user per UTC day, whatever the score. No XP. No client claim.
 public static class DailyQuizReward
 {
-    public const int Coins = 10;
+    public const int Coins = 20;
+
+    // A shorter quiz neither earns the reward nor uses up the day's reward.
+    public const int MinimumQuestions = 5;
 
     // Economy transaction type and the key/operation shapes used to make the grant once per day and once per session.
     public const string TransactionType = "quiz_reward";

@@ -1251,7 +1251,7 @@ public static class QuizEndpoints
             return null;
 
         var issued = session.GetIssuedQuestionIds().ToHashSet();
-        if (issued.Count == 0 || !issued.Contains(input.QuestionId))
+        if (issued.Count < DailyQuizReward.MinimumQuestions || !issued.Contains(input.QuestionId))
             return null;
 
         var answered = (await db.UserAnswers
