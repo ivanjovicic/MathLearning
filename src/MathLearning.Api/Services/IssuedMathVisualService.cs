@@ -17,12 +17,17 @@ public sealed class IssuedMathVisualService(ApiDbContext db, MathVisualContentPo
     private readonly bool enabled = configuration.GetValue<bool>("MathVisual:Enabled");
     private readonly byte[]? signingKey = ParseSigningKey(configuration["MathVisual:ManifestSigningKey"]);
 
+    /// <param name="issuedOptionOrders">
+    /// The session's option order plan (<see cref="QuizSession.PlanIssuedOptionOrder"/>). It must be the
+    /// same plan later passed to <c>SetIssuedQuestions</c>, or the stored snapshot will not verify.
+    /// </param>
     public async Task<IReadOnlyDictionary<int, IssuedMathVisualSnapshot>> BuildAsync(
         IReadOnlyList<Question> questions,
         string locale,
         Guid quizSessionId,
         string userId,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        IReadOnlyDictionary<int, int[]>? issuedOptionOrders = null)
     {
         if (!enabled || signingKey is null)
         {
@@ -111,7 +116,12 @@ public sealed class IssuedMathVisualService(ApiDbContext db, MathVisualContentPo
                     .Select(x => new IssuedMathVisualStepSnapshot(x.Order, x.Text)).ToArray(),
                 "total",
                 "server_confirmed");
-            var issuedForSigning = IssuedQuestionContentSnapshot.FromQuestion(question, aid);
+            var issuedForSigning = IssuedQuestionContentSnapshot.FromQuestion(
+                question,
+                aid,
+                issuedOptionOrders is not null && issuedOptionOrders.TryGetValue(question.Id, out var plannedOrder)
+                    ? plannedOrder
+                    : null);
             result[question.Id] = aid with { IntegrityTag = Sign(issuedForSigning, quizSessionId, userId) };
         }
 

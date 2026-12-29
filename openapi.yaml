@@ -207,6 +207,9 @@ components:
         type: { type: string }
         text: { type: string }
         options:
+          description: >-
+            Shown in the session's issued order, which is shuffled once per session and stays fixed
+            for it. Options carry no correctness; the correct option id arrives only in the submit response.
           type: array
           items:
             $ref: '#/components/schemas/OptionDto'
@@ -272,6 +275,13 @@ components:
           allOf:
             - $ref: '#/components/schemas/IssuedMathVisual'
           nullable: true
+        correctOptionId:
+          type: integer
+          nullable: true
+          description: >-
+            Id of the correct option from the session's issued snapshot, reported after grading.
+            Only this response carries it; quiz start never does. Null for open-answer questions
+            and for multiple-choice questions without exactly one correct option.
 
     IssuedMathVisual:
       type: object

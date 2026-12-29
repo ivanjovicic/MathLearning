@@ -71,11 +71,15 @@ public static class QuizEndpoints
 
             db.QuizSessions.Add(quiz);
             var questions = await LoadQuestionsWithDetailsByIds(db, questionIds, ctx.RequestAborted);
+            var issuedOptionOrders = QuizSession.PlanIssuedOptionOrder(questions);
             quiz.SetIssuedQuestions(questions, await visualService.BuildAsync(
-                questions, lang, quiz.Id, userId, ctx.RequestAborted));
+                questions, lang, quiz.Id, userId, ctx.RequestAborted, issuedOptionOrders), issuedOptionOrders);
 
             var questionDtos = questions.Select(q => MapQuestionDto(
-                q, visualService.ResolveLocale(q, lang), visualService.IsDesignatedPackSubtopic(q))).ToList();
+                q,
+                visualService.ResolveLocale(q, lang),
+                visualService.IsDesignatedPackSubtopic(q),
+                issuedOptionOrders)).ToList();
 
             await db.SaveChangesAsync();
 
@@ -562,6 +566,9 @@ public static class QuizEndpoints
             steps = NormalizeStepsForResponse(stepAdapter.GetSteps(questionForFeedback, lang));
         }
 
+        // Read from the same issued options the grader matched, after grading.
+        var correctOptionId = ResolveGradedCorrectOptionId(questionForFeedback);
+
         return new SubmitAnswerResponse(
             attemptResult.IsCorrect,
             explanation,
@@ -585,12 +592,32 @@ public static class QuizEndpoints
                 mathVisual.Groups,
                 mathVisual.ExplanationSteps.Select(x => new IssuedMathVisualStepDto(x.Order, x.Text)).ToArray(),
                 mathVisual.RevealStage,
-                mathVisual.AnswerSettlement));
+                mathVisual.AnswerSettlement),
+            correctOptionId);
     }
 
-    private static QuizQuestionDto MapQuestionDto(Question q, string lang, bool suppressPackHintsAndSemantics = false)
+    // Mirrors EvaluateAnswerCorrectness: only a multiple-choice question with exactly one correct
+    // option has an id to report. Open-answer questions return null.
+    private static int? ResolveGradedCorrectOptionId(Question question)
     {
-        var options = q.Options
+        if (question.Type != "multiple_choice")
+            return null;
+
+        var correctOptions = question.Options.Where(o => o.IsCorrect && o.Id > 0).ToArray();
+        return correctOptions.Length == 1 ? correctOptions[0].Id : null;
+    }
+
+    private static QuizQuestionDto MapQuestionDto(
+        Question q,
+        string lang,
+        bool suppressPackHintsAndSemantics = false,
+        IReadOnlyDictionary<int, int[]>? issuedOptionOrders = null)
+    {
+        // Options follow the session's planned order, the same order the snapshot stores.
+        var issuedOptionIds = issuedOptionOrders is not null && issuedOptionOrders.TryGetValue(q.Id, out var plannedOrder)
+            ? plannedOrder
+            : null;
+        var options = IssuedQuestionContentSnapshot.OrderIssuedOptions(q.Options, issuedOptionIds)
             .Select(o => new OptionDto(
                 o.Id,
                 InlineLatexFormatter.NormalizeMixedInlineMath(TranslationHelper.GetOptionText(o, lang)) ?? string.Empty,
@@ -719,15 +746,19 @@ public static class QuizEndpoints
             UserId = userId,
             StartedAt = DateTime.UtcNow
         };
+        var issuedOptionOrders = QuizSession.PlanIssuedOptionOrder(questions);
         quizSession.SetIssuedQuestions(questions, await visualService.BuildAsync(
-            questions, lang, quizSession.Id, userId, ctx.RequestAborted));
+            questions, lang, quizSession.Id, userId, ctx.RequestAborted, issuedOptionOrders), issuedOptionOrders);
         db.QuizSessions.Add(quizSession);
         await db.SaveChangesAsync();
 
         return Results.Ok(new QuizResponse(
             quizSession.Id,
             questions.Select(q => MapQuestionDto(
-                q, visualService.ResolveLocale(q, lang), visualService.IsDesignatedPackSubtopic(q))).ToList()));
+                q,
+                visualService.ResolveLocale(q, lang),
+                visualService.IsDesignatedPackSubtopic(q),
+                issuedOptionOrders)).ToList()));
     }
 
     private static async Task<Question?> LoadQuestionForAnswerAsync(

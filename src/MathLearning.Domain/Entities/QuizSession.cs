@@ -31,12 +31,54 @@ namespace MathLearning.Domain.Entities
         }
 
         /// <summary>
+        /// Plans the option display order for one issued session: every question's option ids,
+        /// shuffled uniformly, once. Create the plan once per session and pass the same plan to the
+        /// MathVisual signing and to <see cref="SetIssuedQuestions"/>, so the stored order is the
+        /// signed order. A question with no options gets an empty sequence.
+        /// </summary>
+        public static IReadOnlyDictionary<int, int[]> PlanIssuedOptionOrder(
+            IEnumerable<Question> questions,
+            Random? random = null)
+        {
+            ArgumentNullException.ThrowIfNull(questions);
+
+            var rng = random ?? Random.Shared;
+            var plan = new Dictionary<int, int[]>();
+            foreach (var question in questions.Where(q => q.Id > 0))
+            {
+                if (plan.ContainsKey(question.Id))
+                {
+                    continue;
+                }
+
+                var optionIds = question.Options
+                    .Where(o => o.Id > 0)
+                    .Select(o => o.Id)
+                    .Distinct()
+                    .ToArray();
+
+                for (var i = optionIds.Length - 1; i > 0; i--)
+                {
+                    var j = rng.Next(i + 1);
+                    (optionIds[i], optionIds[j]) = (optionIds[j], optionIds[i]);
+                }
+
+                plan[question.Id] = optionIds;
+            }
+
+            return plan;
+        }
+
+        /// <summary>
         /// Freeze the exact issued question content (version, options, explanation, steps)
         /// so later publishes cannot change grading or feedback for this session.
+        /// <paramref name="issuedOptionOrders"/> is the plan from <see cref="PlanIssuedOptionOrder"/>;
+        /// without it the stored option order stays the question's own <c>Order</c>.
         /// </summary>
         public void SetIssuedQuestions(
             IEnumerable<Question> questions,
-            IReadOnlyDictionary<int, IssuedMathVisualSnapshot>? approvedVisuals = null)
+            IReadOnlyDictionary<int, IssuedMathVisualSnapshot>? approvedVisuals = null,
+            IReadOnlyDictionary<int, int[]>? issuedOptionOrders = null)
         {
             ArgumentNullException.ThrowIfNull(questions);
 
@@ -47,7 +89,8 @@ namespace MathLearning.Domain.Entities
                 .OrderBy(q => q.Id)
                 .Select(q => IssuedQuestionContentSnapshot.FromQuestion(
                     q,
-                    approvedVisuals is not null && approvedVisuals.TryGetValue(q.Id, out var aid) ? aid : null))
+                    approvedVisuals is not null && approvedVisuals.TryGetValue(q.Id, out var aid) ? aid : null,
+                    issuedOptionOrders is not null && issuedOptionOrders.TryGetValue(q.Id, out var order) ? order : null))
                 .ToArray();
 
             var questionIds = snapshots.Select(x => x.QuestionId).ToArray();
@@ -189,13 +232,48 @@ namespace MathLearning.Domain.Entities
         IssuedQuestionStepSnapshot[] Steps,
         IssuedMathVisualSnapshot? MathVisual = null)
     {
-        public static IssuedQuestionContentSnapshot FromQuestion(Question question, IssuedMathVisualSnapshot? mathVisual = null)
+        /// <summary>
+        /// Options in the issued display order. With a planned sequence, options follow it (ids
+        /// missing from the plan sort last, by stored <c>Order</c>). Without one, the stored
+        /// <c>Order</c> is kept.
+        /// </summary>
+        public static IReadOnlyList<QuestionOption> OrderIssuedOptions(
+            IEnumerable<QuestionOption> options,
+            IReadOnlyList<int>? issuedOptionIds)
+        {
+            ArgumentNullException.ThrowIfNull(options);
+
+            if (issuedOptionIds is null)
+            {
+                return options.OrderBy(o => o.Order).ToArray();
+            }
+
+            var rank = new Dictionary<int, int>();
+            for (var i = 0; i < issuedOptionIds.Count; i++)
+            {
+                rank.TryAdd(issuedOptionIds[i], i);
+            }
+
+            return options
+                .OrderBy(o => rank.TryGetValue(o.Id, out var position) ? position : int.MaxValue)
+                .ThenBy(o => o.Order)
+                .ToArray();
+        }
+
+        public static IssuedQuestionContentSnapshot FromQuestion(
+            Question question,
+            IssuedMathVisualSnapshot? mathVisual = null,
+            IReadOnlyList<int>? issuedOptionIds = null)
         {
             ArgumentNullException.ThrowIfNull(question);
 
-            var options = question.Options
-                .OrderBy(o => o.Order)
-                .Select(o => new IssuedQuestionOptionSnapshot(o.Id, o.Text, o.IsCorrect, o.Order))
+            // A planned order is stored as the displayed position, so ApplyTo and clients agree on it.
+            var options = OrderIssuedOptions(question.Options, issuedOptionIds)
+                .Select((o, index) => new IssuedQuestionOptionSnapshot(
+                    o.Id,
+                    o.Text,
+                    o.IsCorrect,
+                    issuedOptionIds is null ? o.Order : index))
                 .ToArray();
 
             var steps = question.Steps

@@ -226,6 +226,16 @@ All online pre-answer question routes use the same safe question shape:
 returned by `POST /api/quiz/answer` after server settlement for an incorrect
 answer, preserving the existing feedback rule.
 
+Option order: each classic quiz start shuffles its options once. The planned
+order is stored in the issued manifest, signed with any MathVisual aid, and
+returned unchanged by start, so clients must not infer correctness from option
+position. `POST /api/quiz/answer` returns `correctOptionId` (nullable) after
+grading, taken from the same issued snapshot that graded the answer; it is
+present on live and idempotent replay responses. It is null for open-answer
+questions and for multiple-choice questions without exactly one correct option.
+Start never includes it. Replays of answers settled before this field existed
+omit it.
+
 `POST /api/quiz/answer` requires a valid GUID in `quizId` (the legacy
 `sessionId` alias is accepted during the compatibility window). Missing or
 malformed session ids return `400 QUIZ_SESSION_ID_REQUIRED`; the server never

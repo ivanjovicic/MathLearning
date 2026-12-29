@@ -10,7 +10,13 @@ public record SubmitAnswerResponse(
     int AwardedXp = 0,
     int TotalXp = 0,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    IssuedMathVisualDto? MathVisual = null
+    IssuedMathVisualDto? MathVisual = null,
+    /// <summary>
+    /// The issued correct option id, from the same snapshot that graded the answer.
+    /// Only this response carries it: quiz start never does. Null for open-answer questions
+    /// and for multiple-choice questions with no single correct option.
+    /// </summary>
+    int? CorrectOptionId = null
 );
 
 public record IssuedMathVisualDto(

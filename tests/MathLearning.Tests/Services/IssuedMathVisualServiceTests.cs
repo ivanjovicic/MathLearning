@@ -165,5 +165,46 @@ public class IssuedMathVisualServiceTests
         return (question, authored);
     }
 
+    [Fact]
+    public async Task PlannedOptionOrder_IsSignedAndStoredIdentically_SoTheVisualStillVerifies()
+    {
+        await using var db = await TestDbContextFactory.CreateWithSeedAsync();
+        var (question, authored) = await CreateReviewedQuestionAsync(db);
+        var policy = new MathVisualContentPolicy(
+            [MathVisualContentPolicy.ComputeContentHash(authored)], [question.SubtopicId]);
+        var service = CreateService(db, policy, enabled: true);
+        var session = new QuizSession { Id = Guid.NewGuid(), UserId = "visual-owner", StartedAt = DateTime.UtcNow };
+        var plan = QuizSession.PlanIssuedOptionOrder([question], new Random(11));
+        Assert.Equal(2, plan[question.Id].Length);
+
+        var aids = await service.BuildAsync(
+            [question], "sr", session.Id, session.UserId, CancellationToken.None, plan);
+        session.SetIssuedQuestions([question], aids, plan);
+
+        var issued = session.GetIssuedQuestionSnapshot(question.Id)!;
+        Assert.Equal(plan[question.Id], issued.Options.Select(o => o.Id).ToArray());
+        Assert.NotNull(service.ValidateForResponse(issued, "sr", session.Id, session.UserId));
+    }
+
+    [Fact]
+    public async Task StoredOptionOrderThatDiffersFromTheSignedOrder_FailsVerification()
+    {
+        await using var db = await TestDbContextFactory.CreateWithSeedAsync();
+        var (question, authored) = await CreateReviewedQuestionAsync(db);
+        var policy = new MathVisualContentPolicy(
+            [MathVisualContentPolicy.ComputeContentHash(authored)], [question.SubtopicId]);
+        var service = CreateService(db, policy, enabled: true);
+        var session = new QuizSession { Id = Guid.NewGuid(), UserId = "visual-owner", StartedAt = DateTime.UtcNow };
+        var plan = QuizSession.PlanIssuedOptionOrder([question], new Random(11));
+        var aids = await service.BuildAsync(
+            [question], "sr", session.Id, session.UserId, CancellationToken.None, plan);
+
+        var reversed = new Dictionary<int, int[]> { [question.Id] = plan[question.Id].Reverse().ToArray() };
+        session.SetIssuedQuestions([question], aids, reversed);
+
+        Assert.Null(service.ValidateForResponse(
+            session.GetIssuedQuestionSnapshot(question.Id), "sr", session.Id, session.UserId));
+    }
+
     private sealed record OldSubmitAnswerResponse(bool IsCorrect, string? Explanation, List<StepExplanationDto>? Steps);
 }
