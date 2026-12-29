@@ -519,7 +519,9 @@ public sealed class AnswerPatternAntiCheatService : IAnswerPatternAntiCheatServi
         DateTime lookbackStart,
         CancellationToken cancellationToken)
     {
-        var userAnswersTask = db.UserAnswers
+        // One DbContext cannot run queries concurrently (Task.WhenAll fails on PostgreSQL),
+        // so the three history reads are awaited one after another, in the same order.
+        var userAnswers = await db.UserAnswers
             .AsNoTracking()
             .Where(x => x.UserId == userId && x.AnsweredAt >= lookbackStart)
             .OrderByDescending(x => x.AnsweredAt)
@@ -538,7 +540,7 @@ public sealed class AnswerPatternAntiCheatService : IAnswerPatternAntiCheatServi
             })
             .ToListAsync(cancellationToken);
 
-        var adaptiveTask = db.UserQuestionHistories
+        var adaptive = await db.UserQuestionHistories
             .AsNoTracking()
             .Where(x => x.UserId == userId && x.AnsweredAt >= lookbackStart)
             .OrderByDescending(x => x.AnsweredAt)
@@ -555,7 +557,7 @@ public sealed class AnswerPatternAntiCheatService : IAnswerPatternAntiCheatServi
                 "adaptive"))
             .ToListAsync(cancellationToken);
 
-        var practiceTask = (
+        var practice = await (
             from item in db.PracticeSessionItems.AsNoTracking()
             join session in db.PracticeSessions.AsNoTracking()
                 on item.SessionId equals session.Id
@@ -576,10 +578,7 @@ public sealed class AnswerPatternAntiCheatService : IAnswerPatternAntiCheatServi
                 "practice"))
             .Take(options.MaxHistoryEvents)
             .ToListAsync(cancellationToken);
-
-        await Task.WhenAll(userAnswersTask, adaptiveTask, practiceTask);
-
-        var history = userAnswersTask.Result
+        var history = userAnswers
             .Select(x => new HistoricalAnswerSignal(
                 x.QuestionId,
                 x.TopicId,
@@ -590,8 +589,8 @@ public sealed class AnswerPatternAntiCheatService : IAnswerPatternAntiCheatServi
                 Fingerprint(x.Answer),
                 x.Confidence,
                 x.SourceType))
-            .Concat(adaptiveTask.Result)
-            .Concat(practiceTask.Result)
+            .Concat(adaptive)
+            .Concat(practice)
             .OrderBy(x => x.AnsweredAtUtc)
             .TakeLast(options.MaxHistoryEvents)
             .ToList();

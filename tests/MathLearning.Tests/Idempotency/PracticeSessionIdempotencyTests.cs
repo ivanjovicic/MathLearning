@@ -148,7 +148,7 @@ public sealed class PracticeSessionIdempotencyTests
         var replaySut = BuildService(replayDb, scheduler);
         var wrongOption = await GetWrongOptionIdAsync(replayDb, questionId);
 
-        var conflict = await Assert.ThrowsAsync<InvalidOperationException>(() =>
+        var conflict = await Assert.ThrowsAsync<PracticeSessionConflictException>(() =>
             replaySut.SubmitAnswerAsync(
                 "1",
                 sessionId,

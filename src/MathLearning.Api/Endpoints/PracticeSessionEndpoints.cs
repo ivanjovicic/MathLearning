@@ -1,7 +1,9 @@
 using MathLearning.Api.Extensions;
+using MathLearning.Api.Services;
 using MathLearning.Application.DTOs.Common;
 using MathLearning.Application.DTOs.Practice;
 using MathLearning.Application.Services;
+using Microsoft.Extensions.Logging;
 
 namespace MathLearning.Api.Endpoints;
 
@@ -16,7 +18,8 @@ public static class PracticeSessionEndpoints
         group.MapPost("/start", async (
             StartPracticeSessionRequest request,
             IPracticeSessionService service,
-            HttpContext ctx) =>
+            HttpContext ctx,
+            ILogger<PracticeSessionService> logger) =>
         {
             var userId = ResolveUserId(ctx);
             if (userId is null)
@@ -29,7 +32,7 @@ public static class PracticeSessionEndpoints
             }
             catch (Exception ex)
             {
-                return MapError<StartPracticeSessionResponse>(ex).ToHttpResult(ctx);
+                return MapError<StartPracticeSessionResponse>(ex, logger).ToHttpResult(ctx);
             }
         })
         .WithName("StartPracticeSession");
@@ -38,7 +41,8 @@ public static class PracticeSessionEndpoints
             Guid sessionId,
             SubmitPracticeAnswerRequest request,
             IPracticeSessionService service,
-            HttpContext ctx) =>
+            HttpContext ctx,
+            ILogger<PracticeSessionService> logger) =>
         {
             var userId = ResolveUserId(ctx);
             if (userId is null)
@@ -51,7 +55,7 @@ public static class PracticeSessionEndpoints
             }
             catch (Exception ex)
             {
-                return MapError<SubmitPracticeAnswerResponse>(ex).ToHttpResult(ctx);
+                return MapError<SubmitPracticeAnswerResponse>(ex, logger).ToHttpResult(ctx);
             }
         })
         .WithName("SubmitPracticeSessionAnswer");
@@ -59,7 +63,8 @@ public static class PracticeSessionEndpoints
         group.MapPost("/{sessionId:guid}/complete", async (
             Guid sessionId,
             IPracticeSessionService service,
-            HttpContext ctx) =>
+            HttpContext ctx,
+            ILogger<PracticeSessionService> logger) =>
         {
             var userId = ResolveUserId(ctx);
             if (userId is null)
@@ -72,7 +77,7 @@ public static class PracticeSessionEndpoints
             }
             catch (Exception ex)
             {
-                return MapError<CompletePracticeSessionResponse>(ex).ToHttpResult(ctx);
+                return MapError<CompletePracticeSessionResponse>(ex, logger).ToHttpResult(ctx);
             }
         })
         .WithName("CompletePracticeSession");
@@ -81,7 +86,7 @@ public static class PracticeSessionEndpoints
     private static string? ResolveUserId(HttpContext ctx) =>
         ctx.User.FindFirst("userId")?.Value;
 
-    private static ApiResult<T> MapError<T>(Exception ex)
+    internal static ApiResult<T> MapError<T>(Exception ex, ILogger logger)
     {
         if (ex is KeyNotFoundException &&
             ex.Message.StartsWith("No playable questions", StringComparison.OrdinalIgnoreCase))
@@ -89,12 +94,20 @@ public static class PracticeSessionEndpoints
             return ApiResult<T>.Fail(ex.Message, "NO_PLAYABLE_QUESTIONS");
         }
 
+        // Only known domain conflicts are 409. Anything else is an unexpected failure:
+        // log the full exception and return a safe 500 message.
         return ex switch
         {
             ArgumentException => ApiResult<T>.Fail(ex.Message, "VALIDATION_ERROR"),
             KeyNotFoundException => ApiResult<T>.Fail(ex.Message, "NOT_FOUND"),
-            InvalidOperationException => ApiResult<T>.Fail(ex.Message, "CONFLICT"),
-            _ => ApiResult<T>.Fail("Practice session request failed.", "INTERNAL_ERROR")
+            PracticeSessionConflictException => ApiResult<T>.Fail(ex.Message, "CONFLICT"),
+            _ => LogUnexpected<T>(ex, logger)
         };
+    }
+
+    private static ApiResult<T> LogUnexpected<T>(Exception ex, ILogger logger)
+    {
+        logger.LogError(ex, "Practice session request failed with an unexpected exception.");
+        return ApiResult<T>.Fail("Practice session request failed.", "INTERNAL_ERROR");
     }
 }
