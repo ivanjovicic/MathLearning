@@ -1,0 +1,59 @@
+== reset disposable database
+ setval 
+--------
+    100
+(1 row)
+
+== A: before import
+questions|26
+options|50
+question_steps|0
+question_translations|0
+step_translations|0
+option_translations|0
+import_rows|0
+q29_options|0
+1|8 2|2 3|2 4|6 5|3 6|1 7|1 8|1 9|1 
+== B: import run 1
+BEGIN
+DO
+COMMIT
+exit=0
+questions|109
+options|386
+question_steps|249
+question_translations|84
+step_translations|249
+option_translations|4
+import_rows|83
+q29_options|4
+1|12 2|12 3|12 4|12 5|12 6|12 7|12 8|12 9|13 
+== C: import run 2 (must change nothing)
+BEGIN
+DO
+COMMIT
+exit=0
+questions|109
+options|386
+question_steps|249
+question_translations|84
+step_translations|249
+option_translations|4
+import_rows|83
+q29_options|4
+1|12 2|12 3|12 4|12 5|12 6|12 7|12 8|12 9|13 
+== D: negative case: subtopic 1 fixture rows removed, so coverage is below 12; import must abort
+BEGIN
+psql:C:/Users/Ivan/w/task4-questions/import_candidate.sql:4222: ERROR:  subtopic 1 has 4 playable questions, needs 12
+CONTEXT:  PL/pgSQL function inline_code_block line 4215 at RAISE
+exit=3 (expected non-zero)
+questions|109
+options|370
+question_steps|249
+question_translations|84
+step_translations|249
+option_translations|4
+import_rows|83
+q29_options|4
+== cleanup
+dropped task4_import_disposable

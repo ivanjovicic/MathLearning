@@ -1,8 +1,9 @@
-"""Generate the candidate question set (task 4).
+"""Candidate practice questions, revision 2 (task 4).
 
-Every correct answer is computed here from the parameters, never typed by hand.
-Output: questions.json (with answer key). Checks are in recalc_check.py.
-Run:  python gen_questions.py   (writes questions.json next to this file)
+Each correct answer is computed here from integer or fraction parameters. Every
+question also stores a "spec" that recalc_check.py uses to recompute the answer
+with separate code. Output: questions.json. Nothing here touches a database.
+Run:  python -I gen_questions.py
 """
 import json
 import math
@@ -11,331 +12,404 @@ from fractions import Fraction
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-SQRT2 = "\\sqrt{2}"
-SQRT3 = "\\sqrt{3}"
+SUBTOPIC_NAMES = {1: "Jednačine", 2: "Nejednačine", 3: "Trouglovi", 4: "Sabiranje do 100",
+                  5: "Množenje i deljenje", 6: "Razlomci", 7: "Procenti", 8: "Krug",
+                  9: "Sinus i kosinus"}
+# Production categories: 1 Algebra, 2 Geometrija, 3 Aritmetika (ids to be verified before import).
+CATEGORY_BY_SUBTOPIC = {1: 1, 2: 1, 3: 2, 4: 3, 5: 3, 6: 3, 7: 3, 8: 2, 9: 1}
+FLIP = {">": "<", "<": ">", "≥": "≤", "≤": "≥"}
+LATEX_REL = {"≥": "\\geq", "≤": "\\leq", ">": ">", "<": "<"}
+OPSYM = {"+": "+", "-": "-", "*": "\\cdot", "÷": ":"}
 
 questions = []
 
 
-def fmt_frac(f):
-    f = Fraction(f)
-    if f.denominator == 1:
-        return str(f.numerator)
-    sign = "-" if f < 0 else ""
-    return f"{sign}\\frac{{{abs(f.numerator)}}}{{{f.denominator}}}"
+def opt(text, value, correct, text_en=None, rel=None):
+    d = {"text": text, "text_en": text_en or text, "value": value, "correct": correct}
+    if rel is not None:
+        d["rel"] = rel
+    return d
 
 
-def op_sr(b, lang):
-    """Words for removing the constant b from both sides (correct for negative b)."""
-    if lang == "sr":
-        return f"oduzmi ${b}$" if b > 0 else f"dodaj ${-b}$"
+def sign_part(b):
+    return f"+ {b}" if b >= 0 else f"- {-b}"
+
+
+def undo_sr(b):
+    """Serbian words for removing constant b from both sides."""
+    return f"oduzmi ${b}$" if b > 0 else f"dodaj ${-b}$"
+
+
+def undo_en(b):
     return f"subtract ${b}$" if b > 0 else f"add ${-b}$"
 
 
-def add(key, sub, diff, sr, en, answer_expr, options, sr_expl, en_expl,
-        steps_sr, steps_en, hint_formula, hint_clue_sr, hint_clue_en,
-        check_expr=None, check_x=None):
-    """options: list of (text, value_expr, correct_bool, rel)."""
-    # Every question gets exactly three steps: pad with a generic check step.
-    steps_sr = list(steps_sr) + (["Proveri rezultat zamenom u početnu jednačinu ili uslov."] if len(steps_sr) == 2 else [])
-    steps_en = list(steps_en) + (["Check the result by substituting it back into the original statement."] if len(steps_en) == 2 else [])
-    questions.append(dict(
-        key=key, subtopic_id=sub, difficulty=diff,
-        text={"sr": sr, "en": en},
-        answer_expr=answer_expr,
-        check_expr=check_expr, check_x=check_x,
-        options=[dict(text=t, value_expr=v, correct=c, rel=r) for (t, v, c, r) in options],
-        explanation={"sr": sr_expl, "en": en_expl},
-        steps={"sr": steps_sr, "en": steps_en},
-        hint={"formula": hint_formula,
-              "clue": {"sr": hint_clue_sr, "en": hint_clue_en}},
-    ))
+def add(key, sub, diff, sr, en, spec, options, expl, steps, hint):
+    assert len(steps[0]) == 3 and len(steps[1]) == 3, key
+    assert len(options) == 4, key
+    questions.append({
+        "key": key, "subtopic_id": sub, "difficulty": diff,
+        "category_id": CATEGORY_BY_SUBTOPIC[sub],
+        "text": {"sr": sr, "en": en},
+        "spec": spec,
+        "options": options,
+        "explanation": {"sr": expl[0], "en": expl[1]},
+        "steps": {"sr": steps[0], "en": steps[1]},
+        "hint": {"formula": hint[0], "clue": {"sr": hint[1], "en": hint[2]}},
+    })
 
 
-def shuffle_options(rng_seed):
-    rng = random.Random(rng_seed)
-    for q in questions:
-        rng.shuffle(q["options"])
-
-
-def opt(text, value_expr, correct, rel="="):
-    return (text, value_expr, correct, rel)
-
-
-# ---------- 1. Jednačine (subtopic 1), 4 new -------------------------------
-for i, (a, b, x0) in enumerate([(3, 5, 5), (4, -7, 4), (5, 2, 5), (6, -4, 3)], start=1):
+# ---------------------------------------------------------------- 1. Jednačine (4)
+for i, (a, b, x0, diff) in enumerate([(3, 5, 5, 1), (4, -7, 4, 1), (5, 2, 5, 2), (6, -4, 3, 2)], start=1):
     c = a * x0 + b
-    bs = f"+ {b}" if b >= 0 else f"- {-b}"
-    ans = (c - b) / a
-    assert ans == x0
+    if i == 4:  # jed-04 is level 1 like jed-01 (review item 9)
+        diff = 1
     dist = [x0 + 1, x0 - 1, c - b]
     assert len({x0, *dist}) == 4
-    opts = [opt(f"${x0}$", str(x0), True)] + [opt(f"${d}$", str(d), False) for d in dist]
+    options = [opt(f"${x0}$", str(x0), True)] + [opt(f"${d}$", str(d), False) for d in dist]
     add(
-        key=f"jed-{i:02d}", sub=1, diff=1 if i == 1 else (2 if i < 4 else 3),
-        sr=f"Reši jednačinu: ${a}x {bs} = {c}$.",
-        en=f"Solve the equation: ${a}x {bs} = {c}$.",
-        answer_expr=str(ans),
-        options=opts,
-        sr_expl=f"Prvo {op_sr(b, 'sr')} sa obe strane: ${a}x = {c - b}$. Zatim podeli sa ${a}$: $x = {x0}$.",
-        en_expl=f"First {op_sr(b, 'en')} on both sides: ${a}x = {c - b}$. Then divide by ${a}$: $x = {x0}$.",
-        steps_sr=[f"{op_sr(b, 'sr').capitalize()} sa obe strane.", f"Dobijas ${a}x = {c - b}$.", f"Podeli sa ${a}$: $x = {x0}$."],
-        steps_en=[f"{op_sr(b, 'en').capitalize()} on both sides.", f"You get ${a}x = {c - b}$.", f"Divide by ${a}$: $x = {x0}$."],
-        hint_formula=f"x = \\frac{{{c} {'-' if b >= 0 else '+'} {abs(b)}}}{{{a}}}",
-        hint_clue_sr="Izoluj član sa x, pa podeli koeficijentom.",
-        hint_clue_en="Isolate the term with x, then divide by the coefficient.",
-        check_expr=f"{a}*x+{b}=={c}", check_x=str(x0),
+        key=f"jed-{i:02d}", sub=1, diff=diff,
+        sr=f"Reši jednačinu: ${a}x {sign_part(b)} = {c}$.",
+        en=f"Solve the equation: ${a}x {sign_part(b)} = {c}$.",
+        spec={"kind": "linear", "a": a, "b": b, "c": c},
+        options=options,
+        expl=(f"Prvo {undo_sr(b)} sa obe strane, pa podeli sa ${a}$: $x = {x0}$.",
+              f"First {undo_en(b)} on both sides, then divide by ${a}$: $x = {x0}$."),
+        steps=([f"Prvo {undo_sr(b)} sa obe strane: ${a}x = {c - b}$.",
+                f"Podeli obe strane sa ${a}$: $x = \\frac{{{c - b}}}{{{a}}}$.",
+                f"Izračunaj količnik: $x = {x0}$."],
+               [f"First {undo_en(b)} on both sides: ${a}x = {c - b}$.",
+                f"Divide both sides by ${a}$: $x = \\frac{{{c - b}}}{{{a}}}$.",
+                f"Compute the quotient: $x = {x0}$."]),
+        hint=("x = \\frac{c - b}{a}",
+              "Izoluj član sa x, pa podeli koeficijentom ispred x.",
+              "Isolate the term with x, then divide by the coefficient of x."),
     )
 
-# ---------- 2. Nejednačine (subtopic 2), 10 new ----------------------------
-ineq = [  # a, b, c, op  ->  a x + b op c
-    (2, 1, 9, ">"), (3, -2, 7, ">"), (5, 3, 28, ">"), (2, 7, 1, "<"),
-    (4, -3, 9, "<"), (-2, 5, 1, ">"), (3, 4, -8, "<"), (6, 1, 13, ">"),
-    (4, 1, 9, "≥"), (5, -5, 10, "≤"),
+# ---------------------------------------------------------------- 2. Nejednačine (10)
+INEQ = [  # (a, b, c, op, difficulty): a*x + b op c
+    (2, 1, 9, ">", 1), (3, -2, 7, ">", 1), (5, 3, 28, ">", 1), (2, 7, 1, "<", 2),
+    (4, -3, 9, "<", 2), (-2, 5, 1, ">", 2), (3, 4, -8, "<", 2), (6, 1, 13, ">", 2),
+    (4, 1, 9, "≥", 2), (5, -5, 10, "≤", 2),
 ]
-SYM = {">": "$x > {t}$", "<": "$x < {t}$", "≥": "$x \\geq {t}$", "≤": "$x \\leq {t}$"}
-FLIP = {">": "<", "<": ">", "≥": "≤", "≤": "≥"}
-for i, (a, b, c, op) in enumerate(ineq, start=1):
-    t = Fraction(c - b, a)
+for i, (a, b, c, op, diff) in enumerate(INEQ, start=1):
+    assert (c - b) % a == 0, "keep boundaries integral"
+    t = (c - b) // a
     rel = op if a > 0 else FLIP[op]
-    t_s = fmt_frac(t)
-    assert t.denominator == 1, "keep boundaries integral"
-    t_i = int(t)
-    ops_word = {">": ("veće", "greater"), "<": ("manje", "less"), "≥": ("veće ili jednako", "greater or equal"), "≤": ("manje ili jednako", "less or equal")}[op]
-    sign_b = f"+ {b}" if b >= 0 else f"- {-b}"
-    correct_text = SYM[rel].format(t=t_s)
-    dist = [
-        (SYM[FLIP[rel]].format(t=t_s), f"{t_i}", False, FLIP[rel]),
-        (SYM[rel].format(t=t_i + 1), f"{t_i + 1}", False, rel),
-        (SYM[rel].format(t=-t_i), f"{-t_i}", False, rel),
-    ]
-    rel_correct = rel
-    opts = [(correct_text, f"{t_i}", True, rel_correct)] + [
-        (d[0], d[1], False, d[3]) for d in dist]
-    # values for distractors: boundary value and relation, recalc compares (value, rel)
-    assert len({o[0] for o in opts}) == 4, opts
+    wrong_sign = FLIP[rel]
+    options_raw = [(rel, t, True), (wrong_sign, t, False), (rel, t + 1, False), (rel, -t, False)]
+    options = [opt(f"$x {LATEX_REL[r]} {v}$", str(v), ok,
+                   text_en=f"$x {LATEX_REL[r]} {v}$", rel=r) for (r, v, ok) in options_raw]
+    assert len({o["text"] for o in options}) == 4, key if (key := f"ner-{i:02d}") else ""
+    flip_sr = " Deljenje negativnim brojem okreće znak nejednakosti." if a < 0 else ""
+    flip_en = " Dividing by a negative number reverses the inequality sign." if a < 0 else ""
     add(
-        key=f"ner-{i:02d}", sub=2, diff=1 if i <= 3 else (2 if i <= 7 else 3),
-        sr=f"Reši nejednačinu: ${a}x {sign_b} {op} {c}$.",
-        en=f"Solve the inequality: ${a}x {sign_b} {op} {c}$.",
-        answer_expr=str(t_i),
-        options=[opt(o[0], o[1], o[2], o[3]) for o in opts],
-        sr_expl=f"Prvo {op_sr(b, 'sr')} na obe strane: ${a}x {op} {c - b}$, zatim podeli sa ${a}$" + (" i okreni znak jer je koeficijent negativan." if a < 0 else "."),
-        en_expl=f"First {op_sr(b, 'en')} on both sides: ${a}x {op} {c - b}$, then divide by ${a}$" + (" and reverse the sign because the coefficient is negative." if a < 0 else "."),
-        steps_sr=[f"{op_sr(b, 'sr').capitalize()} na obe strane.", f"Dobijas ${a}x {op} {c - b}$.",
-                  "Podeli sa koeficijentom" + (" i okreni znak nejednakosti." if a < 0 else ".")],
-        steps_en=[f"{op_sr(b, 'en').capitalize()} on both sides.", f"You get ${a}x {op} {c - b}$.",
-                  "Divide by the coefficient" + (" and reverse the inequality sign." if a < 0 else ".")],
-        hint_formula=f"x \\; {op} \\; {fmt_frac(Fraction(c - b, a))}",
-        hint_clue_sr=("Deljenje negativnim brojem okreće znak nejednakosti." if a < 0 else "Koeficijent je pozitivan, pa znak ostaje isti."),
-        hint_clue_en=("Dividing by a negative number reverses the inequality sign." if a < 0 else "The coefficient is positive, so the sign stays the same."),
-        check_expr=f"(({a}*x+{b}) {op.replace('≥', '>=').replace('≤', '<=')} {c})", check_x=str(t_i + (1 if rel in (">", "≥") else -1)),
+        key=f"ner-{i:02d}", sub=2, diff=diff,
+        sr=f"Reši nejednačinu: ${a}x {sign_part(b)} {LATEX_REL[op]} {c}$.",
+        en=f"Solve the inequality: ${a}x {sign_part(b)} {LATEX_REL[op]} {c}$.",
+        spec={"kind": "ineq", "a": a, "b": b, "c": c, "op": op},
+        options=options,
+        expl=(f"Prvo {undo_sr(b)} na obe strane, pa podeli sa ${a}$.{flip_sr} Rešenje: $x {LATEX_REL[rel]} {t}$.",
+              f"First {undo_en(b)} on both sides, then divide by ${a}$.{flip_en} Solution: $x {LATEX_REL[rel]} {t}$."),
+        steps=([f"Prvo {undo_sr(b)} na obe strane: ${a}x {LATEX_REL[op]} {c - b}$.",
+                f"Podeli sa ${a}$" + (", pa okreni znak nejednakosti." if a < 0 else ", znak ostaje isti."),
+                f"Zapiši rešenje: $x {LATEX_REL[rel]} {t}$."],
+               [f"First {undo_en(b)} on both sides: ${a}x {LATEX_REL[op]} {c - b}$.",
+                f"Divide by ${a}$" + (", then reverse the inequality sign." if a < 0 else ", the sign stays the same."),
+                f"Write the solution: $x {LATEX_REL[rel]} {t}$."]),
+        hint=("ax + b \\; \\square \\; c \\;\\Rightarrow\\; ax \\; \\square \\; c - b",
+              "Oduzmi b sa obe strane, pa podeli koeficijentom; proveri da li se znak menja.",
+              "Subtract b from both sides, then divide by the coefficient; check whether the sign flips."),
     )
 
-# ---------- 3. Trouglovi (subtopic 3), 10 new ------------------------------
+# ---------------------------------------------------------------- 3. Trouglovi (10)
 for i, (a, b) in enumerate([(50, 60), (35, 85), (25, 45)], start=1):
     ans = 180 - a - b
     dist = [a + b, 180 - a, ans + 10]
-    assert len({ans, *dist}) == 4
-    opts = [opt(f"${ans}^\\circ$", str(ans), True)] + [opt(f"${d}^\\circ$", str(d), False) for d in dist]
+    options = [opt(f"${ans}^\\circ$", str(ans), True)] + [opt(f"${d}^\\circ$", str(d), False) for d in dist]
     add(
         key=f"tro-{i:02d}", sub=3, diff=1,
         sr=f"U trouglu su dva ugla ${a}^\\circ$ i ${b}^\\circ$. Koliki je treći ugao?",
         en=f"A triangle has two angles of ${a}^\\circ$ and ${b}^\\circ$. What is the third angle?",
-        answer_expr=str(ans), options=opts,
-        sr_expl=f"Zbir uglova u trouglu je $180^\\circ$: $180 - {a} - {b} = {ans}$.",
-        en_expl=f"The angles of a triangle sum to $180^\\circ$: $180 - {a} - {b} = {ans}$.",
-        steps_sr=["Zbir uglova trougla je $180^\\circ$.", f"Saberi poznata dva ugla: ${a} + {b} = {a + b}$.", f"Oduzmi od $180$: ${ans}^\\circ$."],
-        steps_en=["The angles of a triangle sum to $180^\\circ$.", f"Add the known angles: ${a} + {b} = {a + b}$.", f"Subtract from $180$: ${ans}^\\circ$."],
-        hint_formula="\\alpha + \\beta + \\gamma = 180^\\circ",
-        hint_clue_sr="Treći ugao je razlika između 180° i zbira poznatih.",
-        hint_clue_en="The third angle is 180° minus the sum of the known ones.",
-        check_expr=f"{a}+{b}+x==180", check_x=str(ans),
+        spec={"kind": "triangle_angle", "angles": [a, b]},
+        options=options,
+        expl=(f"Zbir uglova u trouglu je $180^\\circ$, pa je treći ugao $180^\\circ - {a + b}^\\circ = {ans}^\\circ$.",
+              f"The angles of a triangle sum to $180^\\circ$, so the third angle is $180^\\circ - {a + b}^\\circ = {ans}^\\circ$."),
+        steps=(["Zbir uglova trougla je $180^\\circ$.",
+                f"Saberi poznata dva ugla: ${a} + {b} = {a + b}$.",
+                f"Oduzmi od $180^\\circ$: $180 - {a + b} = {ans}$."],
+               ["The angles of a triangle sum to $180^\\circ$.",
+                f"Add the two known angles: ${a} + {b} = {a + b}$.",
+                f"Subtract from $180^\\circ$: $180 - {a + b} = {ans}$."]),
+        hint=("\\alpha + \\beta + \\gamma = 180^\\circ",
+              "Treći ugao dobijaš kada od 180° oduzmeš zbir poznatih uglova.",
+              "The third angle is 180° minus the sum of the known angles."),
     )
 
-for i, (x, y) in enumerate([(6, 8), (9, 12), (5, 12), (8, 15)], start=1):
-    ans = int(math.isqrt(x * x + y * y))
-    assert ans * ans == x * x + y * y
+for i, (x, y) in enumerate([(6, 8), (9, 12), (5, 12), (8, 15)], start=4):
+    s2 = x * x + y * y
+    ans = math.isqrt(s2)
+    assert ans * ans == s2
     dist = [x + y, ans + 2, ans - 1]
-    assert len({ans, *dist}) == 4
-    opts = [opt(f"${ans}$", str(ans), True)] + [opt(f"${d}$", str(d), False) for d in dist]
+    options = [opt(f"${ans}$", str(ans), True)] + [opt(f"${d}$", str(d), False) for d in dist]
     add(
-        key=f"tro-{3 + i:02d}", sub=3, diff=2,
+        key=f"tro-{i:02d}", sub=3, diff=2,
         sr=f"Katete pravouglog trougla su ${x}$ i ${y}$. Kolika je hipotenuza?",
         en=f"The legs of a right triangle are ${x}$ and ${y}$. What is the hypotenuse?",
-        answer_expr=str(ans), options=opts,
-        sr_expl=f"Pitagorina teorema: $c^2 = {x}^2 + {y}^2 = {x * x + y * y}$, pa je $c = {ans}$.",
-        en_expl=f"Pythagoras: $c^2 = {x}^2 + {y}^2 = {x * x + y * y}$, so $c = {ans}$.",
-        steps_sr=[f"Izračunaj ${x}^2 + {y}^2 = {x * x + y * y}$.", f"Koren iz ${x * x + y * y}$ je ${ans}$."],
-        steps_en=[f"Compute ${x}^2 + {y}^2 = {x * x + y * y}$.", f"The square root of ${x * x + y * y}$ is ${ans}$."],
-        hint_formula="c^2 = a^2 + b^2",
-        hint_clue_sr="Hipotenuza je naspram pravog ugla.",
-        hint_clue_en="The hypotenuse is opposite the right angle.",
-        check_expr=f"x*x=={x}*{x}+{y}*{y}", check_x=str(ans),
+        spec={"kind": "hypotenuse", "legs": [x, y]},
+        options=options,
+        expl=(f"Po Pitagorinoj teoremi je $c^2 = {x}^2 + {y}^2 = {s2}$, pa je $c = {ans}$.",
+              f"By Pythagoras, $c^2 = {x}^2 + {y}^2 = {s2}$, so $c = {ans}$."),
+        steps=([f"Kvadriraj katete: ${x}^2 = {x * x}$ i ${y}^2 = {y * y}$.",
+                f"Saberi kvadrate: ${x * x} + {y * y} = {s2}$.",
+                f"Izvuci koren: $c = \\sqrt{{{s2}}} = {ans}$."],
+               [f"Square the legs: ${x}^2 = {x * x}$ and ${y}^2 = {y * y}$.",
+                f"Add the squares: ${x * x} + {y * y} = {s2}$.",
+                f"Take the square root: $c = \\sqrt{{{s2}}} = {ans}$."]),
+        hint=("c^2 = a^2 + b^2",
+              "Hipotenuza je naspram pravog ugla i najduža je stranica.",
+              "The hypotenuse is opposite the right angle and is the longest side."),
     )
 
-for i, (a, h) in enumerate([(10, 6), (8, 5), (12, 7)], start=1):
-    ans = a * h // 2
+# tro-08: equilateral perimeter (replaces the area item (10, 6) that duplicated production)
+side = 6
+options = [opt("$18$", "18", True), opt("$12$", "12", False), opt("$36$", "36", False), opt("$24$", "24", False)]
+add(
+    key="tro-08", sub=3, diff=1,
+    sr=f"Jednakostranični trougao ima stranicu ${side}$. Koliki je obim?",
+    en=f"An equilateral triangle has side ${side}$. What is its perimeter?",
+    spec={"kind": "equilateral_perimeter", "side": side},
+    options=options,
+    expl=("Obim je zbir tri jednake stranice: $3 \\cdot 6 = 18$.",
+          "The perimeter is the sum of three equal sides: $3 \\cdot 6 = 18$."),
+    steps=(["Sve tri stranice su jednake: $6$, $6$, $6$.",
+            "Saberi stranice: $6 + 6 + 6 = 18$.",
+            "Obim je $18$."],
+           ["All three sides are equal: $6$, $6$, $6$.",
+            "Add the sides: $6 + 6 + 6 = 18$.",
+            "The perimeter is $18$."]),
+    hint=("O = a + b + c",
+          "Kod jednakostraničnog trougla sve tri stranice su iste.",
+          "In an equilateral triangle all three sides are equal."),
+)
+
+for i, (a, h) in enumerate([(12, 7), (8, 5)], start=9):
     assert a * h % 2 == 0
+    ans = a * h // 2
     dist = [a * h, a + h, a * h // 4]
-    assert len({ans, *dist}) == 4
-    opts = [opt(f"${ans}$", str(ans), True)] + [opt(f"${d}$", str(d), False) for d in dist]
+    options = [opt(f"${ans}$", str(ans), True)] + [opt(f"${d}$", str(d), False) for d in dist]
     add(
-        key=f"tro-{7 + i:02d}", sub=3, diff=2,
+        key=f"tro-{i:02d}", sub=3, diff=2,
         sr=f"Osnovica trougla je ${a}$, a visina ${h}$. Kolika je površina?",
         en=f"A triangle has base ${a}$ and height ${h}$. What is its area?",
-        answer_expr=str(ans), options=opts,
-        sr_expl=f"$P = \\frac{{a \\cdot h}}{{2}} = \\frac{{{a} \\cdot {h}}}{{2}} = {ans}$.",
-        en_expl=f"$P = \\frac{{a \\cdot h}}{{2}} = \\frac{{{a} \\cdot {h}}}{{2}} = {ans}$.",
-        steps_sr=[f"Pomnoži osnovicu i visinu: ${a} \\cdot {h} = {a * h}$.", f"Podeli sa $2$: ${ans}$."],
-        steps_en=[f"Multiply base and height: ${a} \\cdot {h} = {a * h}$.", f"Divide by $2$: ${ans}$."],
-        hint_formula="P = \\frac{a \\cdot h}{2}",
-        hint_clue_sr="Površina trougla je polovina proizvoda osnovice i visine.",
-        hint_clue_en="The area of a triangle is half of base times height.",
-        check_expr=f"x*2=={a}*{h}", check_x=str(ans),
+        spec={"kind": "triangle_area", "base": a, "height": h},
+        options=options,
+        expl=(f"$P = \\frac{{a \\cdot h}}{{2}} = \\frac{{{a} \\cdot {h}}}{{2}} = {ans}$.",
+              f"$A = \\frac{{b \\cdot h}}{{2}} = \\frac{{{a} \\cdot {h}}}{{2}} = {ans}$."),
+        steps=([f"Pomnoži osnovicu i visinu: ${a} \\cdot {h} = {a * h}$.",
+                f"Podeli proizvod sa $2$: ${a * h} : 2 = {ans}$.",
+                f"Površina je $P = {ans}$ kvadratnih jedinica."],
+               [f"Multiply base and height: ${a} \\cdot {h} = {a * h}$.",
+                f"Divide the product by $2$: ${a * h} : 2 = {ans}$.",
+                f"The area is $A = {ans}$ square units."]),
+        hint=("P = \\frac{a \\cdot h}{2}",
+              "Površina trougla je polovina proizvoda osnovice i visine.",
+              "The area of a triangle is half the product of base and height."),
     )
 
-# ---------- 8. Krug (subtopic 8), 11 new -----------------------------------
-for i, r in enumerate([3, 4, 6, 7], start=1):
+# ---------------------------------------------------------------- 8. Krug (11)
+# krug-01: inverse problem (replaces "area of radius 3", which duplicated production)
+add(
+    key="krug-01", sub=8, diff=2,
+    sr="Površina kruga je $49\\pi$. Koliki je poluprečnik?",
+    en="The area of a circle is $49\\pi$. What is its radius?",
+    spec={"kind": "radius_from_area", "area_over_pi": 49},
+    options=[opt("$7$", "7", True), opt("$49$", "49", False),
+             opt("$24{,}5$", "24.5", False), opt("$14$", "14", False)],
+    expl=("Iz $r^2\\pi = 49\\pi$ sledi $r^2 = 49$, pa je $r = 7$.",
+          "From $r^2\\pi = 49\\pi$ we get $r^2 = 49$, so $r = 7$."),
+    steps=(["Podeli obe strane sa $\\pi$: $r^2 = 49$.",
+            "Izvuci koren: $r = \\sqrt{49}$.",
+            "Poluprečnik je $r = 7$."],
+           ["Divide both sides by $\\pi$: $r^2 = 49$.",
+            "Take the square root: $r = \\sqrt{49}$.",
+            "The radius is $r = 7$."]),
+    hint=("P = r^2\\pi \\;\\Rightarrow\\; r = \\sqrt{\\frac{P}{\\pi}}",
+          "Podeli površinu sa π, pa izvuci koren.",
+          "Divide the area by π, then take the square root."),
+)
+for i, r in enumerate([5, 4, 6], start=2):
     ans = r * r
     dist = [2 * r, r, 2 * r * r]
-    assert len({ans, *dist}) == 4
-    opts = [opt(f"${ans}\\pi$", str(ans * math.pi), True)] + [
+    options = [opt(f"${ans}\\pi$", str(ans * math.pi), True)] + [
         opt(f"${d}\\pi$", str(d * math.pi), False) for d in dist]
     add(
-        key=f"krug-{i:02d}", sub=8, diff=1 if i <= 2 else 2,
+        key=f"krug-{i:02d}", sub=8, diff=1,
         sr=f"Poluprečnik kruga je ${r}$. Kolika je površina kruga?",
         en=f"A circle has radius ${r}$. What is its area?",
-        answer_expr=str(ans * math.pi), options=opts,
-        sr_expl=f"$P = r^2\\pi = {r}^2\\pi = {ans}\\pi$.",
-        en_expl=f"$A = r^2\\pi = {r}^2\\pi = {ans}\\pi$.",
-        steps_sr=[f"Kvadriraj poluprečnik: ${r}^2 = {ans}$.", f"Pomnoži sa $\\pi$: ${ans}\\pi$."],
-        steps_en=[f"Square the radius: ${r}^2 = {ans}$.", f"Multiply by $\\pi$: ${ans}\\pi$."],
-        hint_formula="P = r^2 \\pi",
-        hint_clue_sr="Površina kruga koristi kvadrat poluprečnika.",
-        hint_clue_en="The area of a circle uses the square of the radius.",
-        check_expr=None, check_x=None,
+        spec={"kind": "circle_area", "r": r},
+        options=options,
+        expl=(f"$P = r^2\\pi = {r}^2\\pi = {ans}\\pi$.", f"$A = r^2\\pi = {r}^2\\pi = {ans}\\pi$."),
+        steps=([f"Kvadriraj poluprečnik: ${r}^2 = {ans}$.",
+                f"Pomnoži sa $\\pi$: ${ans} \\cdot \\pi = {ans}\\pi$.",
+                f"Površina je $P = {ans}\\pi$."],
+               [f"Square the radius: ${r}^2 = {ans}$.",
+                f"Multiply by $\\pi$: ${ans} \\cdot \\pi = {ans}\\pi$.",
+                f"The area is $A = {ans}\\pi$."]),
+        hint=("P = r^2 \\pi", "Površina kruga koristi kvadrat poluprečnika.",
+              "The area of a circle uses the square of the radius."),
     )
-
-for i, r in enumerate([3, 4, 6, 8], start=1):
+for i, r in enumerate([3, 4, 6, 8], start=5):
     ans = 2 * r
-    dist = [r * r + 1, r, ans + 2]
-    assert len({ans, *dist}) == 4
-    opts = [opt(f"${ans}\\pi$", str(ans * math.pi), True)] + [
-        opt(f"${d}\\pi$", str(d * math.pi), False) for d in dist]
+    options = [opt(f"${ans}\\pi$", str(ans * math.pi), True),
+               opt(f"${r * r}\\pi$", str(r * r * math.pi), False),   # typical mistake: r^2 pi
+               opt(f"${r}\\pi$", str(r * math.pi), False),
+               opt(f"${2 * (r + 1)}\\pi$", str(2 * (r + 1) * math.pi), False)]
     add(
-        key=f"krug-{4 + i:02d}", sub=8, diff=1,
+        key=f"krug-{i:02d}", sub=8, diff=1,
         sr=f"Poluprečnik kruga je ${r}$. Koliki je obim kruga?",
         en=f"A circle has radius ${r}$. What is its circumference?",
-        answer_expr=str(ans * math.pi), options=opts,
-        sr_expl=f"$O = 2r\\pi = 2 \\cdot {r}\\pi = {ans}\\pi$.",
-        en_expl=f"$C = 2r\\pi = 2 \\cdot {r}\\pi = {ans}\\pi$.",
-        steps_sr=[f"Pomnoži dva puta poluprečnik: $2 \\cdot {r} = {ans}$.", f"Dodaj $\\pi$: ${ans}\\pi$."],
-        steps_en=[f"Multiply the radius by two: $2 \\cdot {r} = {ans}$.", f"Add $\\pi$: ${ans}\\pi$."],
-        hint_formula="O = 2r\\pi",
-        hint_clue_sr="Obim kruga je dvostruki poluprečnik puta π.",
-        hint_clue_en="The circumference is twice the radius times π.",
-        check_expr=None, check_x=None,
+        spec={"kind": "circumference", "r": r},
+        options=options,
+        expl=(f"$O = 2r\\pi = 2 \\cdot {r}\\pi = {ans}\\pi$.", f"$C = 2r\\pi = 2 \\cdot {r}\\pi = {ans}\\pi$."),
+        steps=([f"Pomnoži poluprečnik brojem $2$: $2 \\cdot {r} = {ans}$.",
+                f"Pomnoži sa $\\pi$: ${ans} \\cdot \\pi = {ans}\\pi$.",
+                f"Obim je $O = {ans}\\pi$."],
+               [f"Multiply the radius by $2$: $2 \\cdot {r} = {ans}$.",
+                f"Multiply by $\\pi$: ${ans} \\cdot \\pi = {ans}\\pi$.",
+                f"The circumference is $C = {ans}\\pi$."]),
+        hint=("O = 2r\\pi", "Obim kruga je dvostruki poluprečnik puta π.",
+              "The circumference is twice the radius times π."),
     )
-
-for i, d in enumerate([12, 16, 20], start=1):
-    ans = d  # C = d * pi  -> d = C / pi
-    dist = [d // 2, 2 * d, d // 4]
-    assert len({ans, *dist}) == 4
-    opts = [opt(f"${ans}$", str(ans), True)] + [opt(f"${v}$", str(v), False) for v in dist]
+for i, d in enumerate([12, 16, 20], start=9):
+    options = [opt(f"${d}$", str(d), True), opt(f"${d // 2}$", str(d // 2), False),
+               opt(f"${2 * d}$", str(2 * d), False), opt(f"${d // 4}$", str(d // 4), False)]
     add(
-        key=f"krug-{8 + i:02d}", sub=8, diff=2,
+        key=f"krug-{i:02d}", sub=8, diff=2,
         sr=f"Obim kruga je ${d}\\pi$. Koliki je prečnik kruga?",
         en=f"The circumference of a circle is ${d}\\pi$. What is its diameter?",
-        answer_expr=str(ans), options=opts,
-        sr_expl=f"$O = d\\pi$, pa je $d = \\frac{{{d}\\pi}}{{\\pi}} = {d}$.",
-        en_expl=f"$C = d\\pi$, so $d = \\frac{{{d}\\pi}}{{\\pi}} = {d}$.",
-        steps_sr=["Iz $O = d\\pi$ sledi $d = \\frac{O}{\\pi}$.", f"Zameni $O = {d}\\pi$: $d = {d}$."],
-        steps_en=["From $C = d\\pi$ it follows that $d = \\frac{C}{\\pi}$.", f"Substitute $C = {d}\\pi$: $d = {d}$."],
-        hint_formula="d = \\frac{O}{\\pi}",
-        hint_clue_sr="Podeli obim sa π da dobiješ prečnik.",
-        hint_clue_en="Divide the circumference by π to get the diameter.",
-        check_expr=None, check_x=None,
+        spec={"kind": "diameter", "circumference_over_pi": d},
+        options=options,
+        expl=(f"$O = d\\pi$, pa je $d = \\frac{{{d}\\pi}}{{\\pi}} = {d}$.",
+              f"$C = d\\pi$, so $d = \\frac{{{d}\\pi}}{{\\pi}} = {d}$."),
+        steps=([f"Iz $O = d\\pi$ sledi $d = \\frac{{O}}{{\\pi}}$.",
+                f"Zameni $O = {d}\\pi$: $d = \\frac{{{d}\\pi}}{{\\pi}}$.",
+                f"Skrati $\\pi$: $d = {d}$."],
+               ["From $C = d\\pi$ it follows that $d = \\frac{C}{\\pi}$.",
+                f"Substitute $C = {d}\\pi$: $d = \\frac{{{d}\\pi}}{{\\pi}}$.",
+                f"Cancel $\\pi$: $d = {d}$."]),
+        hint=("d = \\frac{O}{\\pi}", "Podeli obim sa π da dobiješ prečnik.",
+              "Divide the circumference by π to get the diameter."),
     )
 
-# ---------- 4. Sabiranje do 100 (subtopic 4), 6 new ------------------------
-for i, (a, b, op) in enumerate([(37, 46, "+"), (58, 29, "+"), (64, 25, "+"), (71, 17, "+"),
-                                 (84, 37, "-"), (100, 36, "-")], start=1):
+# ---------------------------------------------------------------- 4. Sabiranje do 100 (6)
+for i, (a, b, op) in enumerate([(37, 46, "+"), (58, 29, "+"), (64, 25, "+"),
+                                 (71, 17, "+"), (84, 37, "-"), (100, 36, "-")], start=1):
     ans = a + b if op == "+" else a - b
-    dist = [ans + 10, ans - 10, ans + 1]
-    assert len({ans, *dist}) == 4
-    opts = [opt(f"${ans}$", str(ans), True)] + [opt(f"${d}$", str(d), False) for d in dist]
+    options = [opt(f"${ans}$", str(ans), True)] + [opt(f"${d}$", str(d), False)
+                                                   for d in [ans + 10, ans - 10, ans + 1]]
+    if op == "+":
+        at, ao, bt, bo = a // 10 * 10, a % 10, b // 10 * 10, b % 10
+        steps = ([f"Saberi desetice: ${at} + {bt} = {at + bt}$.",
+                  f"Saberi jedinice: ${ao} + {bo} = {ao + bo}$.",
+                  f"Spoji: ${at + bt} + {ao + bo} = {ans}$."],
+                 [f"Add the tens: ${at} + {bt} = {at + bt}$.",
+                  f"Add the ones: ${ao} + {bo} = {ao + bo}$.",
+                  f"Combine: ${at + bt} + {ao + bo} = {ans}$."])
+    else:
+        bt, bo = b // 10 * 10, b % 10
+        mid = a - bt
+        steps = ([f"Oduzmi desetice: ${a} - {bt} = {mid}$.",
+                  f"Oduzmi jedinice: ${mid} - {bo} = {ans}$.",
+                  f"Rezultat je ${ans}$."],
+                 [f"Subtract the tens: ${a} - {bt} = {mid}$.",
+                  f"Subtract the ones: ${mid} - {bo} = {ans}$.",
+                  f"The result is ${ans}$."])
     add(
         key=f"sab-{i:02d}", sub=4, diff=1 if i <= 3 else 2,
         sr=f"Koliko je ${a} {op} {b}$?", en=f"What is ${a} {op} {b}$?",
-        answer_expr=str(ans), options=opts,
-        sr_expl=f"${a} {op} {b} = {ans}$.", en_expl=f"${a} {op} {b} = {ans}$.",
-        steps_sr=["Saberi (ili oduzmi) desetice.", "Saberi (ili oduzmi) jedinice.", f"Rezultat je ${ans}$."],
-        steps_en=["Add (or subtract) the tens.", "Add (or subtract) the ones.", f"The result is ${ans}$."],
-        hint_formula=f"{a} {op} {b}",
-        hint_clue_sr="Računaj posebno desetice i jedinice.",
-        hint_clue_en="Work with tens and ones separately.",
-        check_expr=f"x=={a}{op}{b}", check_x=str(ans),
+        spec={"kind": "arith", "a": a, "op": op, "b": b},
+        options=options,
+        expl=(f"${a} {op} {b} = {ans}$. Računaj posebno desetice i jedinice.",
+              f"${a} {op} {b} = {ans}$. Work with the tens and the ones separately."),
+        steps=steps,
+        hint=("(10d_1 + j_1) \\pm (10d_2 + j_2)",
+              "Računaj posebno desetice i posebno jedinice.",
+              "Work with the tens and the ones separately."),
     )
 
-# ---------- 5. Množenje i deljenje (subtopic 5), 9 new ---------------------
-for i, (a, b) in enumerate([(7, 8), (9, 6), (12, 4), (6, 11), (8, 9)], start=1):
+# ---------------------------------------------------------------- 5. Množenje i deljenje (9)
+for i, (a, b) in enumerate([(7, 8), (6, 13), (12, 4), (6, 11), (8, 9)], start=1):
     ans = a * b
     dist = [(a + 1) * b, a * (b - 1), a + b]
-    assert len({ans, *dist}) == 4, (a, b, dist)
-    opts = [opt(f"${ans}$", str(ans), True)] + [opt(f"${d}$", str(d), False) for d in dist]
+    options = [opt(f"${ans}$", str(ans), True)] + [opt(f"${d}$", str(d), False) for d in dist]
+    b1, b2 = b - 3, 3
+    p1, p2 = a * b1, a * b2
     add(
         key=f"mul-{i:02d}", sub=5, diff=1 if i <= 2 else 2,
         sr=f"Koliko je ${a} \\cdot {b}$?", en=f"What is ${a} \\cdot {b}$?",
-        answer_expr=str(ans), options=opts,
-        sr_expl=f"${a} \\cdot {b} = {ans}$.", en_expl=f"${a} \\cdot {b} = {ans}$.",
-        steps_sr=[f"Razloži jedan činilac: ${b} = {b}$.", f"Pomnoži: ${a} \\cdot {b} = {ans}$."],
-        steps_en=["Break one factor into easier parts.", f"Multiply: ${a} \\cdot {b} = {ans}$."],
-        hint_formula=f"{a} \\cdot {b}",
-        hint_clue_sr="Množenje je ponovljeno sabiranje.",
-        hint_clue_en="Multiplication is repeated addition.",
-        check_expr=f"x=={a}*{b}", check_x=str(ans),
+        spec={"kind": "mul", "a": a, "b": b},
+        options=options,
+        expl=(f"Razloži ${b} = {b1} + {b2}$, pa je ${a} \\cdot {b} = {a} \\cdot {b1} + {a} \\cdot {b2} = {ans}$.",
+              f"Split ${b} = {b1} + {b2}$, then ${a} \\cdot {b} = {a} \\cdot {b1} + {a} \\cdot {b2} = {ans}$."),
+        steps=([f"Razloži drugi činilac: ${b} = {b1} + {b2}$.",
+                f"Izračunaj delove: ${a} \\cdot {b1} = {p1}$ i ${a} \\cdot {b2} = {p2}$.",
+                f"Saberi delove: ${p1} + {p2} = {ans}$."],
+               [f"Split the second factor: ${b} = {b1} + {b2}$.",
+                f"Compute the parts: ${a} \\cdot {b1} = {p1}$ and ${a} \\cdot {b2} = {p2}$.",
+                f"Add the parts: ${p1} + {p2} = {ans}$."]),
+        hint=("a \\cdot (b_1 + b_2) = a b_1 + a b_2",
+              "Množenje možeš da raširiš na zbir.",
+              "You can distribute multiplication over a sum."),
     )
-
-for i, (a, b) in enumerate([(72, 8), (56, 7), (63, 9), (48, 6)], start=1):
+for i, (a, b) in enumerate([(72, 8), (56, 7), (63, 9), (48, 6)], start=6):
     ans = a // b
     assert ans * b == a
     dist = [ans + 1, 2 * ans, ans + b]
-    assert len({ans, *dist}) == 4, (a, b, dist)
-    opts = [opt(f"${ans}$", str(ans), True)] + [opt(f"${d}$", str(d), False) for d in dist]
+    options = [opt(f"${ans}$", str(ans), True)] + [opt(f"${d}$", str(d), False) for d in dist]
     add(
-        key=f"mul-{5 + i:02d}", sub=5, diff=1 if i <= 2 else 2,
+        key=f"mul-{i:02d}", sub=5, diff=1 if i <= 7 else 2,
         sr=f"Koliko je ${a} : {b}$?", en=f"What is ${a} : {b}$?",
-        answer_expr=str(ans), options=opts,
-        sr_expl=f"Proveri: ${b} \\cdot {ans} = {a}$, pa je ${a} : {b} = {ans}$.",
-        en_expl=f"Check: ${b} \\cdot {ans} = {a}$, so ${a} : {b} = {ans}$.",
-        steps_sr=[f"Pitaj se: koji broj pomnožen sa ${b}$ daje ${a}$?", f"Odgovor je ${ans}$."],
-        steps_en=[f"Ask: which number times ${b}$ gives ${a}$?", f"The answer is ${ans}$."],
-        hint_formula=f"{a} : {b} = ?",
-        hint_clue_sr="Deljenje je obrnuto množenje.",
-        hint_clue_en="Division is the inverse of multiplication.",
-        check_expr=f"x*{b}=={a}", check_x=str(ans),
+        spec={"kind": "div", "a": a, "b": b},
+        options=options,
+        expl=(f"Tražimo broj $q$ takav da je ${b} \\cdot q = {a}$; to je $q = {ans}$.",
+              f"We look for $q$ with ${b} \\cdot q = {a}$; it is $q = {ans}$."),
+        steps=([f"Zapiši kao množenje: ${b} \\cdot q = {a}$.",
+                f"Probaj $q = {ans}$: ${b} \\cdot {ans} = {a}$.",
+                f"Zato je ${a} : {b} = {ans}$."],
+               [f"Write it as a multiplication: ${b} \\cdot q = {a}$.",
+                f"Try $q = {ans}$: ${b} \\cdot {ans} = {a}$.",
+                f"Therefore ${a} : {b} = {ans}$."]),
+        hint=("a : b = q \\;\\Leftrightarrow\\; b \\cdot q = a",
+              "Deljenje je obrnuto množenje.",
+              "Division is the inverse of multiplication."),
     )
 
-# ---------- 6. Razlomci (subtopic 6), 11 new -------------------------------
-# (op, p1, q1, p2, q2, correct(p,q), distractors [(p,q)...])
-frac_items = [
-    ("+", (1, 2), (1, 3), (5, 6), [(2, 5), (1, 6), (6, 5)]),
-    ("+", (1, 4), (1, 2), (3, 4), [(1, 3), (1, 8), (4, 3)]),
-    ("+", (3, 4), (1, 8), (7, 8), [(1, 3), (3, 32), (8, 7)]),
-    ("*", (2, 5), (3, 4), (3, 10), [(5, 9), (6, 5), (10, 3)]),
-    ("÷", (3, 4), (1, 2), (3, 2), [(3, 8), (1, 1), (2, 3)]),
-    ("-", (5, 6), (1, 3), (1, 2), [(4, 3), (2, 3), (3, 2)]),
-    ("+", (2, 7), (3, 7), (5, 7), [(5, 14), (6, 49), (7, 5)]),
-    ("*", (5, 8), (4, 5), (1, 2), [(9, 13), (5, 2), (1, 4)]),
-    ("*", (3, 5), (10, 1), (6, 1), [(3, 50), (13, 5), (20, 1)]),
-    ("+", (4, 9), (2, 9), (2, 3), [(1, 3), (8, 81), (3, 2)]),
-    ("+", (1, 3), (1, 4), (7, 12), [(2, 7), (1, 12), (12, 7)]),
+# ---------------------------------------------------------------- 6. Razlomci (11)
+FRAC = [  # (op, (a1, b1), (a2, b2), distractors)
+    ("+", (1, 2), (1, 3), [(2, 5), (1, 6), (6, 5)]),
+    ("+", (1, 4), (1, 2), [(1, 3), (1, 8), (4, 3)]),
+    ("-", (5, 6), (1, 4), [(2, 2), (5, 24), (12, 7)]),
+    ("*", (2, 5), (3, 4), [(5, 9), (6, 5), (10, 3)]),
+    ("÷", (3, 4), (1, 2), [(3, 8), (1, 1), (2, 3)]),
+    ("-", (5, 6), (1, 3), [(4, 3), (2, 3), (3, 2)]),
+    ("+", (2, 7), (3, 7), [(5, 14), (6, 49), (7, 5)]),
+    ("*", (5, 8), (4, 5), [(9, 13), (5, 2), (1, 4)]),
+    ("*", (3, 5), (10, 1), [(3, 50), (13, 5), (20, 1)]),
+    ("+", (4, 9), (2, 9), [(1, 3), (8, 81), (3, 2)]),
+    ("+", (1, 3), (1, 4), [(2, 7), (1, 12), (12, 7)]),
 ]
-OPSYM = {"+": "+", "-": "-", "*": "\\cdot", "÷": ":"}
-for i, (op, f1, f2, ans, dist) in enumerate(frac_items, start=1):
-    a1, b1 = f1
-    a2, b2 = f2
+CLUE_ADD = ("Sabiranje i oduzimanje: svedi na zajednički imenilac, pa saberi ili oduzmi brojioce. Imenioce ne sabiraj.",
+            "Addition and subtraction: use a common denominator, then add or subtract the numerators. Do not add denominators.")
+CLUE = {
+    "+": CLUE_ADD,
+    "-": CLUE_ADD,
+    "*": ("Množenje: pomnoži brojioce međusobno i imenioce međusobno.",
+          "Multiplication: multiply numerators together and denominators together."),
+    "÷": ("Deljenje: drugi razlomak zameni recipročnom vrednošću, pa pomnoži.",
+          "Division: replace the second fraction by its reciprocal, then multiply."),
+}
+for i, (op, (a1, b1), (a2, b2), dist) in enumerate(FRAC, start=1):
     if op == "+":
         val = Fraction(a1, b1) + Fraction(a2, b2)
     elif op == "-":
@@ -344,242 +418,293 @@ for i, (op, f1, f2, ans, dist) in enumerate(frac_items, start=1):
         val = Fraction(a1, b1) * Fraction(a2, b2)
     else:
         val = Fraction(a1, b1) / Fraction(a2, b2)
-    assert val == Fraction(*ans), (f1, f2, val, ans)
     dist_f = [Fraction(*d) for d in dist]
-    assert len({val, *dist_f}) == 4, (val, dist_f)
-    # disallow equivalent-to-correct distractors
-    opts = [opt(f"${fmt_frac(val)}$", str(float(val)), True)] + [
-        opt(f"${fmt_frac(d)}$", str(float(d)), False) for d in dist_f]
-    f1s = f"\\frac{{{a1}}}{{{b1}}}"
-    f2s = f"\\frac{{{a2}}}{{{b2}}}"
+    assert len({val, *dist_f}) == 4, (i, val, dist_f)
+    f1s, f2s = f"\\frac{{{a1}}}{{{b1}}}", f"\\frac{{{a2}}}{{{b2}}}"
+    def frac_tex(f):
+        return f"\\frac{{{f.numerator}}}{{{f.denominator}}}" if f.denominator != 1 else str(f.numerator)
+
+    options = [opt(f"${frac_tex(val)}$", str(float(val)), True)] + [
+        opt(f"${frac_tex(d)}$", str(float(d)), False) for d in dist_f]
+    if op in "+-":
+        L = b1 * b2 // math.gcd(b1, b2)
+        n1, n2 = a1 * (L // b1), a2 * (L // b2)
+        comb = n1 + n2 if op == "+" else n1 - n2
+        steps = ([f"Zajednički imenilac je ${L}$.",
+                  f"Prebaci: ${f1s} = \\frac{{{n1}}}{{{L}}}$ i ${f2s} = \\frac{{{n2}}}{{{L}}}$.",
+                  f"Računaj brojioce: ${n1} {OPSYM[op]} {n2} = {comb}$, pa je rezultat ${frac_tex(val)}$ (posle skraćivanja)."],
+                 [f"The common denominator is ${L}$.",
+                  f"Convert: ${f1s} = \\frac{{{n1}}}{{{L}}}$ and ${f2s} = \\frac{{{n2}}}{{{L}}}$.",
+                  f"Compute the numerators: ${n1} {OPSYM[op]} {n2} = {comb}$, so the result is ${frac_tex(val)}$ (after simplifying)."])
+        expl_sr = f"Zajednički imenilac je ${L}$: ${f1s} = \\frac{{{n1}}}{{{L}}}$, ${f2s} = \\frac{{{n2}}}{{{L}}}$, pa je ${f1s} {OPSYM[op]} {f2s} = {frac_tex(val)}$."
+        expl_en = f"Common denominator ${L}$: ${f1s} = \\frac{{{n1}}}{{{L}}}$, ${f2s} = \\frac{{{n2}}}{{{L}}}$, so ${f1s} {OPSYM[op]} {f2s} = {frac_tex(val)}$."
+        formula = "\\frac{a}{b} \\pm \\frac{c}{d} = \\frac{ad \\pm bc}{bd}"
+    elif op == "*":
+        p, q = a1 * a2, b1 * b2
+        steps = ([f"Pomnoži brojioce: ${a1} \\cdot {a2} = {p}$.",
+                  f"Pomnoži imenioce: ${b1} \\cdot {b2} = {q}$.",
+                  f"Dobijaš $\\frac{{{p}}}{{{q}}} = {frac_tex(val)}$ (posle skraćivanja)."],
+                 [f"Multiply the numerators: ${a1} \\cdot {a2} = {p}$.",
+                  f"Multiply the denominators: ${b1} \\cdot {b2} = {q}$.",
+                  f"You get $\\frac{{{p}}}{{{q}}} = {frac_tex(val)}$ (after simplifying)."])
+        expl_sr = f"${f1s} \\cdot {f2s} = \\frac{{{p}}}{{{q}}} = {frac_tex(val)}$."
+        expl_en = f"${f1s} \\cdot {f2s} = \\frac{{{p}}}{{{q}}} = {frac_tex(val)}$."
+        formula = "\\frac{a}{b} \\cdot \\frac{c}{d} = \\frac{ac}{bd}"
+    else:
+        ra, rb = b2, a2
+        p, q = a1 * ra, b1 * rb
+        steps = ([f"Recipročna vrednost drugog razlomka je $\\frac{{{ra}}}{{{rb}}}$.",
+                  f"Pomnoži: ${f1s} \\cdot \\frac{{{ra}}}{{{rb}}} = \\frac{{{p}}}{{{q}}}$.",
+                  f"Skrati: $\\frac{{{p}}}{{{q}}} = {frac_tex(val)}$."],
+                 [f"The reciprocal of the second fraction is $\\frac{{{ra}}}{{{rb}}}$.",
+                  f"Multiply: ${f1s} \\cdot \\frac{{{ra}}}{{{rb}}} = \\frac{{{p}}}{{{q}}}$.",
+                  f"Simplify: $\\frac{{{p}}}{{{q}}} = {frac_tex(val)}$."])
+        expl_sr = f"Deljenje je množenje recipročnom vrednošću: ${f1s} : {f2s} = {frac_tex(val)}$."
+        expl_en = f"Division is multiplication by the reciprocal: ${f1s} : {f2s} = {frac_tex(val)}$."
+        formula = "\\frac{a}{b} : \\frac{c}{d} = \\frac{a}{b} \\cdot \\frac{d}{c}"
     add(
         key=f"raz-{i:02d}", sub=6, diff=1 if i <= 4 else 2,
         sr=f"Izračunaj: ${f1s} {OPSYM[op]} {f2s}$.",
         en=f"Calculate: ${f1s} {OPSYM[op]} {f2s}$.",
-        answer_expr=str(float(val)), options=opts,
-        sr_expl={"+": f"Svedi na zajednički imenilac pa saberi brojioce: ${f1s} + {f2s} = {fmt_frac(val)}$.", "-": f"Svedi na zajednički imenilac pa oduzmi brojioce: ${f1s} - {f2s} = {fmt_frac(val)}$.", "*": f"Pomnoži brojioce i imenioce: ${f1s} \\cdot {f2s} = {fmt_frac(val)}$.", "÷": f"Deli tako što pomnožiš prvi razlomak recipročnom vrednošću drugog: ${f1s} : {f2s} = {fmt_frac(val)}$."}[op],
-        en_expl={"+": f"Use a common denominator and add the numerators: ${f1s} + {f2s} = {fmt_frac(val)}$.", "-": f"Use a common denominator and subtract the numerators: ${f1s} - {f2s} = {fmt_frac(val)}$.", "*": f"Multiply numerators and denominators: ${f1s} \\cdot {f2s} = {fmt_frac(val)}$.", "÷": f"Multiply by the reciprocal of the second fraction: ${f1s} : {f2s} = {fmt_frac(val)}$."}[op],
-        steps_sr=["Primeni pravilo za operaciju sa razlomcima.", "Skrati dobijeni razlomak ako može.", f"Rezultat: ${fmt_frac(val)}$."],
-        steps_en=["Apply the rule for the fraction operation.", "Simplify the result if possible.", f"Result: ${fmt_frac(val)}$."],
-        hint_formula=("\\frac{a}{b} \\pm \\frac{c}{d} = \\frac{ad \\pm bc}{bd}" if op in "+-" else
-                      "\\frac{a}{b} \\cdot \\frac{c}{d} = \\frac{ac}{bd}" if op == "*" else
-                      "\\frac{a}{b} : \\frac{c}{d} = \\frac{a}{b} \\cdot \\frac{d}{c}"),
-        hint_clue_sr="Brojioce i imenioci se ne sabiraju zasebno.",
-        hint_clue_en="Do not add numerators and denominators separately.",
-        check_expr="True", check_x=None,
+        spec={"kind": "frac", "op": op, "f1": [a1, b1], "f2": [a2, b2]},
+        options=options,
+        expl=(expl_sr, expl_en),
+        steps=steps,
+        hint=(formula, CLUE[op][0], CLUE[op][1]),
     )
 
-# ---------- 7. Procenti (subtopic 7), 11 new -------------------------------
-# p% of N
+# ---------------------------------------------------------------- 7. Procenti (11)
 for i, (p, n) in enumerate([(20, 150), (15, 240), (25, 80), (40, 250), (12, 300)], start=1):
     ans = Fraction(n * p, 100)
-    dist = [n * p, Fraction(ans) + p, n - ans]
-    dist = [Fraction(d) for d in dist]
-    assert len({ans, *dist}) == 4, (p, n, dist)
-    opts = [opt(f"${fmt_frac(ans)}$", str(float(ans)), True)] + [
-        opt(f"${fmt_frac(d)}$", str(float(d)), False) for d in dist]
+    dist = [Fraction(n * p), ans + p, n - ans]
+    options = [opt(f"${ans.numerator if ans.denominator == 1 else ans}$", str(float(ans)), True)] + [
+        opt(f"${d.numerator if d.denominator == 1 else fmt}$", str(float(d)), False)
+        for d, fmt in [(dist[0], None), (dist[1], None), (dist[2], None)]]
     add(
         key=f"pro-{i:02d}", sub=7, diff=1,
         sr=f"Koliko je ${p}\\%$ od ${n}$?", en=f"What is ${p}\\%$ of ${n}$?",
-        answer_expr=str(float(ans)), options=opts,
-        sr_expl=f"${p}\\% \\cdot {n} = \\frac{{{p}}}{{100}} \\cdot {n} = {fmt_frac(ans)}$.",
-        en_expl=f"${p}\\% \\cdot {n} = \\frac{{{p}}}{{100}} \\cdot {n} = {fmt_frac(ans)}$.",
-        steps_sr=[f"Procenat pretvori u razlomak: ${p}\\% = \\frac{{{p}}}{{100}}$.", f"Pomnoži sa ${n}$: ${fmt_frac(ans)}$."],
-        steps_en=[f"Write the percent as a fraction: ${p}\\% = \\frac{{{p}}}{{100}}$.", f"Multiply by ${n}$: ${fmt_frac(ans)}$."],
-        hint_formula="p\\% \\cdot N = \\frac{p \\cdot N}{100}",
-        hint_clue_sr="Procenat je deo od 100.",
-        hint_clue_en="A percent is a part out of 100.",
-        check_expr=f"x*100=={p}*{n}", check_x=str(float(ans)),
+        spec={"kind": "percent_of", "p": p, "n": n},
+        options=options,
+        expl=(f"${p}\\% = \\frac{{{p}}}{{100}}$, pa je ${p}\\% \\cdot {n} = {ans}$.",
+              f"${p}\\% = \\frac{{{p}}}{{100}}$, so ${p}\\% \\cdot {n} = {ans}$."),
+        steps=([f"Procenat pretvori u razlomak: ${p}\\% = \\frac{{{p}}}{{100}}$.",
+                f"Pomnoži sa ${n}$: $\\frac{{{p}}}{{100}} \\cdot {n} = \\frac{{{n * p}}}{{100}}$.",
+                f"Izračunaj: ${ans}$."],
+               [f"Write the percent as a fraction: ${p}\\% = \\frac{{{p}}}{{100}}$.",
+                f"Multiply by ${n}$: $\\frac{{{p}}}{{100}} \\cdot {n} = \\frac{{{n * p}}}{{100}}$.",
+                f"Compute: ${ans}$."]),
+        hint=("p\\% \\cdot N", "Procenat je deo celine, zapisan kao razlomak sa imeniocem sto.",
+              "A percent is a part of the whole, written as a fraction with denominator one hundred."),
     )
-
-# increase by p%
 for i, (n, p) in enumerate([(200, 10), (80, 25), (150, 20)], start=6):
-    ans = Fraction(n) * (100 + p) / 100
-    dist = [n + p, n * p, Fraction(n) * (100 - p) / 100]
-    dist = [Fraction(d) for d in dist]
+    ans = Fraction(n * (100 + p), 100)
+    inc = Fraction(n * p, 100)
+    dist = [Fraction(n + p), Fraction(n * p), Fraction(n * (100 - p), 100)]
     assert len({ans, *dist}) == 4
-    opts = [opt(f"${fmt_frac(ans)}$", str(float(ans)), True)] + [
-        opt(f"${fmt_frac(d)}$", str(float(d)), False) for d in dist]
+    options = [opt(f"${ans.numerator if ans.denominator == 1 else ans}$", str(float(ans)), True)] + [
+        opt(f"${d.numerator if d.denominator == 1 else d}$", str(float(d)), False) for d in dist]
     add(
         key=f"pro-{i:02d}", sub=7, diff=2,
         sr=f"Broj ${n}$ povećaj za ${p}\\%$. Koliki je rezultat?",
         en=f"Increase ${n}$ by ${p}\\%$. What is the result?",
-        answer_expr=str(float(ans)), options=opts,
-        sr_expl=f"${n} \\cdot 1{'.' if p < 10 else ''}{p:02d} = {fmt_frac(ans)}$" if False else f"${n} + {n} \\cdot \\frac{{{p}}}{{100}} = {fmt_frac(ans)}$.",
-        en_expl=f"${n} + {n} \\cdot \\frac{{{p}}}{{100}} = {fmt_frac(ans)}$.",
-        steps_sr=[f"Izračunaj ${p}\\%$ od ${n}$: ${fmt_frac(Fraction(n * p, 100))}$.", f"Saberi sa ${n}$: ${fmt_frac(ans)}$."],
-        steps_en=[f"Compute ${p}\\%$ of ${n}$: ${fmt_frac(Fraction(n * p, 100))}$.", f"Add to ${n}$: ${fmt_frac(ans)}$."],
-        hint_formula="N + N \\cdot \\frac{p}{100}",
-        hint_clue_sr="Povećanje je dodatak, ne zamena broja.",
-        hint_clue_en="An increase is added to the original number.",
-        check_expr=f"x=={n}+{n}*{p}/100", check_x=str(float(ans)),
+        spec={"kind": "percent_up", "n": n, "p": p},
+        options=options,
+        expl=(f"${n} + {n} \\cdot \\frac{{{p}}}{{100}} = {ans}$.", f"${n} + {n} \\cdot \\frac{{{p}}}{{100}} = {ans}$."),
+        steps=([f"Izračunaj ${p}\\%$ od ${n}$: ${inc}$.",
+                f"Dodaj to broju ${n}$: ${n} + {inc}$.",
+                f"Rezultat je ${ans}$."],
+               [f"Compute ${p}\\%$ of ${n}$: ${inc}$.",
+                f"Add it to ${n}$: ${n} + {inc}$.",
+                f"The result is ${ans}$."]),
+        hint=("N + N \\cdot p\\%", "Povećanje se dodaje na početni broj, ne zamenjuje ga.",
+              "An increase is added to the original number, not a replacement."),
     )
 
-# discount, reverse percent, percent of a whole
 add(
     key="pro-09", sub=7, diff=2,
     sr="Cena proizvoda je $500$ dinara. Popust je $20\\%$. Kolika je nova cena?",
     en="A product costs $500$ RSD. The discount is $20\\%$. What is the new price?",
-    answer_expr="400", options=[
-        opt("$400$ din.", "400", True), opt("$100$ din.", "100", False),
-        opt("$520$ din.", "520", False), opt("$480$ din.", "480", False)],
-    sr_expl="Popust: $500 \\cdot 0{,}20 = 100$, nova cena $500 - 100 = 400$.",
-    en_expl="Discount: $500 \\cdot 0.20 = 100$, new price $500 - 100 = 400$.",
-    steps_sr=["Izračunaj popust: $20\\%$ od $500$ je $100$.", "Oduzmi popust od cene: $500 - 100 = 400$."],
-    steps_en=["Compute the discount: $20\\%$ of $500$ is $100$.", "Subtract it from the price: $500 - 100 = 400$."],
-    hint_formula="\\text{nova cena} = C - C \\cdot \\frac{p}{100}",
-    hint_clue_sr="Popust se oduzima od početne cene.",
-    hint_clue_en="The discount is subtracted from the original price.",
-    check_expr="x==500-500*20/100", check_x="400",
+    spec={"kind": "discount", "price": 500, "p": 20},
+    options=[opt("$400$ din.", "400", True, "$400$ RSD"), opt("$100$ din.", "100", False, "$100$ RSD"),
+             opt("$520$ din.", "520", False, "$520$ RSD"), opt("$480$ din.", "480", False, "$480$ RSD")],
+    expl=("Popust je $20\\% \\cdot 500 = 100$ din., pa je nova cena $500 - 100 = 400$ din.",
+          "The discount is $20\\% \\cdot 500 = 100$ RSD, so the new price is $500 - 100 = 400$ RSD."),
+    steps=(["Izračunaj popust: $20\\%$ od $500$ je $\\frac{20}{100} \\cdot 500 = 100$.",
+            "Oduzmi popust od početne cene: $500 - 100 = 400$.",
+            "Nova cena je $400$ din."],
+           ["Compute the discount: $20\\%$ of $500$ is $\\frac{20}{100} \\cdot 500 = 100$.",
+            "Subtract the discount from the price: $500 - 100 = 400$.",
+            "The new price is $400$ RSD."]),
+    hint=("\\text{nova cena} = C - C \\cdot \\frac{p}{100}", "Popust se oduzima od početne cene.",
+          "The discount is subtracted from the original price."),
 )
 add(
     key="pro-10", sub=7, diff=3,
     sr="$25$ je $20\\%$ nekog broja. Koliki je taj broj?",
     en="$25$ is $20\\%$ of some number. What is that number?",
-    answer_expr="125", options=[
-        opt("$125$", "125", True), opt("$5$", "5", False),
-        opt("$100$", "100", False), opt("$45$", "45", False)],
-    sr_expl="$0{,}20 \\cdot x = 25$, pa je $x = 25 : 0{,}20 = 125$.",
-    en_expl="$0.20 \\cdot x = 25$, so $x = 25 : 0.20 = 125$.",
-    steps_sr=["Zapiši: $0{,}20 \\cdot x = 25$.", "Podeli: $x = 25 : 0{,}20 = 125$."],
-    steps_en=["Write: $0.20 \\cdot x = 25$.", "Divide: $x = 25 : 0.20 = 125$."],
-    hint_formula="x = \\frac{25}{0{,}20}",
-    hint_clue_sr="Celi broj dobijaš deljenjem dela sa procentom.",
-    hint_clue_en="Get the whole by dividing the part by the percent.",
-    check_expr="x*20==25*100", check_x="125",
+    spec={"kind": "whole_from_percent", "part": 25, "p": 20},
+    options=[opt("$125$", "125", True), opt("$5$", "5", False),
+             opt("$100$", "100", False), opt("$45$", "45", False)],
+    expl=("Iz $\\frac{20}{100} \\cdot x = 25$ sledi $x = 25 : \\frac{20}{100} = 125$.",
+          "From $\\frac{20}{100} \\cdot x = 25$ we get $x = 25 : \\frac{20}{100} = 125$."),
+    steps=(["Zapiši: $\\frac{20}{100} \\cdot x = 25$.",
+            "Podeli obe strane sa $\\frac{20}{100}$: $x = 25 : \\frac{20}{100}$.",
+            "Izračunaj: $x = 25 \\cdot \\frac{100}{20} = 125$."],
+           ["Write: $\\frac{20}{100} \\cdot x = 25$.",
+            "Divide both sides by $\\frac{20}{100}$: $x = 25 : \\frac{20}{100}$.",
+            "Compute: $x = 25 \\cdot \\frac{100}{20} = 125$."]),
+    hint=("p\\% \\cdot x = y \\;\\Rightarrow\\; x = \\frac{y}{p/100}",
+          "Celi broj dobijaš deljenjem dela procentom napisanim kao razlomak.",
+          "Get the whole by dividing the part by the percent written as a fraction."),
 )
 add(
     key="pro-11", sub=7, diff=2,
-    sr="Koliki je procenat broja $15$ u odnosu na $60$?",
-    en="What percent is $15$ of $60$?",
-    answer_expr="25", options=[
-        opt("$25\\%$", "25", True), opt("$4\\%$", "4", False),
-        opt("$9\\%$", "9", False), opt("$40\\%$", "40", False)],
-    sr_expl="$\\frac{15}{60} = \\frac{1}{4} = 25\\%$.",
-    en_expl="$\\frac{15}{60} = \\frac{1}{4} = 25\\%$.",
-    steps_sr=["Podeli deo sa celinom: $\\frac{15}{60}$.", "Pretvori u procenat: $\\frac{1}{4} = 25\\%$."],
-    steps_en=["Divide the part by the whole: $\\frac{15}{60}$.", "Convert to percent: $\\frac{1}{4} = 25\\%$."],
-    hint_formula="\\frac{\\text{deo}}{\\text{celina}} \\cdot 100\\%",
-    hint_clue_sr="Pomnoži količnik sa 100.",
-    hint_clue_en="Multiply the quotient by 100.",
-    check_expr="x*60==15*100", check_x="25",
+    sr="Koliko procenata broja $60$ iznosi broj $15$?",
+    en="What percent of $60$ is $15$?",
+    spec={"kind": "part_percent", "part": 15, "whole": 60},
+    options=[opt("$25\\%$", "25", True), opt("$4\\%$", "4", False),
+             opt("$9\\%$", "9", False), opt("$40\\%$", "40", False)],
+    expl=("$\\frac{15}{60} = \\frac{1}{4} = 25\\%$.", "$\\frac{15}{60} = \\frac{1}{4} = 25\\%$."),
+    steps=(["Podeli deo sa celinom: $\\frac{15}{60}$.",
+            "Skrati razlomak: $\\frac{15}{60} = \\frac{1}{4}$.",
+            "Pomnoži sa $100\\%$: $\\frac{1}{4} = 25\\%$."],
+           ["Divide the part by the whole: $\\frac{15}{60}$.",
+            "Simplify the fraction: $\\frac{15}{60} = \\frac{1}{4}$.",
+            "Multiply by $100\\%$: $\\frac{1}{4} = 25\\%$."]),
+    hint=("\\frac{\\text{deo}}{\\text{celina}} \\cdot 100\\%", "Podeli deo celinom, pa dodaj znak procenta.",
+          "Divide the part by the whole, then add the percent sign."),
 )
 
-# ---------- 9. Sinus i kosinus (subtopic 9), 11 new ------------------------
-# special angles: (fn, angle, value_expr, value_text, distractor (text, expr) x3)
-trig = [
-    ("\\sin", 60, "math.sqrt(3)/2", "\\frac{\\sqrt{3}}{2}",
-     [("\\frac{1}{2}", "0.5"), ("\\frac{\\sqrt{2}}{2}", "math.sqrt(2)/2"), ("\\frac{\\sqrt{3}}{3}", "math.sqrt(3)/3")]),
-    ("\\cos", 60, "0.5", "\\frac{1}{2}",
-     [("\\frac{\\sqrt{3}}{2}", "math.sqrt(3)/2"), ("1", "1"), ("0", "0")]),
-    ("\\cos", 30, "math.sqrt(3)/2", "\\frac{\\sqrt{3}}{2}",
-     [("\\frac{1}{2}", "0.5"), ("\\frac{\\sqrt{2}}{2}", "math.sqrt(2)/2"), ("\\sqrt{3}", "math.sqrt(3)")]),
-    ("\\sin", 45, "math.sqrt(2)/2", "\\frac{\\sqrt{2}}{2}",
-     [("\\frac{1}{2}", "0.5"), ("\\frac{\\sqrt{3}}{2}", "math.sqrt(3)/2"), ("1", "1")]),
-    ("\\cos", 0, "1", "1", [("0", "0"), ("\\frac{1}{2}", "0.5"), ("-1", "-1")]),
-    ("\\sin", 90, "1", "1", [("0", "0"), ("\\frac{1}{2}", "0.5"), ("\\frac{\\sqrt{2}}{2}", "math.sqrt(2)/2")]),
-    ("\\sin", 0, "0", "0", [("1", "1"), ("\\frac{1}{2}", "0.5"), ("-1", "-1")]),
-    ("\\cos", 90, "0", "0", [("1", "1"), ("-1", "-1"), ("\\frac{1}{2}", "0.5")]),
+# ---------------------------------------------------------------- 9. Sinus i kosinus (11)
+TRIG = [  # (fn, angle, difficulty, distractor texts/values, hint clue key)
+    ("sin", 60, 1, [("\\frac{1}{2}", "0.5"), ("\\frac{\\sqrt{2}}{2}", "math.sqrt(2)/2"), ("\\frac{\\sqrt{3}}{3}", "math.sqrt(3)/3")], "comp"),
+    ("cos", 60, 1, [("\\frac{\\sqrt{3}}{2}", "math.sqrt(3)/2"), ("1", "1"), ("0", "0")], "comp"),
+    ("cos", 30, 1, [("\\frac{1}{2}", "0.5"), ("\\frac{\\sqrt{2}}{2}", "math.sqrt(2)/2"), ("\\sqrt{3}", "math.sqrt(3)")], "comp"),
+    ("sin", 45, 1, [("\\frac{1}{2}", "0.5"), ("\\frac{\\sqrt{3}}{2}", "math.sqrt(3)/2"), ("1", "1")], "eq45"),
+    ("cos", 0, 1, [("0", "0"), ("\\frac{1}{2}", "0.5"), ("-1", "-1")], "axis"),
+    ("sin", 90, 1, [("0", "0"), ("\\frac{1}{2}", "0.5"), ("\\frac{\\sqrt{2}}{2}", "math.sqrt(2)/2")], "axis"),
+    ("sin", 0, 2, [("1", "1"), ("\\frac{1}{2}", "0.5"), ("-1", "-1")], "axis"),
+    ("cos", 90, 2, [("1", "1"), ("-1", "-1"), ("\\frac{1}{2}", "0.5")], "axis"),
 ]
-for i, (fn, ang, vexpr, vtext, dist) in enumerate(trig, start=1):
-    fn_name = fn.lstrip("\\")
-    opts = [opt(f"${vtext}$", vexpr, True)] + [opt(f"${t}$", e, False) for t, e in dist]
+CLUES = {
+    "comp": ("Sinus i kosinus komplementnih uglova (30° i 60°) međusobno se menjaju.",
+             "The sine and cosine of complementary angles (30° and 60°) swap values."),
+    "eq45": ("Na 45° su sinus i kosinus jednaki, jer tačka leži na pravoj y = x.",
+             "At 45° sine and cosine are equal, because the point lies on the line y = x."),
+    "axis": ("Za uglove 0° i 90° tačka leži na jednoj od koordinatnih osa.",
+             "For 0° and 90° the point lies on one of the coordinate axes."),
+}
+for i, (fn, ang, diff, dist, clue) in enumerate(TRIG, start=1):
+    val = math.sin(math.radians(ang)) if fn == "sin" else math.cos(math.radians(ang))
+    texts = {0: ("1", "0"), 30: ("\\frac{\\sqrt{3}}{2}", "\\frac{1}{2}"), 45: ("\\frac{\\sqrt{2}}{2}", "\\frac{\\sqrt{2}}{2}"),
+             60: ("\\frac{1}{2}", "\\frac{\\sqrt{3}}{2}"), 90: ("0", "1")}
+    cos_t, sin_t = texts[ang]
+    true_text = sin_t if fn == "sin" else cos_t
+    true_text = {"\\frac{\\sqrt{3}}{2}": "\\frac{\\sqrt{3}}{2}"}.get(true_text, true_text)
+    options = [opt(f"${true_text}$", str(val), True)] + [opt(f"${t}$", e, False) for t, e in dist]
+    fn_tex = "\\sin" if fn == "sin" else "\\cos"
+    coord = "y" if fn == "sin" else "x"
     add(
-        key=f"tri-{i:02d}", sub=9, diff=1 if i <= 4 else 2,
-        sr=f"Koliko je ${fn} {ang}^\\circ$?", en=f"What is ${fn} {ang}^\\circ$?",
-        answer_expr=vexpr, options=opts,
-        sr_expl=f"Vrednost ${fn} {ang}^\\circ$ je ${vtext}$ (tablična vrednost).",
-        en_expl=f"The value of ${fn} {ang}^\\circ$ is ${vtext}$ (standard table value).",
-        steps_sr=[f"Seti se tablične vrednosti za ${ang}^\\circ$.", f"Rezultat: ${vtext}$."],
-        steps_en=[f"Recall the standard value for ${ang}^\\circ$.", f"Result: ${vtext}$."],
-        hint_formula=f"{fn_name}\\, {ang}^\\circ",
-        hint_clue_sr="Nauči tablicu za 0°, 30°, 45°, 60° i 90°.",
-        hint_clue_en="Learn the table for 0°, 30°, 45°, 60° and 90°.",
-        check_expr=None, check_x=None,
+        key=f"tri-{i:02d}", sub=9, diff=diff,
+        sr=f"Koliko je ${fn_tex} {ang}^\\circ$?", en=f"What is ${fn_tex} {ang}^\\circ$?",
+        spec={"kind": "trig", "fn": fn, "deg": ang},
+        options=options,
+        expl=(f"Tačka jedinične kružnice za ugao ${ang}^\\circ$ je $({cos_t}, {sin_t})$, a ${fn_tex} {ang}^\\circ$ je $= {true_text}$ ({coord}-koordinata).",
+              f"The unit-circle point for ${ang}^\\circ$ is $({cos_t}, {sin_t})$, and ${fn_tex} {ang}^\\circ = {true_text}$ ({coord}-coordinate)."),
+        steps=([f"Nađi tačku jedinične kružnice za ugao ${ang}^\\circ$: $({cos_t}, {sin_t})$.",
+                f"${fn_tex}$ je {coord}-koordinata te tačke.",
+                f"Zato je ${fn_tex} {ang}^\\circ = {true_text}$."],
+               [f"Find the unit-circle point for ${ang}^\\circ$: $({cos_t}, {sin_t})$.",
+                f"${fn_tex}$ is the {coord}-coordinate of that point.",
+                f"So ${fn_tex} {ang}^\\circ = {true_text}$."]),
+        hint=("\\sin\\theta = y, \\qquad \\cos\\theta = x", CLUES[clue][0], CLUES[clue][1]),
     )
 
-# sin^2 + cos^2 = 1
 add(
     key="tri-09", sub=9, diff=2,
     sr="Koliko je $\\sin^2 40^\\circ + \\cos^2 40^\\circ$?",
     en="What is $\\sin^2 40^\\circ + \\cos^2 40^\\circ$?",
-    answer_expr="1", options=[
-        opt("$1$", "1", True), opt("$2$", "2", False),
-        opt("$0$", "0", False), opt("$\\sin 80^\\circ$", str(math.sin(math.radians(80))), False)],
-    sr_expl="Osnovni trigonometrijski identitet: $\\sin^2 x + \\cos^2 x = 1$.",
-    en_expl="The basic identity: $\\sin^2 x + \\cos^2 x = 1$.",
-    steps_sr=["Primeni $\\sin^2 x + \\cos^2 x = 1$.", "Ugao nije bitan."],
-    steps_en=["Apply $\\sin^2 x + \\cos^2 x = 1$.", "The angle does not matter."],
-    hint_formula="\\sin^2 x + \\cos^2 x = 1",
-    hint_clue_sr="To važi za svaki ugao.", hint_clue_en="This holds for every angle.",
-    check_expr=None, check_x=None,
+    spec={"kind": "pyth_identity", "deg": 40},
+    options=[opt("$1$", "1", True), opt("$2$", "2", False), opt("$0$", "0", False),
+             opt("$\\frac{1}{2}$", "0.5", False)],
+    expl=("Osnovni identitet $\\sin^2 x + \\cos^2 x = 1$ važi za svaki ugao, pa je zbir $1$.",
+          "The basic identity $\\sin^2 x + \\cos^2 x = 1$ holds for every angle, so the sum is $1$."),
+    steps=(["Napiši osnovni identitet: $\\sin^2 x + \\cos^2 x = 1$.",
+            "Uzmi $x = 40^\\circ$; vrednost ugla ne menja zbir.",
+            "Zato je zbir $1$."],
+           ["Write the basic identity: $\\sin^2 x + \\cos^2 x = 1$.",
+            "Take $x = 40^\\circ$; the value of the angle does not change the sum.",
+            "So the sum is $1$."]),
+    hint=("\\sin^2 x + \\cos^2 x = \\square", "Traži identitet, ne računaj sinus i kosinus posebno.",
+          "Look for an identity; do not compute sine and cosine separately."),
 )
-
-# right triangle: sin alpha = a/c, cos alpha = b/c
 add(
     key="tri-10", sub=9, diff=2,
     sr="U pravouglom trouglu katete su $3$ i $4$, hipotenuza $5$. Koliko je $\\sin\\alpha$, ako je $\\alpha$ ugao naspram katete $3$?",
     en="In a right triangle the legs are $3$ and $4$, the hypotenuse is $5$. What is $\\sin\\alpha$, where $\\alpha$ is opposite the leg $3$?",
-    answer_expr="0.6", options=[
-        opt("$\\frac{3}{5}$", "0.6", True), opt("$\\frac{4}{5}$", "0.8", False),
-        opt("$\\frac{5}{3}$", str(5 / 3), False), opt("$\\frac{3}{4}$", "0.75", False)],
-    sr_expl="$\\sin\\alpha = \\frac{\\text{naspramna kateta}}{\\text{hipotenuza}} = \\frac{3}{5}$.",
-    en_expl="$\\sin\\alpha = \\frac{\\text{opposite}}{\\text{hypotenuse}} = \\frac{3}{5}$.",
-    steps_sr=["Naspramna kateta je $3$, hipotenuza $5$.", "$\\sin\\alpha = \\frac{3}{5}$."],
-    steps_en=["The opposite leg is $3$, the hypotenuse is $5$.", "$\\sin\\alpha = \\frac{3}{5}$."],
-    hint_formula="\\sin\\alpha = \\frac{a}{c}",
-    hint_clue_sr="Sinus je naspramna kateta kroz hipotenuzu.",
-    hint_clue_en="Sine is opposite leg over hypotenuse.",
-    check_expr=None, check_x=None,
+    spec={"kind": "sin_from_triangle", "opposite": 3, "hyp": 5},
+    options=[opt("$\\frac{3}{5}$", "0.6", True), opt("$\\frac{4}{5}$", "0.8", False),
+             opt("$\\frac{5}{3}$", str(5 / 3), False), opt("$\\frac{3}{4}$", "0.75", False)],
+    expl=("Sinus je naspramna kateta kroz hipotenuzu: $\\sin\\alpha = \\frac{3}{5}$.",
+          "Sine is the opposite leg over the hypotenuse: $\\sin\\alpha = \\frac{3}{5}$."),
+    steps=(["Naspramna kateta je $3$, hipotenuza je $5$.",
+            "Primeni $\\sin\\alpha = \\frac{\\text{naspramna}}{\\text{hipotenuza}}$.",
+            "Zato je $\\sin\\alpha = \\frac{3}{5}$."],
+           ["The opposite leg is $3$, the hypotenuse is $5$.",
+            "Apply $\\sin\\alpha = \\frac{\\text{opposite}}{\\text{hypotenuse}}$.",
+            "So $\\sin\\alpha = \\frac{3}{5}$."]),
+    hint=("\\sin\\alpha = \\frac{\\text{naspramna kateta}}{\\text{hipotenuza}}",
+          "Naspramna kateta je ona koja leži preko ugla α.",
+          "The opposite leg is the one across from the angle α."),
 )
-
-# cos alpha = adjacent / hypotenuse
 add(
     key="tri-11", sub=9, diff=2,
-    sr="U pravouglom trouglu je priležeća kateta $4$, hipotenuza $5$. Koliko je $\\cos\\alpha$?",
-    en="In a right triangle the adjacent leg is $4$ and the hypotenuse is $5$. What is $\\cos\\alpha$?",
-    answer_expr="0.8", options=[
-        opt("$\\frac{4}{5}$", "0.8", True), opt("$\\frac{3}{5}$", "0.6", False),
-        opt("$\\frac{5}{4}$", "1.25", False), opt("$\\frac{4}{3}$", str(4 / 3), False)],
-    sr_expl="$\\cos\\alpha = \\frac{\\text{priležeća kateta}}{\\text{hipotenuza}} = \\frac{4}{5}$.",
-    en_expl="$\\cos\\alpha = \\frac{\\text{adjacent}}{\\text{hypotenuse}} = \\frac{4}{5}$.",
-    steps_sr=["Priležeća kateta je $4$, hipotenuza $5$.", "$\\cos\\alpha = \\frac{4}{5}$."],
-    steps_en=["The adjacent leg is $4$, the hypotenuse is $5$.", "$\\cos\\alpha = \\frac{4}{5}$."],
-    hint_formula="\\cos\\alpha = \\frac{b}{c}",
-    hint_clue_sr="Kosinus je priležeća kateta kroz hipotenuzu.",
-    hint_clue_en="Cosine is adjacent leg over hypotenuse.",
-    check_expr=None, check_x=None,
+    sr="U pravouglom trouglu je nalegla kateta uz ugao $\\alpha$ jednaka $4$, a hipotenuza $5$. Koliko je $\\cos\\alpha$?",
+    en="In a right triangle the leg adjacent to the angle $\\alpha$ is $4$ and the hypotenuse is $5$. What is $\\cos\\alpha$?",
+    spec={"kind": "cos_from_triangle", "adjacent": 4, "hyp": 5},
+    options=[opt("$\\frac{4}{5}$", "0.8", True), opt("$\\frac{3}{5}$", "0.6", False),
+             opt("$\\frac{5}{4}$", "1.25", False), opt("$\\frac{4}{3}$", str(4 / 3), False)],
+    expl=("Kosinus je nalegla kateta kroz hipotenuzu: $\\cos\\alpha = \\frac{4}{5}$.",
+          "Cosine is the adjacent leg over the hypotenuse: $\\cos\\alpha = \\frac{4}{5}$."),
+    steps=(["Nalegla kateta je $4$, hipotenuza je $5$.",
+            "Primeni $\\cos\\alpha = \\frac{\\text{nalegla}}{\\text{hipotenuza}}$.",
+            "Zato je $\\cos\\alpha = \\frac{4}{5}$."],
+           ["The adjacent leg is $4$, the hypotenuse is $5$.",
+            "Apply $\\cos\\alpha = \\frac{\\text{adjacent}}{\\text{hypotenuse}}$.",
+            "So $\\cos\\alpha = \\frac{4}{5}$."]),
+    hint=("\\cos\\alpha = \\frac{\\text{nalegla kateta}}{\\text{hipotenuza}}",
+          "Nalegla kateta je krak uz ugao α, a nije hipotenuza.",
+          "The adjacent leg is the one next to the angle α, not the hypotenuse."),
 )
 
-# ---------- Sanity: subtopic counts -----------------------------------------
-shuffle_options(20260101)
+# ---------------------------------------------------------------- shuffle options (fixed seed), validate
+rng = random.Random(20260101)
 for q in questions:
+    rng.shuffle(q["options"])
     assert len(q["options"]) == 4, q["key"]
     assert sum(1 for o in q["options"] if o["correct"]) == 1, q["key"]
     assert len({o["text"] for o in q["options"]}) == 4, q["key"]
 
-# Existing question 29 "sin(30°)" has no options in production: propose them (not a new question).
-proposals = [{
+# ---------------------------------------------------------------- proposal for existing question 29
+proposal_29 = {
     "existing_question_id": 29,
     "text": {"sr": "Koliko je $\\sin 30^\\circ$?", "en": "What is $\\sin 30^\\circ$?"},
+    "spec": {"kind": "trig", "fn": "sin", "deg": 30},
     "options": [
-        {"text": "$\\frac{1}{2}$", "value_expr": "0.5", "correct": True, "rel": "="},
-        {"text": "$\\frac{\\sqrt{3}}{2}$", "value_expr": "math.sqrt(3)/2", "correct": False, "rel": "="},
-        {"text": "$\\frac{\\sqrt{2}}{2}$", "value_expr": "math.sqrt(2)/2", "correct": False, "rel": "="},
-        {"text": "$1$", "value_expr": "1", "correct": False, "rel": "="},
+        opt("$\\frac{1}{2}$", "0.5", True),
+        opt("$\\frac{\\sqrt{3}}{2}$", "math.sqrt(3)/2", False),
+        opt("$\\frac{\\sqrt{2}}{2}$", "math.sqrt(2)/2", False),
+        opt("$1$", "1", False),
     ],
-    "answer_expr": "0.5",
-}]
+}
 
 out = {
-    "schema": "task4-candidate-v1",
-    "note": "Candidate content. Not imported. Answers computed in gen_questions.py; verified by recalc_check.py.",
-    "subtopic_names": {
-        1: "Jednačine", 2: "Nejednačine", 3: "Trouglovi", 4: "Sabiranje do 100",
-        5: "Množenje i deljenje", 6: "Razlomci", 7: "Procenti", 8: "Krug", 9: "Sinus i kosinus",
-    },
+    "schema": "task4-candidate-v2",
+    "note": "Candidate content, revision 2. Not imported. Answers computed here; recalculated by recalc_check.py.",
+    "subtopic_names": {str(k): v for k, v in SUBTOPIC_NAMES.items()},
+    "category_by_subtopic": {str(k): v for k, v in CATEGORY_BY_SUBTOPIC.items()},
     "questions": questions,
-    "proposals": proposals,
+    "proposals": [proposal_29],
 }
 (HERE / "questions.json").write_text(json.dumps(out, ensure_ascii=False, indent=2), encoding="utf-8")
 from collections import Counter
