@@ -3,11 +3,13 @@ using MathLearning.Application.DTOs.AntiCheat;
 using MathLearning.Application.Services;
 using MathLearning.Domain.Entities;
 using MathLearning.Infrastructure.Persistance;
+using MathLearning.Infrastructure.Services.AntiCheat;
 using MathLearning.Tests.Helpers;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Options;
 
 namespace MathLearning.Tests.Idempotency;
 
@@ -287,7 +289,11 @@ public sealed class AdaptiveSessionAnswerIdempotencyTests
         return new AdaptiveLearningService(
             db,
             cache,
-            new NoOpAnswerPatternAntiCheatService(),
+            new AnswerPatternAntiCheatService(
+                db,
+                Options.Create(new AntiCheatOptions()),
+                new AntiCheatMlPromptBuilder(),
+                NullLogger<AnswerPatternAntiCheatService>.Instance),
             NullLogger<AdaptiveLearningService>.Instance);
     }
 
