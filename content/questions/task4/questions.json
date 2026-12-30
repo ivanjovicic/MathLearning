@@ -2889,19 +2889,19 @@
         }
       ],
       "explanation": {
-        "sr": "Razloži $4 = 1 + 3$, pa je $12 \\cdot 4 = 12 \\cdot 1 + 12 \\cdot 3 = 48$.",
-        "en": "Split $4 = 1 + 3$, then $12 \\cdot 4 = 12 \\cdot 1 + 12 \\cdot 3 = 48$."
+        "sr": "Razloži $12 = 10 + 2$, pa je $12 \\cdot 4 = 10 \\cdot 4 + 2 \\cdot 4 = 48$.",
+        "en": "Split $12 = 10 + 2$, then $12 \\cdot 4 = 10 \\cdot 4 + 2 \\cdot 4 = 48$."
       },
       "steps": {
         "sr": [
-          "Razloži drugi činilac: $4 = 1 + 3$.",
-          "Izračunaj delove: $12 \\cdot 1 = 12$ i $12 \\cdot 3 = 36$.",
-          "Saberi delove: $12 + 36 = 48$."
+          "Razloži prvi činilac: $12 = 10 + 2$.",
+          "Izračunaj delove: $10 \\cdot 4 = 40$ i $2 \\cdot 4 = 8$.",
+          "Saberi delove: $40 + 8 = 48$."
         ],
         "en": [
-          "Split the second factor: $4 = 1 + 3$.",
-          "Compute the parts: $12 \\cdot 1 = 12$ and $12 \\cdot 3 = 36$.",
-          "Add the parts: $12 + 36 = 48$."
+          "Split the first factor: $12 = 10 + 2$.",
+          "Compute the parts: $10 \\cdot 4 = 40$ and $2 \\cdot 4 = 8$.",
+          "Add the parts: $40 + 8 = 48$."
         ]
       },
       "hint": {
@@ -2953,19 +2953,19 @@
         }
       ],
       "explanation": {
-        "sr": "Razloži $11 = 8 + 3$, pa je $6 \\cdot 11 = 6 \\cdot 8 + 6 \\cdot 3 = 66$.",
-        "en": "Split $11 = 8 + 3$, then $6 \\cdot 11 = 6 \\cdot 8 + 6 \\cdot 3 = 66$."
+        "sr": "Razloži $11 = 10 + 1$, pa je $6 \\cdot 11 = 6 \\cdot 10 + 6 \\cdot 1 = 66$.",
+        "en": "Split $11 = 10 + 1$, then $6 \\cdot 11 = 6 \\cdot 10 + 6 \\cdot 1 = 66$."
       },
       "steps": {
         "sr": [
-          "Razloži drugi činilac: $11 = 8 + 3$.",
-          "Izračunaj delove: $6 \\cdot 8 = 48$ i $6 \\cdot 3 = 18$.",
-          "Saberi delove: $48 + 18 = 66$."
+          "Razloži drugi činilac: $11 = 10 + 1$.",
+          "Izračunaj delove: $6 \\cdot 10 = 60$ i $6 \\cdot 1 = 6$.",
+          "Saberi delove: $60 + 6 = 66$."
         ],
         "en": [
-          "Split the second factor: $11 = 8 + 3$.",
-          "Compute the parts: $6 \\cdot 8 = 48$ and $6 \\cdot 3 = 18$.",
-          "Add the parts: $48 + 18 = 66$."
+          "Split the second factor: $11 = 10 + 1$.",
+          "Compute the parts: $6 \\cdot 10 = 60$ and $6 \\cdot 1 = 6$.",
+          "Add the parts: $60 + 6 = 66$."
         ]
       },
       "hint": {
@@ -3351,12 +3351,12 @@
         "sr": [
           "Zajednički imenilac je $6$.",
           "Prebaci: $\\frac{1}{2} = \\frac{3}{6}$ i $\\frac{1}{3} = \\frac{2}{6}$.",
-          "Računaj brojioce: $3 + 2 = 5$, pa je rezultat $\\frac{5}{6}$ (posle skraćivanja)."
+          "Računaj brojioce: $3 + 2 = 5$, pa je rezultat $\\frac{5}{6}$."
         ],
         "en": [
           "The common denominator is $6$.",
           "Convert: $\\frac{1}{2} = \\frac{3}{6}$ and $\\frac{1}{3} = \\frac{2}{6}$.",
-          "Compute the numerators: $3 + 2 = 5$, so the result is $\\frac{5}{6}$ (after simplifying)."
+          "Compute the numerators: $3 + 2 = 5$, so the result is $\\frac{5}{6}$."
         ]
       },
       "hint": {
@@ -3422,12 +3422,12 @@
         "sr": [
           "Zajednički imenilac je $4$.",
           "Prebaci: $\\frac{1}{4} = \\frac{1}{4}$ i $\\frac{1}{2} = \\frac{2}{4}$.",
-          "Računaj brojioce: $1 + 2 = 3$, pa je rezultat $\\frac{3}{4}$ (posle skraćivanja)."
+          "Računaj brojioce: $1 + 2 = 3$, pa je rezultat $\\frac{3}{4}$."
         ],
         "en": [
           "The common denominator is $4$.",
           "Convert: $\\frac{1}{4} = \\frac{1}{4}$ and $\\frac{1}{2} = \\frac{2}{4}$.",
-          "Compute the numerators: $1 + 2 = 3$, so the result is $\\frac{3}{4}$ (after simplifying)."
+          "Compute the numerators: $1 + 2 = 3$, so the result is $\\frac{3}{4}$."
         ]
       },
       "hint": {
@@ -3493,12 +3493,12 @@
         "sr": [
           "Zajednički imenilac je $12$.",
           "Prebaci: $\\frac{5}{6} = \\frac{10}{12}$ i $\\frac{1}{4} = \\frac{3}{12}$.",
-          "Računaj brojioce: $10 - 3 = 7$, pa je rezultat $\\frac{7}{12}$ (posle skraćivanja)."
+          "Računaj brojioce: $10 - 3 = 7$, pa je rezultat $\\frac{7}{12}$."
         ],
         "en": [
           "The common denominator is $12$.",
           "Convert: $\\frac{5}{6} = \\frac{10}{12}$ and $\\frac{1}{4} = \\frac{3}{12}$.",
-          "Compute the numerators: $10 - 3 = 7$, so the result is $\\frac{7}{12}$ (after simplifying)."
+          "Compute the numerators: $10 - 3 = 7$, so the result is $\\frac{7}{12}$."
         ]
       },
       "hint": {
@@ -3777,12 +3777,12 @@
         "sr": [
           "Zajednički imenilac je $7$.",
           "Prebaci: $\\frac{2}{7} = \\frac{2}{7}$ i $\\frac{3}{7} = \\frac{3}{7}$.",
-          "Računaj brojioce: $2 + 3 = 5$, pa je rezultat $\\frac{5}{7}$ (posle skraćivanja)."
+          "Računaj brojioce: $2 + 3 = 5$, pa je rezultat $\\frac{5}{7}$."
         ],
         "en": [
           "The common denominator is $7$.",
           "Convert: $\\frac{2}{7} = \\frac{2}{7}$ and $\\frac{3}{7} = \\frac{3}{7}$.",
-          "Compute the numerators: $2 + 3 = 5$, so the result is $\\frac{5}{7}$ (after simplifying)."
+          "Compute the numerators: $2 + 3 = 5$, so the result is $\\frac{5}{7}$."
         ]
       },
       "hint": {
@@ -4061,12 +4061,12 @@
         "sr": [
           "Zajednički imenilac je $12$.",
           "Prebaci: $\\frac{1}{3} = \\frac{4}{12}$ i $\\frac{1}{4} = \\frac{3}{12}$.",
-          "Računaj brojioce: $4 + 3 = 7$, pa je rezultat $\\frac{7}{12}$ (posle skraćivanja)."
+          "Računaj brojioce: $4 + 3 = 7$, pa je rezultat $\\frac{7}{12}$."
         ],
         "en": [
           "The common denominator is $12$.",
           "Convert: $\\frac{1}{3} = \\frac{4}{12}$ and $\\frac{1}{4} = \\frac{3}{12}$.",
-          "Compute the numerators: $4 + 3 = 7$, so the result is $\\frac{7}{12}$ (after simplifying)."
+          "Compute the numerators: $4 + 3 = 7$, so the result is $\\frac{7}{12}$."
         ]
       },
       "hint": {

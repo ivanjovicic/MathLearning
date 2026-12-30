@@ -343,21 +343,38 @@ for i, (a, b) in enumerate([(7, 8), (6, 13), (12, 4), (6, 11), (8, 9)], start=1)
     ans = a * b
     dist = [(a + 1) * b, a * (b - 1), a + b]
     options = [opt(f"${ans}$", str(ans), True)] + [opt(f"${d}$", str(d), False) for d in dist]
-    b1, b2 = b - 3, 3
-    p1, p2 = a * b1, a * b2
+    if i == 3:  # 12 · 4 = 10 · 4 + 2 · 4 (split the first factor)
+        x1, x2 = 10, 2
+        assert x1 + x2 == a
+        q1, q2 = x1 * b, x2 * b
+        expl = (f"Razloži ${a} = {x1} + {x2}$, pa je ${a} \\cdot {b} = {x1} \\cdot {b} + {x2} \\cdot {b} = {ans}$.",
+                f"Split ${a} = {x1} + {x2}$, then ${a} \\cdot {b} = {x1} \\cdot {b} + {x2} \\cdot {b} = {ans}$.")
+        steps = ([f"Razloži prvi činilac: ${a} = {x1} + {x2}$.",
+                  f"Izračunaj delove: ${x1} \\cdot {b} = {q1}$ i ${x2} \\cdot {b} = {q2}$.",
+                  f"Saberi delove: ${q1} + {q2} = {ans}$."],
+                 [f"Split the first factor: ${a} = {x1} + {x2}$.",
+                  f"Compute the parts: ${x1} \\cdot {b} = {q1}$ and ${x2} \\cdot {b} = {q2}$.",
+                  f"Add the parts: ${q1} + {q2} = {ans}$."])
+    else:
+        # mul-01, 02, 05: split the second factor. mul-04: 11 = 10 + 1 (6 · 11 = 6 · 10 + 6 · 1).
+        b1, b2 = (10, 1) if i == 4 else (b - 3, 3)
+        assert b1 + b2 == b
+        p1, p2 = a * b1, a * b2
+        expl = (f"Razloži ${b} = {b1} + {b2}$, pa je ${a} \\cdot {b} = {a} \\cdot {b1} + {a} \\cdot {b2} = {ans}$.",
+                f"Split ${b} = {b1} + {b2}$, then ${a} \\cdot {b} = {a} \\cdot {b1} + {a} \\cdot {b2} = {ans}$.")
+        steps = ([f"Razloži drugi činilac: ${b} = {b1} + {b2}$.",
+                  f"Izračunaj delove: ${a} \\cdot {b1} = {p1}$ i ${a} \\cdot {b2} = {p2}$.",
+                  f"Saberi delove: ${p1} + {p2} = {ans}$."],
+                 [f"Split the second factor: ${b} = {b1} + {b2}$.",
+                  f"Compute the parts: ${a} \\cdot {b1} = {p1}$ and ${a} \\cdot {b2} = {p2}$.",
+                  f"Add the parts: ${p1} + {p2} = {ans}$."])
     add(
         key=f"mul-{i:02d}", sub=5, diff=1 if i <= 2 else 2,
         sr=f"Koliko je ${a} \\cdot {b}$?", en=f"What is ${a} \\cdot {b}$?",
         spec={"kind": "mul", "a": a, "b": b},
         options=options,
-        expl=(f"Razloži ${b} = {b1} + {b2}$, pa je ${a} \\cdot {b} = {a} \\cdot {b1} + {a} \\cdot {b2} = {ans}$.",
-              f"Split ${b} = {b1} + {b2}$, then ${a} \\cdot {b} = {a} \\cdot {b1} + {a} \\cdot {b2} = {ans}$."),
-        steps=([f"Razloži drugi činilac: ${b} = {b1} + {b2}$.",
-                f"Izračunaj delove: ${a} \\cdot {b1} = {p1}$ i ${a} \\cdot {b2} = {p2}$.",
-                f"Saberi delove: ${p1} + {p2} = {ans}$."],
-               [f"Split the second factor: ${b} = {b1} + {b2}$.",
-                f"Compute the parts: ${a} \\cdot {b1} = {p1}$ and ${a} \\cdot {b2} = {p2}$.",
-                f"Add the parts: ${p1} + {p2} = {ans}$."]),
+        expl=expl,
+        steps=steps,
         hint=("a \\cdot (b_1 + b_2) = a b_1 + a b_2",
               "Množenje možeš da raširiš na zbir.",
               "You can distribute multiplication over a sum."),
@@ -432,10 +449,10 @@ for i, (op, (a1, b1), (a2, b2), dist) in enumerate(FRAC, start=1):
         comb = n1 + n2 if op == "+" else n1 - n2
         steps = ([f"Zajednički imenilac je ${L}$.",
                   f"Prebaci: ${f1s} = \\frac{{{n1}}}{{{L}}}$ i ${f2s} = \\frac{{{n2}}}{{{L}}}$.",
-                  f"Računaj brojioce: ${n1} {OPSYM[op]} {n2} = {comb}$, pa je rezultat ${frac_tex(val)}$ (posle skraćivanja)."],
+                  f"Računaj brojioce: ${n1} {OPSYM[op]} {n2} = {comb}$, pa je rezultat ${frac_tex(val)}$" + (" (posle skraćivanja)." if math.gcd(abs(comb), L) > 1 else ".")],
                  [f"The common denominator is ${L}$.",
                   f"Convert: ${f1s} = \\frac{{{n1}}}{{{L}}}$ and ${f2s} = \\frac{{{n2}}}{{{L}}}$.",
-                  f"Compute the numerators: ${n1} {OPSYM[op]} {n2} = {comb}$, so the result is ${frac_tex(val)}$ (after simplifying)."])
+                  f"Compute the numerators: ${n1} {OPSYM[op]} {n2} = {comb}$, so the result is ${frac_tex(val)}$" + (" (after simplifying)." if math.gcd(abs(comb), L) > 1 else ".")])
         expl_sr = f"Zajednički imenilac je ${L}$: ${f1s} = \\frac{{{n1}}}{{{L}}}$, ${f2s} = \\frac{{{n2}}}{{{L}}}$, pa je ${f1s} {OPSYM[op]} {f2s} = {frac_tex(val)}$."
         expl_en = f"Common denominator ${L}$: ${f1s} = \\frac{{{n1}}}{{{L}}}$, ${f2s} = \\frac{{{n2}}}{{{L}}}$, so ${f1s} {OPSYM[op]} {f2s} = {frac_tex(val)}$."
         formula = "\\frac{a}{b} \\pm \\frac{c}{d} = \\frac{ad \\pm bc}{bd}"
@@ -443,10 +460,10 @@ for i, (op, (a1, b1), (a2, b2), dist) in enumerate(FRAC, start=1):
         p, q = a1 * a2, b1 * b2
         steps = ([f"Pomnoži brojioce: ${a1} \\cdot {a2} = {p}$.",
                   f"Pomnoži imenioce: ${b1} \\cdot {b2} = {q}$.",
-                  f"Dobijaš $\\frac{{{p}}}{{{q}}} = {frac_tex(val)}$ (posle skraćivanja)."],
+                  f"Dobijaš $\\frac{{{p}}}{{{q}}} = {frac_tex(val)}$" + (" (posle skraćivanja)." if math.gcd(p, q) > 1 else ".")],
                  [f"Multiply the numerators: ${a1} \\cdot {a2} = {p}$.",
                   f"Multiply the denominators: ${b1} \\cdot {b2} = {q}$.",
-                  f"You get $\\frac{{{p}}}{{{q}}} = {frac_tex(val)}$ (after simplifying)."])
+                  f"You get $\\frac{{{p}}}{{{q}}} = {frac_tex(val)}$" + (" (after simplifying)." if math.gcd(p, q) > 1 else ".")])
         expl_sr = f"${f1s} \\cdot {f2s} = \\frac{{{p}}}{{{q}}} = {frac_tex(val)}$."
         expl_en = f"${f1s} \\cdot {f2s} = \\frac{{{p}}}{{{q}}} = {frac_tex(val)}$."
         formula = "\\frac{a}{b} \\cdot \\frac{c}{d} = \\frac{ac}{bd}"

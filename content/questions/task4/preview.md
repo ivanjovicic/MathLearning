@@ -670,10 +670,10 @@ Koliko je $12 \cdot 4$?
    B) $48$ **(correct)**
    C) $36$
    D) $16$
-- Explanation (sr): Razloži $4 = 1 + 3$, pa je $12 \cdot 4 = 12 \cdot 1 + 12 \cdot 3 = 48$.
-- Explanation (en): Split $4 = 1 + 3$, then $12 \cdot 4 = 12 \cdot 1 + 12 \cdot 3 = 48$.
-- Steps (sr): Razloži drugi činilac: $4 = 1 + 3$. / Izračunaj delove: $12 \cdot 1 = 12$ i $12 \cdot 3 = 36$. / Saberi delove: $12 + 36 = 48$.
-- Steps (en): Split the second factor: $4 = 1 + 3$. / Compute the parts: $12 \cdot 1 = 12$ and $12 \cdot 3 = 36$. / Add the parts: $12 + 36 = 48$.
+- Explanation (sr): Razloži $12 = 10 + 2$, pa je $12 \cdot 4 = 10 \cdot 4 + 2 \cdot 4 = 48$.
+- Explanation (en): Split $12 = 10 + 2$, then $12 \cdot 4 = 10 \cdot 4 + 2 \cdot 4 = 48$.
+- Steps (sr): Razloži prvi činilac: $12 = 10 + 2$. / Izračunaj delove: $10 \cdot 4 = 40$ i $2 \cdot 4 = 8$. / Saberi delove: $40 + 8 = 48$.
+- Steps (en): Split the first factor: $12 = 10 + 2$. / Compute the parts: $10 \cdot 4 = 40$ and $2 \cdot 4 = 8$. / Add the parts: $40 + 8 = 48$.
 - Hint formula: $a \cdot (b_1 + b_2) = a b_1 + a b_2$
 - Hint clue (sr): Množenje možeš da raširiš na zbir.
 - Hint clue (en): You can distribute multiplication over a sum.
@@ -685,10 +685,10 @@ Koliko je $6 \cdot 11$?
    B) $60$
    C) $77$
    D) $66$ **(correct)**
-- Explanation (sr): Razloži $11 = 8 + 3$, pa je $6 \cdot 11 = 6 \cdot 8 + 6 \cdot 3 = 66$.
-- Explanation (en): Split $11 = 8 + 3$, then $6 \cdot 11 = 6 \cdot 8 + 6 \cdot 3 = 66$.
-- Steps (sr): Razloži drugi činilac: $11 = 8 + 3$. / Izračunaj delove: $6 \cdot 8 = 48$ i $6 \cdot 3 = 18$. / Saberi delove: $48 + 18 = 66$.
-- Steps (en): Split the second factor: $11 = 8 + 3$. / Compute the parts: $6 \cdot 8 = 48$ and $6 \cdot 3 = 18$. / Add the parts: $48 + 18 = 66$.
+- Explanation (sr): Razloži $11 = 10 + 1$, pa je $6 \cdot 11 = 6 \cdot 10 + 6 \cdot 1 = 66$.
+- Explanation (en): Split $11 = 10 + 1$, then $6 \cdot 11 = 6 \cdot 10 + 6 \cdot 1 = 66$.
+- Steps (sr): Razloži drugi činilac: $11 = 10 + 1$. / Izračunaj delove: $6 \cdot 10 = 60$ i $6 \cdot 1 = 6$. / Saberi delove: $60 + 6 = 66$.
+- Steps (en): Split the second factor: $11 = 10 + 1$. / Compute the parts: $6 \cdot 10 = 60$ and $6 \cdot 1 = 6$. / Add the parts: $60 + 6 = 66$.
 - Hint formula: $a \cdot (b_1 + b_2) = a b_1 + a b_2$
 - Hint clue (sr): Množenje možeš da raširiš na zbir.
 - Hint clue (en): You can distribute multiplication over a sum.
@@ -780,8 +780,8 @@ Izračunaj: $\frac{1}{2} + \frac{1}{3}$.
    D) $\frac{5}{6}$ **(correct)**
 - Explanation (sr): Zajednički imenilac je $6$: $\frac{1}{2} = \frac{3}{6}$, $\frac{1}{3} = \frac{2}{6}$, pa je $\frac{1}{2} + \frac{1}{3} = \frac{5}{6}$.
 - Explanation (en): Common denominator $6$: $\frac{1}{2} = \frac{3}{6}$, $\frac{1}{3} = \frac{2}{6}$, so $\frac{1}{2} + \frac{1}{3} = \frac{5}{6}$.
-- Steps (sr): Zajednički imenilac je $6$. / Prebaci: $\frac{1}{2} = \frac{3}{6}$ i $\frac{1}{3} = \frac{2}{6}$. / Računaj brojioce: $3 + 2 = 5$, pa je rezultat $\frac{5}{6}$ (posle skraćivanja).
-- Steps (en): The common denominator is $6$. / Convert: $\frac{1}{2} = \frac{3}{6}$ and $\frac{1}{3} = \frac{2}{6}$. / Compute the numerators: $3 + 2 = 5$, so the result is $\frac{5}{6}$ (after simplifying).
+- Steps (sr): Zajednički imenilac je $6$. / Prebaci: $\frac{1}{2} = \frac{3}{6}$ i $\frac{1}{3} = \frac{2}{6}$. / Računaj brojioce: $3 + 2 = 5$, pa je rezultat $\frac{5}{6}$.
+- Steps (en): The common denominator is $6$. / Convert: $\frac{1}{2} = \frac{3}{6}$ and $\frac{1}{3} = \frac{2}{6}$. / Compute the numerators: $3 + 2 = 5$, so the result is $\frac{5}{6}$.
 - Hint formula: $\frac{a}{b} \pm \frac{c}{d} = \frac{ad \pm bc}{bd}$
 - Hint clue (sr): Sabiranje i oduzimanje: svedi na zajednički imenilac, pa saberi ili oduzmi brojioce. Imenioce ne sabiraj.
 - Hint clue (en): Addition and subtraction: use a common denominator, then add or subtract the numerators. Do not add denominators.
@@ -795,8 +795,8 @@ Izračunaj: $\frac{1}{4} + \frac{1}{2}$.
    D) $\frac{3}{4}$ **(correct)**
 - Explanation (sr): Zajednički imenilac je $4$: $\frac{1}{4} = \frac{1}{4}$, $\frac{1}{2} = \frac{2}{4}$, pa je $\frac{1}{4} + \frac{1}{2} = \frac{3}{4}$.
 - Explanation (en): Common denominator $4$: $\frac{1}{4} = \frac{1}{4}$, $\frac{1}{2} = \frac{2}{4}$, so $\frac{1}{4} + \frac{1}{2} = \frac{3}{4}$.
-- Steps (sr): Zajednički imenilac je $4$. / Prebaci: $\frac{1}{4} = \frac{1}{4}$ i $\frac{1}{2} = \frac{2}{4}$. / Računaj brojioce: $1 + 2 = 3$, pa je rezultat $\frac{3}{4}$ (posle skraćivanja).
-- Steps (en): The common denominator is $4$. / Convert: $\frac{1}{4} = \frac{1}{4}$ and $\frac{1}{2} = \frac{2}{4}$. / Compute the numerators: $1 + 2 = 3$, so the result is $\frac{3}{4}$ (after simplifying).
+- Steps (sr): Zajednički imenilac je $4$. / Prebaci: $\frac{1}{4} = \frac{1}{4}$ i $\frac{1}{2} = \frac{2}{4}$. / Računaj brojioce: $1 + 2 = 3$, pa je rezultat $\frac{3}{4}$.
+- Steps (en): The common denominator is $4$. / Convert: $\frac{1}{4} = \frac{1}{4}$ and $\frac{1}{2} = \frac{2}{4}$. / Compute the numerators: $1 + 2 = 3$, so the result is $\frac{3}{4}$.
 - Hint formula: $\frac{a}{b} \pm \frac{c}{d} = \frac{ad \pm bc}{bd}$
 - Hint clue (sr): Sabiranje i oduzimanje: svedi na zajednički imenilac, pa saberi ili oduzmi brojioce. Imenioce ne sabiraj.
 - Hint clue (en): Addition and subtraction: use a common denominator, then add or subtract the numerators. Do not add denominators.
@@ -810,8 +810,8 @@ Izračunaj: $\frac{5}{6} - \frac{1}{4}$.
    D) $\frac{5}{24}$
 - Explanation (sr): Zajednički imenilac je $12$: $\frac{5}{6} = \frac{10}{12}$, $\frac{1}{4} = \frac{3}{12}$, pa je $\frac{5}{6} - \frac{1}{4} = \frac{7}{12}$.
 - Explanation (en): Common denominator $12$: $\frac{5}{6} = \frac{10}{12}$, $\frac{1}{4} = \frac{3}{12}$, so $\frac{5}{6} - \frac{1}{4} = \frac{7}{12}$.
-- Steps (sr): Zajednički imenilac je $12$. / Prebaci: $\frac{5}{6} = \frac{10}{12}$ i $\frac{1}{4} = \frac{3}{12}$. / Računaj brojioce: $10 - 3 = 7$, pa je rezultat $\frac{7}{12}$ (posle skraćivanja).
-- Steps (en): The common denominator is $12$. / Convert: $\frac{5}{6} = \frac{10}{12}$ and $\frac{1}{4} = \frac{3}{12}$. / Compute the numerators: $10 - 3 = 7$, so the result is $\frac{7}{12}$ (after simplifying).
+- Steps (sr): Zajednički imenilac je $12$. / Prebaci: $\frac{5}{6} = \frac{10}{12}$ i $\frac{1}{4} = \frac{3}{12}$. / Računaj brojioce: $10 - 3 = 7$, pa je rezultat $\frac{7}{12}$.
+- Steps (en): The common denominator is $12$. / Convert: $\frac{5}{6} = \frac{10}{12}$ and $\frac{1}{4} = \frac{3}{12}$. / Compute the numerators: $10 - 3 = 7$, so the result is $\frac{7}{12}$.
 - Hint formula: $\frac{a}{b} \pm \frac{c}{d} = \frac{ad \pm bc}{bd}$
 - Hint clue (sr): Sabiranje i oduzimanje: svedi na zajednički imenilac, pa saberi ili oduzmi brojioce. Imenioce ne sabiraj.
 - Hint clue (en): Addition and subtraction: use a common denominator, then add or subtract the numerators. Do not add denominators.
@@ -870,8 +870,8 @@ Izračunaj: $\frac{2}{7} + \frac{3}{7}$.
    D) $\frac{7}{5}$
 - Explanation (sr): Zajednički imenilac je $7$: $\frac{2}{7} = \frac{2}{7}$, $\frac{3}{7} = \frac{3}{7}$, pa je $\frac{2}{7} + \frac{3}{7} = \frac{5}{7}$.
 - Explanation (en): Common denominator $7$: $\frac{2}{7} = \frac{2}{7}$, $\frac{3}{7} = \frac{3}{7}$, so $\frac{2}{7} + \frac{3}{7} = \frac{5}{7}$.
-- Steps (sr): Zajednički imenilac je $7$. / Prebaci: $\frac{2}{7} = \frac{2}{7}$ i $\frac{3}{7} = \frac{3}{7}$. / Računaj brojioce: $2 + 3 = 5$, pa je rezultat $\frac{5}{7}$ (posle skraćivanja).
-- Steps (en): The common denominator is $7$. / Convert: $\frac{2}{7} = \frac{2}{7}$ and $\frac{3}{7} = \frac{3}{7}$. / Compute the numerators: $2 + 3 = 5$, so the result is $\frac{5}{7}$ (after simplifying).
+- Steps (sr): Zajednički imenilac je $7$. / Prebaci: $\frac{2}{7} = \frac{2}{7}$ i $\frac{3}{7} = \frac{3}{7}$. / Računaj brojioce: $2 + 3 = 5$, pa je rezultat $\frac{5}{7}$.
+- Steps (en): The common denominator is $7$. / Convert: $\frac{2}{7} = \frac{2}{7}$ and $\frac{3}{7} = \frac{3}{7}$. / Compute the numerators: $2 + 3 = 5$, so the result is $\frac{5}{7}$.
 - Hint formula: $\frac{a}{b} \pm \frac{c}{d} = \frac{ad \pm bc}{bd}$
 - Hint clue (sr): Sabiranje i oduzimanje: svedi na zajednički imenilac, pa saberi ili oduzmi brojioce. Imenioce ne sabiraj.
 - Hint clue (en): Addition and subtraction: use a common denominator, then add or subtract the numerators. Do not add denominators.
@@ -930,8 +930,8 @@ Izračunaj: $\frac{1}{3} + \frac{1}{4}$.
    D) $\frac{7}{12}$ **(correct)**
 - Explanation (sr): Zajednički imenilac je $12$: $\frac{1}{3} = \frac{4}{12}$, $\frac{1}{4} = \frac{3}{12}$, pa je $\frac{1}{3} + \frac{1}{4} = \frac{7}{12}$.
 - Explanation (en): Common denominator $12$: $\frac{1}{3} = \frac{4}{12}$, $\frac{1}{4} = \frac{3}{12}$, so $\frac{1}{3} + \frac{1}{4} = \frac{7}{12}$.
-- Steps (sr): Zajednički imenilac je $12$. / Prebaci: $\frac{1}{3} = \frac{4}{12}$ i $\frac{1}{4} = \frac{3}{12}$. / Računaj brojioce: $4 + 3 = 7$, pa je rezultat $\frac{7}{12}$ (posle skraćivanja).
-- Steps (en): The common denominator is $12$. / Convert: $\frac{1}{3} = \frac{4}{12}$ and $\frac{1}{4} = \frac{3}{12}$. / Compute the numerators: $4 + 3 = 7$, so the result is $\frac{7}{12}$ (after simplifying).
+- Steps (sr): Zajednički imenilac je $12$. / Prebaci: $\frac{1}{3} = \frac{4}{12}$ i $\frac{1}{4} = \frac{3}{12}$. / Računaj brojioce: $4 + 3 = 7$, pa je rezultat $\frac{7}{12}$.
+- Steps (en): The common denominator is $12$. / Convert: $\frac{1}{3} = \frac{4}{12}$ and $\frac{1}{4} = \frac{3}{12}$. / Compute the numerators: $4 + 3 = 7$, so the result is $\frac{7}{12}$.
 - Hint formula: $\frac{a}{b} \pm \frac{c}{d} = \frac{ad \pm bc}{bd}$
 - Hint clue (sr): Sabiranje i oduzimanje: svedi na zajednički imenilac, pa saberi ili oduzmi brojioce. Imenioce ne sabiraj.
 - Hint clue (en): Addition and subtraction: use a common denominator, then add or subtract the numerators. Do not add denominators.
